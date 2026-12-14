@@ -306,7 +306,7 @@ impl Overlay {
             // `score` gives the same score as `indices`; the positions are only needed for the
             // names that pass every check below.
             let score = match &pattern {
-                Some(p) => match crate::pinyin::name_score(p, &name, &mut matcher, &mut buf) {
+                Some(p) => match crate::filter::name_score(p, &name, &mut matcher, &mut buf) {
                     Some(score) => score,
                     None => continue,
                 },
@@ -343,7 +343,7 @@ impl Overlay {
             }
             indices.clear();
             if let Some(p) = &pattern {
-                crate::pinyin::name_indices(p, &name, &mut matcher, &mut buf, &mut indices);
+                crate::filter::name_indices(p, &name, &mut matcher, &mut buf, &mut indices);
             }
             fresh.push((
                 name.len(),

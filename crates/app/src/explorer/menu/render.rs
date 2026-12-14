@@ -51,7 +51,7 @@ pub(crate) fn access_text(label: SharedString, access: Option<Access>, cues: Cue
 /// Whether a row keeps its plain words, without its key: outside Windows, a key that isn't a
 /// letter of a Western label (File Explorer's X after "Show in File Manager") trails it as `(X)`
 /// only once the keys are shown, so a menu opened with the mouse keeps the plain words, as no
-/// file manager there writes keys after them. Chinese, Japanese and Korean write every key that
+/// file manager there writes keys after them. Japanese and Korean write every key that
 /// way and keep it.
 fn hides_trailing_key(access: Access, cues: Cues, locale: &str) -> bool {
     cfg!(not(windows))
@@ -1023,7 +1023,7 @@ mod tests {
         let keyboard = Cues::opened(true, false);
         assert_eq!(hides_trailing_key(after, mouse, "en"), cfg!(not(windows)));
         assert!(!hides_trailing_key(after, keyboard, "en"));
-        assert!(!hides_trailing_key(after, mouse, "zh-TW"));
+        assert!(!hides_trailing_key(after, mouse, "ja"));
         assert!(!hides_trailing_key(inside, mouse, "en"));
     }
 }

@@ -52,7 +52,7 @@ const fn wall(t: LocalTime) -> WallClock {
 fn entry_words() -> Vec<desktop_entry::Words> {
     let mut words: Vec<_> = crate::texts::locales()
         .map(|locale| desktop_entry::Words {
-            // Desktop entries name languages the POSIX way: `zh_TW`, not `zh-TW`.
+            // Desktop entries name languages the POSIX way: `pt_BR` for `pt-BR`.
             locale: if locale == "en" {
                 String::new()
             } else {

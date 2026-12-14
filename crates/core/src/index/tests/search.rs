@@ -77,13 +77,10 @@ fn ranks_highlights_hidden_and_folder_queries() {
     );
 }
 
-/// #217: "This PC" finds Chinese names by full pinyin and by initials, Simplified and
-/// Traditional, a character read two ways either way; names that match as typed come first,
-/// the characters spelled are highlighted, and exact and similar searches split the matches
-/// as they split names. The same from the saved file, item by item, and for changes since.
+/// Indexed queries use the original Unicode name before and after saving.
 #[test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
-fn chinese_names_are_found_by_pinyin() {
+fn unicode_names_match_without_transliteration() {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\", vec![dir("docs")]);
     fs.insert_dir(
@@ -108,74 +105,10 @@ fn chinese_names_are_found_by_pinyin() {
     let mut bytes = Vec::new();
     index.write_to(&mut bytes).unwrap();
     let copied = Index::read_from(&mut bytes.as_slice()).unwrap();
-    let sorted = |hits: &[IndexHit]| {
-        let mut found = paths(hits);
-        found.sort();
-        found
-    };
     for ix in [&index, &copied] {
-        let hits = find(ix, "bg", 10, false);
-        assert_eq!(
-            sorted(&hits),
-            [
-                r"C:\docs\2026季度報告.xlsx",
-                r"C:\docs\bg.png",
-                r"C:\docs\报告.docx"
-            ]
-        );
-        assert_eq!(
-            paths(&hits)[0],
-            r"C:\docs\bg.png",
-            "the name as typed first"
-        );
-        let report = hits.iter().find(|h| h.path.ends_with("报告.docx")).unwrap();
-        assert_eq!(report.highlights, vec![0..6], "报告 highlighted");
-        assert_eq!(
-            sorted(&find(ix, "baogao", 10, false)),
-            [r"C:\docs\2026季度報告.xlsx", r"C:\docs\报告.docx"]
-        );
-        assert_eq!(
-            paths(&find(ix, "yhls", 10, false)),
-            [r"C:\docs\银行流水.pdf"],
-            "行 read hang"
-        );
-        assert!(find(ix, "xyz", 10, false).is_empty());
-        for text in ["bg", "baogao", "bgao", "yinhang"] {
-            for names in [NameMatch::Any, NameMatch::Exact, NameMatch::Similar] {
-                let mut query = q(text);
-                query.names = names;
-                same_both_ways(ix, &query, false);
-            }
-        }
-        let with = |text: &str, names: NameMatch| {
-            let mut query = q(text);
-            query.names = names;
-            sorted(&ix.find(&query, 10, false, 2))
-        };
-        // `bgao` isn't in a spelling as typed, but its letters are in order.
-        assert!(with("bgao", NameMatch::Exact).is_empty());
-        assert_eq!(
-            with("bgao", NameMatch::Similar),
-            [r"C:\docs\2026季度報告.xlsx", r"C:\docs\报告.docx"]
-        );
-        assert_eq!(with("bg", NameMatch::Exact).len(), 3);
-        assert!(with("bg", NameMatch::Similar).is_empty());
+        assert_eq!(find(ix, "bg", 10, false).len(), 1);
+        assert_eq!(find(ix, "报告", 10, false).len(), 1);
     }
-    // Added since the build.
-    let mut overlay = Overlay::default();
-    let seen = Seen {
-        is_dir: false,
-        hidden: false,
-        cloud: false,
-        attrs: 0,
-        size: 1,
-        modified: 0,
-    };
-    overlay.record(PathBuf::from(r"C:\docs\新建报告.txt"), Some(seen));
-    let query = q("xjbg");
-    let hits = overlay.apply(index.find(&query, 10, false, 2), &query, 10, false);
-    assert_eq!(paths(&hits), [r"C:\docs\新建报告.txt"]);
-    assert_eq!(hits[0].highlights, vec![0..12]);
 }
 
 /// One item of [`generated`]: path, name, hidden, folder, size.
@@ -245,7 +178,7 @@ fn expected(truth: &[Truth], text: &str, show_hidden: bool) -> Vec<(u32, String,
         .iter()
         .filter(|t| show_hidden || !t.2)
         .filter_map(|(path, name, _, _, size)| {
-            crate::pinyin::name_score(&pattern, name, &mut matcher, &mut buf)
+            crate::filter::name_score(&pattern, name, &mut matcher, &mut buf)
                 .map(|score| (score, path.clone(), *size))
         })
         .collect();
@@ -341,7 +274,6 @@ fn the_first_pass_over_names_finds_the_same() {
         "report size:>1010",
         "rep !docx",
         "zzzz",
-        // Pinyin (#217): initials, full, and with a filter.
         "jbg",
         "jibaogao",
         "bg ext:pdf",

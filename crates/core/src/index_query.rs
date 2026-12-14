@@ -992,16 +992,10 @@ mod tests {
         assert_eq!(size("empty"), Some((0, 0)));
         assert_eq!(size("gigantic").map(|s| s.1), Some(u64::MAX));
 
-        // Date keywords are also accepted in the UI language; the zh-TW words are the point.
-        rust_i18n::set_locale("zh-TW");
+        rust_i18n::set_locale("es");
         let dm = |v: &str| Query::parse(&format!("dm:{v}"), tw()).modified;
-        assert_eq!(dm("這週"), dm("thisweek"), "UI-language word");
-        rust_i18n::set_locale("zh-CN");
-        assert_eq!(dm("本周"), dm("thisweek"), "zh-CN word");
-        assert_eq!(dm("这个月"), dm("thismonth"), "zh-CN word");
-        assert_eq!(dm("今年"), dm("thisyear"), "zh-CN word");
-        rust_i18n::set_locale("zh-TW");
-        assert_eq!(dm("昨天"), Some((local(2026, 11, 7), local(2026, 11, 8))));
+        assert_eq!(dm("estasemana"), dm("thisweek"));
+        assert_eq!(dm("ayer"), Some((local(2026, 11, 7), local(2026, 11, 8))));
         // 2026-11-08 is a Sunday: this week is 11-02 (Mon) to 11-09.
         assert_eq!(
             dm("thisweek"),
@@ -1119,9 +1113,9 @@ mod tests {
             date_state("dm:thisweek", tw()),
             FacetState::Preset(DatePreset::ThisWeek)
         );
-        rust_i18n::set_locale("zh-TW");
+        rust_i18n::set_locale("es");
         assert_eq!(
-            date_state("dm:今天", tw()),
+            date_state("dm:hoy", tw()),
             FacetState::Preset(DatePreset::Today),
             "UI-language words light the chip too"
         );

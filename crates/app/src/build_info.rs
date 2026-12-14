@@ -12,7 +12,7 @@ pub(crate) const SOURCE_URL: &str = "https://github.com/vandrare/omArke";
 /// (Settings › About › Licenses), packed (`texts.rs`).
 const THIRD_PARTY_LICENSES: &[u8] =
     include_bytes!(concat!(env!("OUT_DIR"), "/THIRD_PARTY_LICENSES.md.z"));
-/// The third-party material that isn't a crate (the Unicode CLDR pinyin readings, design
+/// The third-party material that isn't a crate (design
 /// references), with its licenses where they apply (Settings › About › Licenses, before the
 /// crates').
 pub(crate) const THIRD_PARTY_NOTICES: &str = include_str!("../../../THIRD_PARTY_NOTICES.md");
@@ -77,11 +77,9 @@ pub(crate) fn describe() -> String {
 #[cfg(test)]
 mod license_tests {
     #[test]
-    fn the_licenses_page_names_the_pinyin_data() {
+    fn the_licenses_page_includes_notices() {
         let text = super::licenses_text();
         assert!(text.starts_with("# Third-party notices"), "notices first");
-        assert!(text.contains("Unicode CLDR pinyin readings"));
-        assert!(text.contains("UNICODE LICENSE V3"));
         assert!(text.contains("# Third-party licenses"), "then the crates'");
     }
 

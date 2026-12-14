@@ -20,7 +20,7 @@ const KEYS: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/keys.z"));
 /// What stands for a text a language doesn't have.
 const NONE: &str = "\u{1}";
 
-/// The languages Arke has texts in (`en`, `zh-TW`...).
+/// The languages Arke has texts in (`en`, `ja`...).
 #[cfg_attr(
     not(target_os = "linux"),
     expect(
@@ -133,7 +133,12 @@ mod tests {
     fn every_text_comes_out_as_written() {
         let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/locales");
         let written = rust_i18n_support::load_locales(dir, |_| false);
-        assert!(written.len() >= 10, "{} languages", written.len());
+        let mut locales: Vec<_> = written.keys().map(|key| key.as_str()).collect();
+        locales.sort_unstable();
+        assert_eq!(
+            locales,
+            ["de", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "th"]
+        );
         assert_eq!(Packed.available_locales().len(), written.len());
         for (locale, texts) in written {
             assert!(texts.len() > 1000, "{locale} has {} texts", texts.len());

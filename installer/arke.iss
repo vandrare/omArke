@@ -91,19 +91,8 @@ CloseApplications=force
 CloseApplicationsFilter=arke.exe
 RestartApplications=no
 
-; Traditional and Simplified Chinese when this Inno Setup has them (they ship as unofficial
-; translations in some versions).
-#define ZhTw FileExists(CompilerPath + "Languages\ChineseTraditional.isl")
-#define ZhCn FileExists(CompilerPath + "Languages\ChineseSimplified.isl")
-
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
-#if ZhTw
-Name: "zhtw"; MessagesFile: "compiler:Languages\ChineseTraditional.isl"
-#endif
-#if ZhCn
-Name: "zhcn"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-#endif
 
 [Messages]
 ; The tasks page starts the install (no Ready page), and its button says so.
@@ -111,12 +100,6 @@ en.SelectTasksLabel2=Select the additional tasks you would like Setup to perform
 
 [CustomMessages]
 en.KeepSettings=Keep your Arke settings, pinned folders and workspaces for next time?
-#if ZhTw
-zhtw.KeepSettings=要保留 Arke 的設定、釘選的資料夾和工作區，下次安裝時繼續使用嗎？
-#endif
-#if ZhCn
-zhcn.KeepSettings=要保留 Arke 的设置、固定的文件夹和工作区，下次安装时继续使用吗？
-#endif
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

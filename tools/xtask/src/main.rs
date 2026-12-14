@@ -1,17 +1,17 @@
 //! Arke release tool: `cargo xtask <command>`.
 //!
 //! ```text
-//! cargo xtask change <patch|minor|major> <text> --zh-TW <text> --zh-CN <text>
+//! cargo xtask change <patch|minor|major> <text>
 //!                    [--highlight <1-4> [--media <name>]]
 //!                                                 record a change (.changeset/*.md, knope format,
-//!                                                 with the translations; see crates/notes); a
+//!                                                 see crates/notes); a
 //!                                                 highlight is a card on What's new, its picture
 //!                                                 .changeset/media/<name>.webp and
 //!                                                 <name>-dark.webp
 //! cargo xtask status                              next version, pending changes, and what the
 //!                                                 highlights still lack
-//! cargo xtask version                             bump version from changesets, write the three
-//!                                                 changelogs (CHANGELOG.md, .zh-TW.md, .zh-CN.md)
+//! cargo xtask version                             bump version from changesets, write the English
+//!                                                 changelog (CHANGELOG.md)
 //!                                                 and move the highlights' pictures into
 //!                                                 crates/app/assets/whats_new
 //! cargo xtask release-version <stable|rc|nightly> [--number N]
@@ -123,22 +123,6 @@ fn changesets_in(root: &Path) -> Vec<Change> {
         .collect()
 }
 
-/// Changesets missing a translation, as `file (languages)`.
-fn untranslated(changes: &[Change]) -> Vec<String> {
-    changes
-        .iter()
-        .filter_map(|c| {
-            let missing: Vec<&str> = LANGS[1..]
-                .iter()
-                .copied()
-                .filter(|l| !c.text.has(l))
-                .collect();
-            let name = c.path.file_name()?.to_string_lossy().into_owned();
-            (!missing.is_empty()).then(|| format!("{name} ({})", missing.join(", ")))
-        })
-        .collect()
-}
-
 /// Where a highlight's pictures wait for the release: `.changeset/media/<name>.webp` and
 /// `<name>-dark.webp`.
 const CHANGESET_MEDIA: &str = ".changeset/media";
@@ -168,7 +152,7 @@ fn valid_media_name(name: &str) -> bool {
 }
 
 /// What is wrong with the highlights of `changes` (a release refuses them) and what only looks
-/// wrong (`status` says so): at most four, each place once, a card title in every language,
+/// wrong (`status` says so): at most four, each place once, an English card title,
 /// and each picture's two files in `root`'s `.changeset/media`, none over 500 KB. A feature
 /// release (`bump` minor or more) without any highlight is only a warning.
 fn highlight_report(root: &Path, changes: &[Change], bump: Bump) -> (Vec<String>, Vec<String>) {
@@ -549,12 +533,10 @@ fn section(changes: &[Change], lang: &str) -> String {
 }
 
 fn cmd_change(args: &[String]) -> Result<()> {
-    const USAGE: &str = "usage: cargo xtask change <patch|minor|major> <summary> --zh-TW <text> \
-                         --zh-CN <text> [--highlight <1-4> [--media <name>]]";
+    const USAGE: &str = "usage: cargo xtask change <patch|minor|major> <summary> [--highlight <1-4> [--media <name>]]";
     let bump = args.first().and_then(|b| Bump::parse(b)).context(USAGE)?;
-    // English words until the first --lang option; each option takes the next argument.
+    // Read the English summary and optional highlight metadata.
     let mut english = Vec::new();
-    let mut translations: Vec<(&str, String)> = Vec::new();
     let mut highlight: Option<u8> = None;
     let mut media: Option<String> = None;
     let mut rest = args[1..].iter();
@@ -584,17 +566,7 @@ fn cmd_change(args: &[String]) -> Result<()> {
                 );
                 media = Some(name.clone());
             }
-            Some(lang) => {
-                let lang = LANGS[1..]
-                    .iter()
-                    .copied()
-                    .find(|l| l.eq_ignore_ascii_case(lang))
-                    .with_context(|| format!("unknown option --{lang}; {USAGE}"))?;
-                let text = rest
-                    .next()
-                    .with_context(|| format!("--{lang} needs a text"))?;
-                translations.push((lang, text.trim().to_string()));
-            }
+            Some(arg) => anyhow::bail!("unknown option --{arg}. {USAGE}"),
             None => english.push(arg.as_str()),
         }
     }
@@ -621,8 +593,7 @@ fn cmd_change(args: &[String]) -> Result<()> {
         format!("{stamp}-{slug}.md")
     };
     let path = dir.join(name);
-    let mut texts: Vec<(&str, &str)> = vec![("en", summary.trim())];
-    texts.extend(translations.iter().map(|(l, t)| (*l, t.as_str())));
+    let texts: Vec<(&str, &str)> = vec![("en", summary.trim())];
     std::fs::write(
         &path,
         ChangeText::to_file_highlighted(bump, highlight, media.as_deref(), &texts),
@@ -630,23 +601,12 @@ fn cmd_change(args: &[String]) -> Result<()> {
     .with_context(|| format!("writing {}", path.display()))?;
     println!("recorded: {}", path.display());
     if highlight.is_some() {
-        println!("a highlight: start each language's text with its card title, a \"# Title\" line");
+        println!("a highlight: start the text with its card title, a \"# Title\" line");
     }
     if let Some(media) = &media {
         println!(
             "its picture: {CHANGESET_MEDIA}/{media}.webp and {media}-dark.webp (the light and the \
              dark theme's), each at most 500 KB; .changeset/README.md has the sizes"
-        );
-    }
-    let missing: Vec<&str> = LANGS[1..]
-        .iter()
-        .copied()
-        .filter(|l| !translations.iter().any(|(t, _)| t == l))
-        .collect();
-    if !missing.is_empty() {
-        println!(
-            "still to add before the release: {} (a <!-- lang --> block in the file)",
-            missing.join(", ")
         );
     }
     Ok(())
@@ -663,10 +623,6 @@ fn cmd_status() -> Result<()> {
     );
     if !changes.is_empty() {
         println!("\n{}", section(&changes, "en"));
-    }
-    let missing = untranslated(&changes);
-    if !missing.is_empty() {
-        println!("\nnot translated yet:\n  {}", missing.join("\n  "));
     }
     let (problems, warnings) = highlight_report(&root(), &changes, pending_bump(&changes));
     if !problems.is_empty() {
@@ -696,13 +652,6 @@ fn cmd_version() -> Result<()> {
         !changes.is_empty(),
         "no changesets: record what changed with cargo xtask change first"
     );
-    let missing = untranslated(&changes);
-    ensure!(
-        missing.is_empty(),
-        "every changeset needs its zh-TW and zh-CN text (Arke shows the notes in the user's \
-         language); missing:\n  {}",
-        missing.join("\n  ")
-    );
     let (problems, _) = highlight_report(&root(), &changes, pending_bump(&changes));
     ensure!(
         problems.is_empty(),
@@ -721,7 +670,7 @@ fn cmd_version() -> Result<()> {
 }
 
 /// Releases `changes` in `root` as version `next` on `date` (YYYYMMDD): the version in
-/// Cargo.toml, the three changelogs, the highlights' pictures in place of the last ones when it
+/// Cargo.toml, the changelog, the highlights' pictures in place of the last ones when it
 /// has highlights ([`move_media`]), and the changesets deleted.
 fn write_version(
     root: &Path,
@@ -1845,43 +1794,16 @@ mod tests {
 
     #[test]
     fn new_versions_go_on_top_of_each_changelog() {
-        let entry = "## 0.4.0 (2026-11-20)
-
-### 新功能
-
-- 新的
-
-";
-        let old = "# 更新紀錄
-
-說明。
-
-## 0.3.0 (2026-11-13)
-
-- 舊的
-";
+        let entry = "## 0.4.0 (2026-11-20)\n\n- New\n\n";
+        let old = "# omArke\n\n## 0.3.0 (2026-11-13)\n\n- Old\n";
         assert_eq!(
-            with_entry(old, entry, "zh-TW"),
-            "# 更新紀錄
-
-說明。
-
-## 0.4.0 (2026-11-20)
-
-### 新功能
-
-- 新的
-
-## 0.3.0 (2026-11-13)
-
-- 舊的
-"
+            with_entry(old, entry, "en"),
+            format!("# omArke\n\n{entry}## 0.3.0 (2026-11-13)\n\n- Old\n")
         );
-        // A missing changelog starts with its header.
-        assert!(with_entry("", entry, "zh-CN").starts_with("# 更新日志"));
+        assert!(with_entry("", entry, "en").starts_with("# omArke"));
     }
 
-    /// A checkout in a temporary folder: Cargo.toml at 0.11.2, the three changelogs with 0.11.2,
+    /// A checkout in a temporary folder: Cargo.toml at 0.11.2, the changelog with 0.11.2,
     /// last version's pictures in the app, and `changesets` (file name, text) with `media`
     /// (file name, size in bytes) waiting in `.changeset/media`.
     fn checkout(changesets: &[(&str, &str)], media: &[(&str, usize)]) -> tempfile::TempDir {
@@ -1918,9 +1840,9 @@ mod tests {
         dir
     }
 
-    const CARDS: &str = "---\ndefault: minor\nhighlight: 1\nmedia: cards\n---\n\n# Cards\nWhat's new has cards\n\n<!-- zh-TW -->\n# 卡片\n新功能頁有卡片\n\n<!-- zh-CN -->\n# 卡片\n新功能页有卡片\n";
-    const FIX: &str =
-        "---\ndefault: patch\n---\n\nA fix\n\n<!-- zh-TW -->\n修正\n\n<!-- zh-CN -->\n修复\n";
+    const CARDS: &str =
+        "---\ndefault: minor\nhighlight: 1\nmedia: cards\n---\n\n# Cards\nWhat's new has cards\n\n";
+    const FIX: &str = "---\ndefault: patch\n---\n\nA fix\n\n";
 
     #[test]
     fn ready_highlights_pass_the_checks() {
@@ -1937,12 +1859,8 @@ mod tests {
 
     #[test]
     fn highlights_need_titles_pictures_and_room() {
-        let untitled = "---\ndefault: minor\nhighlight: 2\nmedia: big\n---\n\n# Big\nBig one\n\n<!-- zh-TW -->\n大的\n";
-        let many = |place: u8| {
-            format!(
-                "---\ndefault: minor\nhighlight: {place}\n---\n\n# T\nX\n<!-- zh-TW -->\n# T\nX\n<!-- zh-CN -->\n# T\nX\n"
-            )
-        };
+        let untitled = "---\ndefault: minor\nhighlight: 2\nmedia: big\n---\n\nBig one\n\n";
+        let many = |place: u8| format!("---\ndefault: minor\nhighlight: {place}\n---\n\n# T\nX\n");
         let (three, again, four) = (many(3), many(3), many(4));
         let dir = checkout(
             &[
@@ -1967,7 +1885,7 @@ mod tests {
             "{all}"
         );
         assert!(
-            all.contains("b.md: no card title") && all.contains("zh-TW, zh-CN"),
+            all.contains("b.md: no card title") && all.contains("en"),
             "{all}"
         );
         assert!(all.contains("cards-dark.webp not found"), "{all}");
@@ -2013,10 +1931,6 @@ mod tests {
         assert!(
             en.contains("## 0.12.0 (2026-12-10)\n\n### Highlights\n\n- **Cards**: What's new has cards <!-- media: cards -->\n\n### Features\n\n- What's new has cards\n\n### Fixes\n\n- A fix\n\n## 0.11.2"),
             "{en}"
-        );
-        assert!(
-            read("CHANGELOG.zh-TW.md")
-                .contains("### 重點\n\n- **卡片**：新功能頁有卡片 <!-- media: cards -->\n")
         );
         // The app's pictures are this version's alone; the changesets and their folder are gone.
         let app = root.join(APP_MEDIA);
@@ -2144,10 +2058,6 @@ mod tests {
     #[test]
     fn notes_have_an_asset_per_language() {
         assert_eq!(notes_asset("0.9.0", "en"), "arke-0.9.0-notes.md");
-        assert_eq!(
-            notes_asset("0.9.0", "zh-TW"),
-            "arke-0.9.0-changelog.zh-TW.md"
-        );
         assert_eq!(
             trusted_comment("arke-0.9.0.exe", "0.9.0"),
             "file:arke-0.9.0.exe version:0.9.0"

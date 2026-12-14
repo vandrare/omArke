@@ -1,8 +1,6 @@
 # Changesets
 
-One file per user-visible change (the changesets and knope format), in English with a
-Traditional and a Simplified Chinese translation, since Arke shows the notes in the user's
-language (Settings › About › What's new):
+Write one English file per user-visible change.
 
 ```md
 ---
@@ -11,20 +9,13 @@ default: minor
 
 Tabs can be reordered by dragging
 
-<!-- zh-TW -->
-分頁可以拖曳排序
-
-<!-- zh-CN -->
-标签页可以拖动排序
 ```
 
-A change that only Linux users see starts with `Linux: ` (`Linux：` in the translations), so
+A change that only Linux users see starts with `Linux: `, so
 Windows users can pass over it in What's new.
 
 `default` is `patch` (fix), `minor` (feature) or `major` (breaking). Create one with
-`cargo xtask change minor "..." --zh-TW "..." --zh-CN "..."`; `cargo xtask status` lists the ones
-still missing a translation, and `cargo xtask version` (which needs them all) writes them into
-`CHANGELOG.md`, `CHANGELOG.zh-TW.md` and `CHANGELOG.zh-CN.md` and deletes them.
+`cargo xtask change minor "..."`. Check pending changes with `cargo xtask status`. Run `cargo xtask version` to update `CHANGELOG.md` and consume the pending changesets.
 
 ## Highlights
 
@@ -44,13 +35,6 @@ media: top-layout
 # Top layouts
 Choose how the top of the window looks: Arke's own, like File Explorer, or compact (#388)
 
-<!-- zh-TW -->
-# 三種頂部版面
-視窗頂部可以選三種排法：Arke 預設、像檔案總管、精簡 (#388)
-
-<!-- zh-CN -->
-# 三种顶部布局
-窗口顶部可以选三种排法：Arke 默认、像文件资源管理器、精简 (#388)
 ```
 
 The picture is two files in `.changeset/media/`, `top-layout.webp` for the light theme and

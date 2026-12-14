@@ -1,7 +1,7 @@
 # Package the local binaries built from this checkout.
 pkgname=omarke
 pkgver=0.13.0
-pkgrel=7
+pkgrel=8
 pkgdesc='omArke file manager for Omarchy'
 arch=(x86_64 aarch64)
 url=https://github.com/vandrare/omArke

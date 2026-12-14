@@ -1,7 +1,7 @@
 //! Singular and plural forms for counted messages ("1 item", "2 items").
 //!
-//! A counted message has two locale keys, `<key>_one` and `<key>_other`. English needs both;
-//! Chinese has no plural forms, so both keys carry the same text there. Use [`tn!`] instead of
+//! A counted message has two locale keys, `<key>_one` and `<key>_other`.
+//! Use [`tn!`] instead of
 //! `t!` for these keys so the form always follows the number shown.
 
 /// Locale key for `count`: `<key>_one` for exactly one, `<key>_other` otherwise (including zero,
@@ -40,15 +40,12 @@ mod tests {
     }
 
     #[test]
-    fn english_reads_naturally_and_chinese_is_unchanged() {
+    fn english_plural_forms_follow_the_count() {
         let en = |n: usize| tn!("extract.done", n, locale = "en").into_owned();
         assert_eq!(en(1), "Extracted 1 file");
         assert_eq!(en(2), "Extracted 2 files");
         assert_eq!(en(0), "Extracted 0 files");
         assert_eq!(en(1234), "Extracted 1,234 files");
-        let zh = |n: usize| tn!("extract.done", n, locale = "zh-TW").into_owned();
-        assert_eq!(zh(1), "已解壓縮 1 個檔案");
-        assert_eq!(zh(3), "已解壓縮 3 個檔案");
         // Extra arguments are passed through.
         let compressed = tn!("compress.done", 1, name = "a.zip", locale = "en");
         assert_eq!(compressed, "Compressed 1 file into “a.zip”");

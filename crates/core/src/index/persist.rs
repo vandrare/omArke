@@ -16,8 +16,8 @@ use crate::journal::Cursor;
 /// length, 4-byte sizes with the few of 4 GiB - 1 and more in a table of their own (see
 /// [`Index::write_to`]).
 /// 8 (0.11): the pruned bit on a file marks a cloud placeholder ([`FLAG_CLOUD`]); an index of 7
-/// doesn't know them, so it is rebuilt. Names with Han characters carry their pinyin spellings
-/// in the pool (#217, [`SPELLED`]), and the folders the rules skip have their totals when the
+/// doesn't know them, so it is rebuilt. Legacy entries may include extra keys.
+/// the folders the rules skip have their totals when the
 /// index was built from a listing (`skipped_ids`).
 ///
 /// [`FLAG_CLOUD`]: super::FLAG_CLOUD

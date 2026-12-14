@@ -816,11 +816,7 @@ impl FolderOrder {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum Language {
-    #[default]
     System,
-    ZhTw,
-    ZhCn,
-    En,
     Ja,
     De,
     Es,
@@ -829,6 +825,9 @@ pub(crate) enum Language {
     Fr,
     Ko,
     Th,
+    #[default]
+    #[serde(other)]
+    En,
 }
 
 impl Language {
@@ -839,8 +838,6 @@ impl Language {
         }
         match self {
             Self::System => crate::platform::sys::ui_locale(),
-            Self::ZhTw => "zh-TW".into(),
-            Self::ZhCn => "zh-CN".into(),
             Self::En => "en".into(),
             Self::Ja => "ja".into(),
             Self::De => "de".into(),
@@ -3305,6 +3302,18 @@ mod tests {
         );
         std::fs::write(&path, br#"{"material":"solid","backdrop":"vibrant"}"#).unwrap();
         assert_eq!(load(&path).unwrap().material, Material::Solid);
+    }
+
+    #[test]
+    fn english_is_default_and_old_locales_fall_back() {
+        assert_eq!(Language::default(), Language::En);
+        for legacy in ["zh_cn", "zh_tw"] {
+            let settings: Settings =
+                serde_json::from_value(serde_json::json!({"language":legacy,"sidebar_width":320}))
+                    .unwrap();
+            assert_eq!(settings.language, Language::En);
+            assert_eq!(settings.sidebar_width, 320.);
+        }
     }
 
     #[test]

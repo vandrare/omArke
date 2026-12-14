@@ -49,9 +49,6 @@ WNET_OPEN_ENUM_USAGE = "WNET_OPEN_ENUM_USAGE"
 extend-exclude = [
   "Cargo.lock",
   "THIRD_PARTY_LICENSES.md",
-  # Pinyin readings of Chinese characters (#217), not English words
-  "crates/core/data/pinyin.txt",
-  "crates/core/data/pinyin-more.txt",
   "third_party",
   "README.ja.md",
   "README.de.md",

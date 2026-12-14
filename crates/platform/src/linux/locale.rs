@@ -7,7 +7,7 @@ use crate::locale::display_locale_for;
 /// Arke has no translation for it.
 pub fn ui_locale() -> String {
     if let Ok(lang) = std::env::var("ARKE_LANG") {
-        return lang;
+        return crate::locale::locale_for(&lang).to_owned();
     }
     system_display_locale().unwrap_or("en").to_owned()
 }

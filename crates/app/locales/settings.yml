@@ -6,8 +6,6 @@ _version: 2
 
 settings.title:
   en: Settings
-  zh-TW: 設定
-  zh-CN: 设置
   de: Einstellungen
   es: Configuración
   pt-BR: Configurações
@@ -18,8 +16,6 @@ settings.title:
   th: "การตั้งค่า"
 settings.find_setting:
   en: Find a setting
-  zh-TW: 尋找設定
-  zh-CN: 查找设置
   de: Einstellung suchen
   es: Buscar una configuración
   pt-BR: Localizar uma configuração
@@ -30,8 +26,6 @@ settings.find_setting:
   th: "ค้นหาการตั้งค่า"
 settings.menu:
   en: Settings
-  zh-TW: 設定
-  zh-CN: 设置
   de: Einstellungen
   es: Configuración
   pt-BR: Configurações
@@ -42,8 +36,6 @@ settings.menu:
   th: "การตั้งค่า"
 settings.appearance:
   en: Appearance
-  zh-TW: 外觀
-  zh-CN: 外观
   de: Darstellung
   es: Apariencia
   pt-BR: Aparência
@@ -54,8 +46,6 @@ settings.appearance:
   th: "รูปลักษณ์"
 settings.theme:
   en: Theme
-  zh-TW: 主題
-  zh-CN: 主题
   de: Design
   es: Tema
   pt-BR: Tema
@@ -66,8 +56,6 @@ settings.theme:
   th: "ธีม"
 settings.theme_desc:
   en: "Light, dark, or follow the system"
-  zh-TW: "淺色、深色，或跟隨 Windows"
-  zh-CN: "浅色、深色，或跟随 Windows"
   de: Hell, dunkel oder wie Windows
   es: Claro, oscuro o el de Windows
   pt-BR: Claro, escuro ou seguir o Windows
@@ -78,8 +66,6 @@ settings.theme_desc:
   th: "สว่าง มืด หรือตามระบบ Windows"
 settings.theme_system:
   en: System
-  zh-TW: "跟隨系統"
-  zh-CN: 跟随系统
   de: System
   es: Sistema
   pt-BR: Sistema
@@ -90,8 +76,6 @@ settings.theme_system:
   th: "ระบบ"
 settings.theme_light:
   en: Light
-  zh-TW: 淺色
-  zh-CN: 浅色
   de: Hell
   es: Claro
   pt-BR: Claro
@@ -102,8 +86,6 @@ settings.theme_light:
   th: "สว่าง"
 settings.theme_dark:
   en: Dark
-  zh-TW: 深色
-  zh-CN: 深色
   de: Dunkel
   es: Oscuro
   pt-BR: Escuro
@@ -114,8 +96,6 @@ settings.theme_dark:
   th: "มืด"
 settings.group_colors:
   en: "Theme and color"
-  zh-TW: "主題與顏色"
-  zh-CN: "主题和颜色"
   de: Design und Farbe
   es: Tema y color
   pt-BR: Tema e cor
@@ -126,8 +106,6 @@ settings.group_colors:
   th: "ธีมและสี"
 settings.group_details:
   en: "Details view"
-  zh-TW: "詳細資料檢視"
-  zh-CN: "详细信息视图"
   de: Detailansicht
   es: Vista Detalles
   pt-BR: Exibição de detalhes
@@ -138,8 +116,6 @@ settings.group_details:
   th: "มุมมองรายละเอียด"
 settings.accent:
   en: Accent color
-  zh-TW: 強調色
-  zh-CN: 强调色
   de: Akzentfarbe
   es: Color de énfasis
   pt-BR: Cor de destaque
@@ -150,8 +126,6 @@ settings.accent:
   th: "สีเน้น"
 settings.accent_desc:
   en: "Selection, focus and buttons"
-  zh-TW: "選取、焦點與按鈕"
-  zh-CN: "选中项、焦点和按钮"
   de: Auswahl, Fokus und Schaltflächen
   es: Selección, foco y botones
   pt-BR: Seleção, foco e botões
@@ -162,8 +136,6 @@ settings.accent_desc:
   th: "การเลือก โฟกัส และปุ่ม"
 settings.accent_windows:
   en: Windows
-  zh-TW: "跟隨 Windows"
-  zh-CN: 跟随 Windows
   de: Windows
   es: Windows
   pt-BR: Windows
@@ -174,8 +146,6 @@ settings.accent_windows:
   th: "Windows"
 settings.custom:
   en: Custom
-  zh-TW: 自訂
-  zh-CN: 自定义
   de: Benutzerdefiniert
   es: Personalizado
   pt-BR: Personalizada
@@ -186,8 +156,6 @@ settings.custom:
   th: "กำหนดเอง"
 settings.tint:
   en: "Background tint"
-  zh-TW: "背景色調"
-  zh-CN: "背景色调"
   de: Hintergrundtönung
   es: Tinte de fondo
   pt-BR: Matiz do plano de fundo
@@ -198,8 +166,6 @@ settings.tint:
   th: "สีพื้นหลัง"
 settings.tint_desc:
   en: "Color of the sidebar and top bar"
-  zh-TW: "側邊欄與頂列的底色"
-  zh-CN: "侧边栏和顶栏的底色"
   de: Farbe der Seitenleiste und der oberen Leiste
   es: Color de la barra lateral y la barra superior
   pt-BR: Cor da barra lateral e da barra superior
@@ -210,8 +176,6 @@ settings.tint_desc:
   th: "สีของแถบด้านข้างและแถบด้านบน"
 tint.none:
   en: Default
-  zh-TW: 預設
-  zh-CN: 默认
   de: Standard
   es: Predeterminado
   pt-BR: Padrão
@@ -222,8 +186,6 @@ tint.none:
   th: "ค่าเริ่มต้น"
 tint.accent:
   en: Match accent
-  zh-TW: "跟隨強調色"
-  zh-CN: 跟随强调色
   de: An Akzent anpassen
   es: Igual que el énfasis
   pt-BR: Combinar com o destaque
@@ -234,8 +196,6 @@ tint.accent:
   th: "ตรงกับสีเน้น"
 tint.paper:
   en: Sidebar like the files area
-  zh-TW: 側邊欄與檔案區同色
-  zh-CN: 侧边栏与文件区同色
   de: Seitenleiste wie Dateibereich
   es: Barra lateral como los archivos
   pt-BR: Barra lateral como os arquivos
@@ -246,8 +206,6 @@ tint.paper:
   th: "แถบด้านข้างเหมือนพื้นที่ไฟล์"
 tint.white:
   en: White files area
-  zh-TW: 檔案區純白
-  zh-CN: 文件区纯白
   de: Dateibereich in Weiß
   es: Área de archivos en blanco
   pt-BR: Área de arquivos em branco
@@ -258,8 +216,6 @@ tint.white:
   th: "พื้นที่ไฟล์สีขาว"
 settings.theme_gray:
   en: Dark gray
-  zh-TW: 深灰
-  zh-CN: 深灰
   de: Dunkelgrau
   es: Gris oscuro
   pt-BR: Cinza escuro
@@ -270,8 +226,6 @@ settings.theme_gray:
   th: "เทาเข้ม"
 settings.dark_style:
   en: Dark style
-  zh-TW: 深色樣式
-  zh-CN: 深色样式
   de: Dunkler Stil
   es: Estilo oscuro
   pt-BR: Estilo escuro
@@ -282,8 +236,6 @@ settings.dark_style:
   th: "สไตล์มืด"
 settings.dark_style_note:
   en: "Used with Dark and System"
-  zh-TW: "選深色或跟隨系統時套用"
-  zh-CN: "选择深色或跟随系统时应用"
   de: "Gilt für Dunkel und System"
   es: "Se usa con Oscuro y Sistema"
   pt-BR: "Usado com Escuro e Sistema"
@@ -294,8 +246,6 @@ settings.dark_style_note:
   th: "ใช้กับธีมมืดและระบบ"
 settings.backdrop:
   en: Window background
-  zh-TW: 背景質感
-  zh-CN: 背景质感
   de: Fensterhintergrund
   es: Fondo de la ventana
   pt-BR: Fundo da janela
@@ -306,8 +256,6 @@ settings.backdrop:
   th: "พื้นหลังหน้าต่าง"
 settings.backdrop_desc:
   en: "Sidebar and top bar"
-  zh-TW: "側邊欄與頂列"
-  zh-CN: "侧边栏和顶栏"
   de: "Seitenleiste und obere Leiste"
   es: "Barra lateral y barra superior"
   pt-BR: "Barra lateral e barra superior"
@@ -318,8 +266,6 @@ settings.backdrop_desc:
   th: "แถบด้านข้างและแถบด้านบน"
 settings.material:
   en: "Background material"
-  zh-TW: "背景材質"
-  zh-CN: "背景材质"
   de: Hintergrundmaterial
   es: Material de fondo
   pt-BR: Material do plano de fundo
@@ -330,8 +276,6 @@ settings.material:
   th: "วัสดุพื้นหลัง"
 settings.material_desc:
   en: "Transparency of the sidebar and top bar"
-  zh-TW: "側邊欄與頂列的透明效果"
-  zh-CN: "侧边栏和顶栏的透明效果"
   de: Transparenz der Seitenleiste und der oberen Leiste
   es: Transparencia de la barra lateral y la barra superior
   pt-BR: Transparência da barra lateral e da barra superior
@@ -342,8 +286,6 @@ settings.material_desc:
   th: "ความโปร่งใสของแถบด้านข้างและแถบด้านบน"
 material.mica:
   en: Mica
-  zh-TW: Mica
-  zh-CN: Mica
   de: Mica
   es: Mica
   pt-BR: Mica
@@ -354,8 +296,6 @@ material.mica:
   th: "Mica"
 material.mica_alt:
   en: Mica Alt
-  zh-TW: Mica Alt
-  zh-CN: Mica Alt
   de: Mica Alt
   es: Mica Alt
   pt-BR: Mica Alt
@@ -366,8 +306,6 @@ material.mica_alt:
   th: "Mica Alt"
 material.acrylic:
   en: Acrylic
-  zh-TW: 壓克力（半透明）
-  zh-CN: 亚克力（半透明）
   de: Acryl
   es: Acrílico
   pt-BR: Acrílico
@@ -378,8 +316,6 @@ material.acrylic:
   th: "Acrylic"
 material.solid:
   en: Solid
-  zh-TW: 實色
-  zh-CN: 纯色
   de: Einfarbig
   es: Sólido
   pt-BR: Sólido
@@ -390,8 +326,6 @@ material.solid:
   th: "ทึบ"
 accent.arke:
   en: omArke orange
-  zh-TW: Arke 橘
-  zh-CN: Arke 橙
   de: Arke-Orange
   es: Naranja Arke
   pt-BR: Laranja Arke
@@ -402,8 +336,6 @@ accent.arke:
   th: "ส้ม Arke"
 accent.blue:
   en: Blue
-  zh-TW: "藍色"
-  zh-CN: "蓝色"
   de: Blau
   es: Azul
   pt-BR: Azul
@@ -414,8 +346,6 @@ accent.blue:
   th: "น้ำเงิน"
 accent.indigo:
   en: Indigo
-  zh-TW: "靛藍色"
-  zh-CN: "靛蓝色"
   de: Indigo
   es: Índigo
   pt-BR: Índigo
@@ -426,8 +356,6 @@ accent.indigo:
   th: "ครามเข้ม"
 accent.purple:
   en: Purple
-  zh-TW: "紫色"
-  zh-CN: "紫色"
   de: Violett
   es: Morado
   pt-BR: Roxo
@@ -438,8 +366,6 @@ accent.purple:
   th: "ม่วง"
 accent.pink:
   en: Pink
-  zh-TW: "桃紅色"
-  zh-CN: "桃红色"
   de: Rosa
   es: Rosa
   pt-BR: Rosa
@@ -450,8 +376,6 @@ accent.pink:
   th: "ชมพู"
 accent.red:
   en: Red
-  zh-TW: "紅色"
-  zh-CN: "红色"
   de: Rot
   es: Rojo
   pt-BR: Vermelho
@@ -462,8 +386,6 @@ accent.red:
   th: "แดง"
 accent.amber:
   en: Amber
-  zh-TW: "琥珀色"
-  zh-CN: "琥珀色"
   de: Bernstein
   es: Ámbar
   pt-BR: Âmbar
@@ -474,8 +396,6 @@ accent.amber:
   th: "เหลืองอำพัน"
 accent.green:
   en: Green
-  zh-TW: "綠色"
-  zh-CN: "绿色"
   de: Grün
   es: Verde
   pt-BR: Verde
@@ -486,8 +406,6 @@ accent.green:
   th: "เขียว"
 accent.teal:
   en: Teal
-  zh-TW: "青色"
-  zh-CN: "青色"
   de: Petrol
   es: Verde azulado
   pt-BR: Verde-azulado
@@ -498,8 +416,6 @@ accent.teal:
   th: "เขียวหม่น"
 accent.graphite:
   en: Graphite
-  zh-TW: "石墨色"
-  zh-CN: "石墨色"
   de: Graphit
   es: Grafito
   pt-BR: Grafite
@@ -510,8 +426,6 @@ accent.graphite:
   th: "เทากราไฟต์"
 settings.font:
   en: Font
-  zh-TW: 字體
-  zh-CN: 字体
   de: Schriftart
   es: Fuente
   pt-BR: Fonte
@@ -522,8 +436,6 @@ settings.font:
   th: "แบบอักษร"
 settings.font_sample:
   en: "omArke File Explorer Aa 123"
-  zh-TW: "Arke 檔案總管 Aa 123"
-  zh-CN: "Arke 文件管理器 Aa 123"
   de: Arke Datei-Explorer Aa 123
   es: Arke Explorador de archivos Aa 123
   pt-BR: Arke Explorador de Arquivos Aa 123
@@ -534,8 +446,6 @@ settings.font_sample:
   th: "Arke File Explorer Aa 123"
 settings.font_default:
   en: Default
-  zh-TW: 預設
-  zh-CN: 默认
   de: Standard
   es: Predeterminada
   pt-BR: Padrão
@@ -546,8 +456,6 @@ settings.font_default:
   th: "ค่าเริ่มต้น"
 settings.background:
   en: Background image
-  zh-TW: 背景圖片
-  zh-CN: 背景图片
   de: Hintergrundbild
   es: Imagen de fondo
   pt-BR: Imagem de plano de fundo
@@ -558,8 +466,6 @@ settings.background:
   th: "รูปภาพพื้นหลัง"
 settings.background_desc:
   en: "Shown behind the file list"
-  zh-TW: "顯示在檔案清單後面"
-  zh-CN: "显示在文件列表后面"
   de: Wird hinter der Dateiliste angezeigt
   es: Se muestra detrás de la lista de archivos
   pt-BR: Exibida atrás da lista de arquivos
@@ -570,8 +476,6 @@ settings.background_desc:
   th: "แสดงอยู่หลังรายการไฟล์"
 settings.background_none:
   en: None
-  zh-TW: 無
-  zh-CN: 无
   de: Keines
   es: Ninguna
   pt-BR: Nenhuma
@@ -582,8 +486,6 @@ settings.background_none:
   th: "ไม่มี"
 settings.background_path:
   en: "Paste an image path and press Enter"
-  zh-TW: "貼上圖片路徑後按 Enter"
-  zh-CN: "粘贴图片路径后按 Enter"
   de: Bildpfad einfügen und Eingabetaste drücken
   es: Pegue la ruta de una imagen y presione Intro
   pt-BR: Cole o caminho de uma imagem e pressione Enter
@@ -594,8 +496,6 @@ settings.background_path:
   th: "วางพาธของรูปภาพแล้วกด Enter"
 settings.background_clear:
   en: Clear
-  zh-TW: 清除
-  zh-CN: 清除
   de: Entfernen
   es: Borrar
   pt-BR: Limpar
@@ -608,8 +508,6 @@ settings.transparency:
   en: "Window transparency"
 settings.background_opacity:
   en: "Background image opacity"
-  zh-TW: "不透明度"
-  zh-CN: "不透明度"
   de: Deckkraft
   es: Opacidad
   pt-BR: Opacidade
@@ -620,8 +518,6 @@ settings.background_opacity:
   th: "ความทึบ"
 settings.browse:
   en: "Browse…"
-  zh-TW: "瀏覽…"
-  zh-CN: "浏览…"
   de: Durchsuchen…
   es: Examinar…
   pt-BR: Procurar…
@@ -632,8 +528,6 @@ settings.browse:
   th: "เรียกดู…"
 settings.background_pick_title:
   en: Choose a background image
-  zh-TW: 選擇背景圖片
-  zh-CN: 选择背景图片
   de: Hintergrundbild auswählen
   es: Elegir una imagen de fondo
   pt-BR: Escolher uma imagem de plano de fundo
@@ -644,8 +538,6 @@ settings.background_pick_title:
   th: "เลือกรูปภาพพื้นหลัง"
 settings.filter_images:
   en: Images
-  zh-TW: 圖片
-  zh-CN: 图片
   de: Bilder
   es: Imágenes
   pt-BR: Imagens
@@ -656,8 +548,6 @@ settings.filter_images:
   th: "รูปภาพ"
 settings.background_unreadable:
   en: "Can't read this image"
-  zh-TW: 無法讀取這張圖片
-  zh-CN: 无法读取这张图片
   de: Dieses Bild kann nicht gelesen werden
   es: No se puede leer esta imagen
   pt-BR: Não é possível ler esta imagem
@@ -668,8 +558,6 @@ settings.background_unreadable:
   th: "ไม่สามารถอ่านรูปภาพนี้ได้"
 settings.background_preview:
   en: "Preview on the left: the file list over the image at this opacity"
-  zh-TW: "左邊是預覽：檔案清單疊在這個不透明度的圖片上"
-  zh-CN: "左边是预览：文件列表叠在这个不透明度的图片上"
   de: "Vorschau links: die Dateiliste über dem Bild mit dieser Deckkraft"
   es: "Vista previa a la izquierda: la lista de archivos sobre la imagen con esta opacidad"
   pt-BR: "Visualização à esquerda: a lista de arquivos sobre a imagem com esta opacidade"
@@ -680,8 +568,6 @@ settings.background_preview:
   th: "ตัวอย่างทางซ้าย: รายการไฟล์บนรูปภาพที่ความทึบนี้"
 settings.background_hint:
   en: "You can also right-click an image › Set as omArke background"
-  zh-TW: "也可以在圖片上按右鍵 →「設為 Arke 背景」"
-  zh-CN: "也可以右键单击图片 →“设为 Arke 背景”"
   de: Sie können auch ein Bild mit der rechten Maustaste anklicken › Als Arke-Hintergrund festlegen
   es: También puede hacer clic derecho en una imagen › Establecer como fondo de Arke
   pt-BR: Você também pode clicar com o botão direito em uma imagem › Definir como plano de fundo do Arke
@@ -692,8 +578,6 @@ settings.background_hint:
   th: "คุณยังสามารถคลิกขวาที่รูปภาพ › ตั้งเป็นพื้นหลัง Arke"
 settings.checkboxes:
   en: Item check boxes
-  zh-TW: 顯示核取方塊
-  zh-CN: 显示复选框
   de: Kontrollkästchen für Elemente
   es: Casillas de elementos
   pt-BR: Caixas de seleção de itens
@@ -704,8 +588,6 @@ settings.checkboxes:
   th: "กล่องเลือกรายการ"
 settings.checkboxes_desc:
   en: "Select several items without holding Ctrl"
-  zh-TW: "不按 Ctrl 也能用滑鼠多選"
-  zh-CN: "不按 Ctrl 也能用鼠标多选"
   de: Mehrere Elemente ohne Strg auswählen
   es: Seleccione varios elementos sin mantener Ctrl
   pt-BR: Selecione vários itens sem segurar Ctrl
@@ -716,8 +598,6 @@ settings.checkboxes_desc:
   th: "เลือกหลายรายการโดยไม่ต้องกด Ctrl ค้างไว้"
 settings.status_chip:
   en: "Status bar under the list"
-  zh-TW: "在清單下方顯示狀態列"
-  zh-CN: "在列表下方显示状态栏"
   de: Statusleiste unter der Liste
   es: Barra de estado bajo la lista
   pt-BR: Barra de status abaixo da lista
@@ -728,8 +608,6 @@ settings.status_chip:
   th: "แถบสถานะใต้รายการ"
 checks.select_all:
   en: Select all
-  zh-TW: 全選
-  zh-CN: 全选
   de: Alle auswählen
   es: Seleccionar todo
   pt-BR: Selecionar tudo
@@ -740,8 +618,6 @@ checks.select_all:
   th: "เลือกทั้งหมด"
 settings.group_rows:
   en: "Group items"
-  zh-TW: "分組顯示"
-  zh-CN: "分组显示"
   de: Elemente gruppieren
   es: Agrupar elementos
   pt-BR: Agrupar itens
@@ -752,8 +628,6 @@ settings.group_rows:
   th: "จัดกลุ่มรายการ"
 settings.group_rows_desc:
   en: "By the sort column, such as Today, Yesterday, Last week"
-  zh-TW: "依排序的欄位分段，例如今天、昨天、上週"
-  zh-CN: "按排序的列分组，例如今天、昨天、上周"
   de: Nach der Sortierspalte, z. B. Heute, Gestern, Letzte Woche
   es: Según la columna de ordenación, como Hoy, Ayer, La semana pasada
   pt-BR: Pela coluna de ordenação, como Hoje, Ontem, Semana passada
@@ -764,8 +638,6 @@ settings.group_rows_desc:
   th: "ตามคอลัมน์ที่เรียงลำดับ เช่น วันนี้ เมื่อวาน สัปดาห์ที่แล้ว"
 settings.details_tree:
   en: "Expand folders in the list"
-  zh-TW: "在清單中展開資料夾"
-  zh-CN: "在列表中展开文件夹"
   de: Ordner in der Liste erweitern
   es: Expandir carpetas en la lista
   pt-BR: Expandir pastas na lista
@@ -776,8 +648,6 @@ settings.details_tree:
   th: "ขยายโฟลเดอร์ในรายการ"
 settings.details_tree_desc:
   en: "In Details view, the arrow next to a folder lists its contents right below it. → and ← expand and collapse"
-  zh-TW: "詳細資料檢視中，點資料夾旁的箭頭就在下方列出內容。→ 和 ← 展開或收合"
-  zh-CN: "详细信息视图中，点文件夹旁的箭头就在下方列出内容。→ 和 ← 展开或折叠"
   de: In der Detailansicht zeigt der Pfeil neben einem Ordner dessen Inhalt direkt darunter. → und ← erweitern und reduzieren
   es: En la vista Detalles, la flecha junto a una carpeta muestra su contenido justo debajo. → y ← expanden y contraen
   pt-BR: Na exibição de detalhes, a seta ao lado de uma pasta lista o conteúdo logo abaixo. → e ← expandem e recolhem
@@ -788,8 +658,6 @@ settings.details_tree_desc:
   th: "ในมุมมองรายละเอียด ลูกศรข้างโฟลเดอร์จะแสดงเนื้อหาไว้ด้านล่างทันที → และ ← ใช้ขยายและยุบ"
 settings.context_menu:
   en: Context menu
-  zh-TW: 右鍵選單
-  zh-CN: 右键菜单
   de: Kontextmenü
   es: Menú contextual
   pt-BR: Menu de contexto
@@ -800,8 +668,6 @@ settings.context_menu:
   th: "เมนูบริบท"
 menupref.pinned_title:
   en: Pinned Windows commands
-  zh-TW: 釘到主選單的 Windows 命令
-  zh-CN: 固定到主菜单的 Windows 命令
   de: Angeheftete Windows-Befehle
   es: Comandos de Windows anclados
   pt-BR: Comandos do Windows fixados
@@ -812,8 +678,6 @@ menupref.pinned_title:
   th: "คำสั่ง Windows ที่ปักหมุด"
 menupref.pinned_desc:
   en: "In More options, click the pin next to a command or submenu to show it in the main menu"
-  zh-TW: "在「更多選項」中按命令或子選單旁的圖釘，就會顯示在主選單"
-  zh-CN: "在“更多选项”中单击命令或子菜单旁的图钉，即可显示在主菜单中"
   de: Klicken Sie unter „Weitere Optionen“ auf die Stecknadel neben einem Befehl oder Untermenü, um es im Hauptmenü anzuzeigen
   es: En Mostrar más opciones, haga clic en la chincheta junto a un comando o submenú para mostrarlo en el menú principal
   pt-BR: Em Mostrar mais opções, clique no alfinete ao lado de um comando ou submenu para exibi-lo no menu principal
@@ -824,8 +688,6 @@ menupref.pinned_desc:
   th: "ใน ตัวเลือกเพิ่มเติม คลิกหมุดข้างคำสั่งหรือเมนูย่อยเพื่อแสดงในเมนูหลัก"
 menupref.pinned_empty:
   en: Nothing pinned yet
-  zh-TW: 還沒有釘選的命令
-  zh-CN: 还没有固定的命令
   de: Noch nichts angeheftet
   es: Aún no hay nada anclado
   pt-BR: Nada fixado ainda
@@ -836,8 +698,6 @@ menupref.pinned_empty:
   th: "ยังไม่มีรายการที่ปักหมุด"
 menupref.intro:
   en: "Drag to reorder, and turn off what you don't use. Open, cut, copy, paste, rename, delete and new are always shown."
-  zh-TW: "拖曳可調整順序，也可以關掉用不到的項目。開啟、剪下、複製、貼上、重新命名、刪除與新增一定會顯示。"
-  zh-CN: "拖动可调整顺序，也可以关闭用不到的项。打开、剪切、复制、粘贴、重命名、删除和新建始终显示。"
   de: Ziehen Sie Einträge, um sie umzusortieren, und schalten Sie aus, was Sie nicht brauchen. Öffnen, Ausschneiden, Kopieren, Einfügen, Umbenennen, Löschen und Neu werden immer angezeigt.
   es: Arrastre para reordenar y desactive lo que no use. Abrir, cortar, copiar, pegar, cambiar nombre, eliminar y nuevo siempre se muestran.
   pt-BR: Arraste para reordenar e desative o que você não usa. Abrir, recortar, copiar, colar, renomear, excluir e novo são sempre exibidos.
@@ -848,8 +708,6 @@ menupref.intro:
   th: "ลากเพื่อจัดลำดับใหม่ และปิดรายการที่คุณไม่ได้ใช้ เปิด ตัด คัดลอก วาง เปลี่ยนชื่อ ลบ และใหม่ จะแสดงเสมอ"
 menupref.preview:
   en: Right-clicking a folder
-  zh-TW: 對資料夾按右鍵時
-  zh-CN: 右键单击文件夹时
   de: Rechtsklick auf einen Ordner
   es: Clic derecho en una carpeta
   pt-BR: Ao clicar com o botão direito em uma pasta
@@ -860,8 +718,6 @@ menupref.preview:
   th: "การคลิกขวาที่โฟลเดอร์"
 menupref.reset:
   en: Reset
-  zh-TW: 重設
-  zh-CN: 重置
   de: Zurücksetzen
   es: Restablecer
   pt-BR: Redefinir
@@ -872,8 +728,6 @@ menupref.reset:
   th: "รีเซ็ต"
 menupref.folders:
   en: On folders
-  zh-TW: 在資料夾上
-  zh-CN: 在文件夹上
   de: Bei Ordnern
   es: En carpetas
   pt-BR: Em pastas
@@ -884,8 +738,6 @@ menupref.folders:
   th: "บนโฟลเดอร์"
 menupref.tree:
   en: "Details view, with “Expand folders in the list” on"
-  zh-TW: "詳細資料檢視，開啟「在清單中展開資料夾」時"
-  zh-CN: "详细信息视图，开启“在列表中展开文件夹”时"
   de: Detailansicht, mit eingeschaltetem „Ordner in der Liste erweitern“
   es: Vista Detalles, con «Expandir carpetas en la lista» activado
   pt-BR: Exibição de detalhes, com “Expandir pastas na lista” ativado
@@ -896,8 +748,6 @@ menupref.tree:
   th: "มุมมองรายละเอียด เมื่อเปิด “ขยายโฟลเดอร์ในรายการ”"
 menupref.images:
   en: On pictures
-  zh-TW: 在圖片上
-  zh-CN: 在图片上
   de: Bei Bildern
   es: En imágenes
   pt-BR: Em imagens
@@ -908,8 +758,6 @@ menupref.images:
   th: "บนรูปภาพ"
 menupref.json:
   en: On .json files
-  zh-TW: 在 .json 檔上
-  zh-CN: 在 .json 文件上
   de: Bei .json-Dateien
   es: En archivos .json
   pt-BR: Em arquivos .json
@@ -920,8 +768,6 @@ menupref.json:
   th: "บนไฟล์ .json"
 menupref.blank:
   en: "On empty space in a folder"
-  zh-TW: 在資料夾的空白處
-  zh-CN: 在文件夹的空白处
   de: Auf leerer Fläche in einem Ordner
   es: En espacio vacío de una carpeta
   pt-BR: Em espaço vazio em uma pasta
@@ -932,8 +778,6 @@ menupref.blank:
   th: "บนพื้นที่ว่างในโฟลเดอร์"
 menupref.more_note:
   en: "The original Windows menu"
-  zh-TW: "Windows 原本的右鍵選單"
-  zh-CN: "Windows 原来的右键菜单"
   de: Das ursprüngliche Windows-Menü
   es: El menú original de Windows
   pt-BR: O menu original do Windows
@@ -944,8 +788,6 @@ menupref.more_note:
   th: "เมนู Windows ดั้งเดิม"
 report.title:
   en: Report a problem or suggest an idea
-  zh-TW: 回報問題與建議
-  zh-CN: 反馈问题与建议
   de: Problem melden oder Idee vorschlagen
   es: Informar de un problema o sugerir una idea
   pt-BR: Relatar um problema ou sugerir uma ideia
@@ -956,8 +798,6 @@ report.title:
   th: "รายงานปัญหาและเสนอไอเดีย"
 report.desc:
   en: "A problem report includes the version and recent log"
-  zh-TW: "回報問題時附上版本與最近的記錄"
-  zh-CN: "报告问题时附上版本和最近的日志"
   de: Eine Problemmeldung enthält die Version und das aktuelle Protokoll
   es: Un informe de problema incluye la versión y el registro reciente
   pt-BR: Um relato de problema inclui a versão e o log recente
@@ -968,8 +808,6 @@ report.desc:
   th: "การรายงานปัญหาจะรวมเวอร์ชันและบันทึกล่าสุด"
 report.what:
   en: "Exactly this is copied or saved. Your account name, profile folder and server names are replaced; save it as a file to edit it before sending."
-  zh-TW: "複製或儲存的就是下面這些內容。帳戶名稱、個人資料夾和伺服器名稱都已替換；想先修改的話可以存成檔案再編輯。"
-  zh-CN: "复制或保存的就是下面这些内容。账户名、个人文件夹和服务器名称都已替换；想先修改的话可以保存为文件再编辑。"
   de: Genau dies wird kopiert oder gespeichert. Ihr Kontoname, Profilordner und Servernamen werden ersetzt; speichern Sie es als Datei, um es vor dem Senden zu bearbeiten.
   es: Se copia o guarda exactamente esto. Su nombre de cuenta, carpeta de perfil y nombres de servidor se reemplazan; guárdelo como archivo para editarlo antes de enviarlo.
   pt-BR: É exatamente isto que é copiado ou salvo. Seu nome de conta, pasta de perfil e nomes de servidores são substituídos; salve como arquivo para editar antes de enviar.
@@ -980,8 +818,6 @@ report.what:
   th: "ระบบจะคัดลอกหรือบันทึกเนื้อหานี้ตามที่เห็นเท่านั้น ชื่อบัญชี โฟลเดอร์โปรไฟล์ และชื่อเซิร์ฟเวอร์ของคุณจะถูกแทนที่ บันทึกเป็นไฟล์เพื่อแก้ไขก่อนส่งได้"
 report.github:
   en: Report a problem on GitHub
-  zh-TW: 在 GitHub 回報問題
-  zh-CN: 在 GitHub 上报告问题
   de: Problem auf GitHub melden
   es: Informar de un problema en GitHub
   pt-BR: Relatar um problema no GitHub
@@ -992,8 +828,6 @@ report.github:
   th: "รายงานปัญหาบน GitHub"
 report.github_idea:
   en: Suggest an idea on GitHub
-  zh-TW: 在 GitHub 提建議
-  zh-CN: 在 GitHub 上提建议
   de: Idee auf GitHub vorschlagen
   es: Sugerir una idea en GitHub
   pt-BR: Sugerir uma ideia no GitHub
@@ -1004,8 +838,6 @@ report.github_idea:
   th: "เสนอไอเดียบน GitHub"
 report.copy:
   en: Copy report
-  zh-TW: 複製回報內容
-  zh-CN: 复制反馈内容
   de: Bericht kopieren
   es: Copiar informe
   pt-BR: Copiar relatório
@@ -1016,8 +848,6 @@ report.copy:
   th: "คัดลอกรายงาน"
 report.save:
   en: Save as text file
-  zh-TW: 存成文字檔
-  zh-CN: 保存为文本文件
   de: Als Textdatei speichern
   es: Guardar como archivo de texto
   pt-BR: Salvar como arquivo de texto
@@ -1028,8 +858,6 @@ report.save:
   th: "บันทึกเป็นไฟล์ข้อความ"
 report.open_log:
   en: Show log file
-  zh-TW: 顯示記錄檔
-  zh-CN: 显示日志文件
   de: Protokolldatei anzeigen
   es: Mostrar archivo de registro
   pt-BR: Mostrar arquivo de log
@@ -1040,8 +868,6 @@ report.open_log:
   th: "แสดงไฟล์บันทึก"
 report.copied:
   en: "Copied. Paste it into the GitHub issue."
-  zh-TW: "已複製，請貼到 GitHub 的回報欄位"
-  zh-CN: "已复制，请粘贴到 GitHub Issue 中"
   de: Kopiert. Fügen Sie es in das GitHub-Issue ein.
   es: Copiado. Péguelo en la incidencia de GitHub.
   pt-BR: Copiado. Cole na issue do GitHub.
@@ -1052,8 +878,6 @@ report.copied:
   th: "คัดลอกแล้ว วางลงใน GitHub issue"
 report.saved:
   en: "Saved: %{path}"
-  zh-TW: 已存成：%{path}
-  zh-CN: 已保存：%{path}
   de: "Gespeichert: %{path}"
   es: "Guardado: %{path}"
   pt-BR: "Salvo: %{path}"
@@ -1064,8 +888,6 @@ report.saved:
   th: "บันทึกแล้ว: %{path}"
 report.file_stem:
   en: omArke problem report
-  zh-TW: Arke 問題回報
-  zh-CN: Arke 问题反馈
   de: Arke-Problembericht
   es: Informe de problema de Arke
   pt-BR: Relatório de problema do Arke
@@ -1076,8 +898,6 @@ report.file_stem:
   th: "รายงานปัญหา Arke"
 report.environment:
   en: Environment
-  zh-TW: 環境
-  zh-CN: 环境
   de: Umgebung
   es: Entorno
   pt-BR: Ambiente
@@ -1088,8 +908,6 @@ report.environment:
   th: "สภาพแวดล้อม"
 report.settings:
   en: Settings
-  zh-TW: 設定
-  zh-CN: 设置
   de: Einstellungen
   es: Configuración
   pt-BR: Configurações
@@ -1100,8 +918,6 @@ report.settings:
   th: "การตั้งค่า"
 report.shell:
   en: "Open folders in omArke and Win+E"
-  zh-TW: "用 Arke 開啟資料夾與 Win+E"
-  zh-CN: "用 Arke 打开文件夹与 Win+E"
   de: Ordner in Arke öffnen und Win+E
   es: Abrir carpetas en Arke y Win+E
   pt-BR: Abrir pastas no Arke e Win+E
@@ -1112,8 +928,6 @@ report.shell:
   th: "เปิดโฟลเดอร์ใน Arke และ Win+E"
 report.security:
   en: Security software
-  zh-TW: 安全性軟體
-  zh-CN: 安全软件
   de: Sicherheitssoftware
   es: Software de seguridad
   pt-BR: Software de segurança
@@ -1124,8 +938,6 @@ report.security:
   th: "ซอฟต์แวร์ความปลอดภัย"
 report.disks:
   en: Disks
-  zh-TW: 磁碟
-  zh-CN: 磁盘
   de: Laufwerke
   es: Discos
   pt-BR: Discos
@@ -1136,8 +948,6 @@ report.disks:
   th: "ดิสก์"
 report.log:
   en: Recent log
-  zh-TW: 最近的記錄
-  zh-CN: 最近的日志
   de: Aktuelles Protokoll
   es: Registro reciente
   pt-BR: Log recente
@@ -1148,8 +958,6 @@ report.log:
   th: "บันทึกล่าสุด"
 report.no_log:
   en: (no log file; dev builds log to the console)
-  zh-TW: （沒有記錄檔；開發版的記錄在主控台）
-  zh-CN: （没有日志文件；开发版的日志输出到控制台）
   de: "(keine Protokolldatei; Entwicklungs-Builds protokollieren in der Konsole)"
   es: "(sin archivo de registro; las compilaciones de desarrollo registran en la consola)"
   pt-BR: "(sem arquivo de log; compilações de desenvolvimento registram no console)"
@@ -1160,8 +968,6 @@ report.no_log:
   th: "(ไม่มีไฟล์บันทึก บิลด์สำหรับนักพัฒนาจะบันทึกลงคอนโซล)"
 channel.stable:
   en: Stable
-  zh-TW: 正式版
-  zh-CN: 正式版
   de: Stable
   es: Estable
   pt-BR: Estável
@@ -1172,8 +978,6 @@ channel.stable:
   th: "เสถียร"
 channel.rc:
   en: RC
-  zh-TW: RC
-  zh-CN: RC
   de: RC
   es: RC
   pt-BR: RC
@@ -1184,8 +988,6 @@ channel.rc:
   th: "RC"
 channel.nightly:
   en: Nightly
-  zh-TW: Nightly
-  zh-CN: Nightly
   de: Nightly
   es: Nightly
   pt-BR: Nightly
@@ -1196,8 +998,6 @@ channel.nightly:
   th: "Nightly"
 channel.dev:
   en: Dev build
-  zh-TW: 開發版
-  zh-CN: 开发版
   de: Dev-Build
   es: Compilación de desarrollo
   pt-BR: Compilação de desenvolvimento
@@ -1208,8 +1008,6 @@ channel.dev:
   th: "บิลด์สำหรับนักพัฒนา"
 backup.title:
   en: Back up settings
-  zh-TW: 備份設定
-  zh-CN: 备份设置
   de: Einstellungen sichern
   es: Copia de seguridad de la configuración
   pt-BR: Backup das configurações
@@ -1220,8 +1018,6 @@ backup.title:
   th: "สำรองการตั้งค่า"
 backup.desc:
   en: "Move your settings to another computer or restore them"
-  zh-TW: "把設定帶到另一台電腦，或從備份還原"
-  zh-CN: "把设置迁移到另一台电脑，或从备份恢复"
   de: Einstellungen auf einen anderen Computer übertragen oder wiederherstellen
   es: Lleve su configuración a otro equipo o restáurela
   pt-BR: Leve suas configurações para outro computador ou restaure-as
@@ -1232,8 +1028,6 @@ backup.desc:
   th: "ย้ายการตั้งค่าของคุณไปยังคอมพิวเตอร์เครื่องอื่นหรือกู้คืน"
 backup.summary:
   en: Export · Import
-  zh-TW: 匯出 · 匯入
-  zh-CN: 导出 · 导入
   de: Exportieren · Importieren
   es: Exportar · Importar
   pt-BR: Exportar · Importar
@@ -1244,8 +1038,6 @@ backup.summary:
   th: "ส่งออก · นำเข้า"
 backup.export_title:
   en: Export
-  zh-TW: 匯出
-  zh-CN: 导出
   de: Exportieren
   es: Exportar
   pt-BR: Exportar
@@ -1256,8 +1048,6 @@ backup.export_title:
   th: "ส่งออก"
 backup.export_desc:
   en: "All settings and favorites, not open tabs"
-  zh-TW: "所有設定與最愛，不含開著的分頁"
-  zh-CN: "所有设置和收藏夹，不含打开的标签页"
   de: Alle Einstellungen und Favoriten, keine geöffneten Registerkarten
   es: Toda la configuración y los favoritos, no las pestañas abiertas
   pt-BR: Todas as configurações e favoritos, não as guias abertas
@@ -1268,8 +1058,6 @@ backup.export_desc:
   th: "การตั้งค่าและรายการโปรดทั้งหมด ไม่รวมแท็บที่เปิดอยู่"
 backup.export:
   en: Export to Downloads
-  zh-TW: 匯出到「下載」
-  zh-CN: 导出到“下载”
   de: In Downloads exportieren
   es: Exportar a Descargas
   pt-BR: Exportar para Downloads
@@ -1280,8 +1068,6 @@ backup.export:
   th: "ส่งออกไปยังดาวน์โหลด"
 backup.import_title:
   en: Import
-  zh-TW: 匯入
-  zh-CN: 导入
   de: Importieren
   es: Importar
   pt-BR: Importar
@@ -1292,8 +1078,6 @@ backup.import_title:
   th: "นำเข้า"
 backup.import_desc:
   en: "Browse for a .json file or paste its path and press Enter. You can also right-click the file › Import as omArke settings"
-  zh-TW: "瀏覽選擇 .json 檔，或貼上路徑後按 Enter；也可以在檔案上按右鍵 →「匯入 Arke 設定」"
-  zh-CN: "浏览选择 .json 文件，或粘贴路径后按 Enter；也可以右键单击该文件 →“导入 Arke 设置”"
   de: Wählen Sie eine .json-Datei aus oder fügen Sie ihren Pfad ein und drücken Sie die Eingabetaste. Sie können auch mit der rechten Maustaste auf die Datei klicken › Als Arke-Einstellungen importieren
   es: Busque un archivo .json o pegue su ruta y presione Intro. También puede hacer clic derecho en el archivo › Importar como configuración de Arke
   pt-BR: Procure um arquivo .json ou cole o caminho e pressione Enter. Você também pode clicar com o botão direito no arquivo › Importar como configurações do Arke
@@ -1304,8 +1088,6 @@ backup.import_desc:
   th: "เรียกดูไฟล์ .json หรือวางพาธแล้วกด Enter คุณยังสามารถคลิกขวาที่ไฟล์ › นำเข้าเป็นการตั้งค่า Arke"
 backup.pick_title:
   en: Choose an omArke settings file
-  zh-TW: 選擇 Arke 設定檔
-  zh-CN: 选择 Arke 设置文件
   de: Arke-Einstellungsdatei auswählen
   es: Elegir un archivo de configuración de Arke
   pt-BR: Escolher um arquivo de configurações do Arke
@@ -1316,8 +1098,6 @@ backup.pick_title:
   th: "เลือกไฟล์การตั้งค่า Arke"
 backup.filter:
   en: omArke settings (JSON)
-  zh-TW: Arke 設定（JSON）
-  zh-CN: Arke 设置（JSON）
   de: Arke-Einstellungen (JSON)
   es: Configuración de Arke (JSON)
   pt-BR: Configurações do Arke (JSON)
@@ -1328,8 +1108,6 @@ backup.filter:
   th: "การตั้งค่า Arke (JSON)"
 backup.import_placeholder:
   en: Path to the .json file
-  zh-TW: .json 檔的路徑
-  zh-CN: .json 文件的路径
   de: Pfad zur .json-Datei
   es: Ruta del archivo .json
   pt-BR: Caminho do arquivo .json
@@ -1340,8 +1118,6 @@ backup.import_placeholder:
   th: "พาธของไฟล์ .json"
 backup.file_stem:
   en: omArke settings
-  zh-TW: Arke 設定
-  zh-CN: Arke 设置
   de: Arke-Einstellungen
   es: Configuración de Arke
   pt-BR: Configurações do Arke
@@ -1352,8 +1128,6 @@ backup.file_stem:
   th: "การตั้งค่า Arke"
 backup.file_stem_dated:
   en: omArke settings %{date}
-  zh-TW: Arke 設定 %{date}
-  zh-CN: Arke 设置 %{date}
   de: Arke-Einstellungen %{date}
   es: Configuración de Arke %{date}
   pt-BR: Configurações do Arke %{date}
@@ -1364,8 +1138,6 @@ backup.file_stem_dated:
   th: "การตั้งค่า Arke %{date}"
 backup.exported:
   en: "Exported: %{path}"
-  zh-TW: 已匯出：%{path}
-  zh-CN: 已导出：%{path}
   de: "Exportiert: %{path}"
   es: "Exportado: %{path}"
   pt-BR: "Exportado: %{path}"
@@ -1376,8 +1148,6 @@ backup.exported:
   th: "ส่งออกแล้ว: %{path}"
 backup.reveal:
   en: Show in omArke
-  zh-TW: 在 Arke 裡顯示
-  zh-CN: 在 Arke 中显示
   de: In Arke anzeigen
   es: Mostrar en Arke
   pt-BR: Mostrar no Arke
@@ -1388,8 +1158,6 @@ backup.reveal:
   th: "แสดงใน Arke"
 backup.imported:
   en: Imported settings from “%{name}”
-  zh-TW: 已從「%{name}」匯入設定
-  zh-CN: 已从“%{name}”导入设置
   de: Einstellungen aus „%{name}“ importiert
   es: Configuración importada desde “%{name}”
   pt-BR: Configurações importadas de “%{name}”
@@ -1400,8 +1168,6 @@ backup.imported:
   th: "นำเข้าการตั้งค่าจาก “%{name}” แล้ว"
 backup.undo:
   en: Undo
-  zh-TW: 復原
-  zh-CN: 撤销
   de: Rückgängig
   es: Deshacer
   pt-BR: Desfazer
@@ -1412,8 +1178,6 @@ backup.undo:
   th: "เลิกทำ"
 backup.undone:
   en: "Restored the settings from before the import"
-  zh-TW: "已還原成匯入前的設定"
-  zh-CN: 已恢复为导入前的设置
   de: Die Einstellungen von vor dem Import wurden wiederhergestellt
   es: Se restauró la configuración anterior a la importación
   pt-BR: Configurações anteriores à importação restauradas
@@ -1424,8 +1188,6 @@ backup.undone:
   th: "กู้คืนการตั้งค่าก่อนการนำเข้าแล้ว"
 backup.no_folder:
   en: Couldn't find the Downloads folder
-  zh-TW: 找不到「下載」資料夾
-  zh-CN: 找不到“下载”文件夹
   de: Der Ordner „Downloads“ wurde nicht gefunden
   es: No se encontró la carpeta Descargas
   pt-BR: Não foi possível encontrar a pasta Downloads
@@ -1436,8 +1198,6 @@ backup.no_folder:
   th: "ไม่พบโฟลเดอร์ดาวน์โหลด"
 backup.export_failed:
   en: "Couldn't export: %{error}"
-  zh-TW: 無法匯出：%{error}
-  zh-CN: 无法导出：%{error}
   de: "Export fehlgeschlagen: %{error}"
   es: "No se pudo exportar: %{error}"
   pt-BR: "Não foi possível exportar: %{error}"
@@ -1448,8 +1208,6 @@ backup.export_failed:
   th: "ส่งออกไม่สำเร็จ: %{error}"
 backup.import_failed:
   en: "Couldn't import “%{name}”: %{error}"
-  zh-TW: 無法匯入「%{name}」：%{error}
-  zh-CN: 无法导入“%{name}”：%{error}
   de: "„%{name}“ konnte nicht importiert werden: %{error}"
   es: "No se pudo importar “%{name}”: %{error}"
   pt-BR: "Não foi possível importar “%{name}”: %{error}"
@@ -1460,8 +1218,6 @@ backup.import_failed:
   th: "นำเข้า “%{name}” ไม่สำเร็จ: %{error}"
 backup.missing:
   en: the file doesn't exist
-  zh-TW: 找不到這個檔案
-  zh-CN: 找不到此文件
   de: Die Datei existiert nicht
   es: el archivo no existe
   pt-BR: o arquivo não existe
@@ -1472,8 +1228,6 @@ backup.missing:
   th: "ไม่มีไฟล์นี้อยู่"
 backup.not_json:
   en: this isn't a JSON file
-  zh-TW: 這不是 JSON 檔
-  zh-CN: 这不是 JSON 文件
   de: Dies ist keine JSON-Datei
   es: no es un archivo JSON
   pt-BR: isto não é um arquivo JSON
@@ -1484,8 +1238,6 @@ backup.not_json:
   th: "นี่ไม่ใช่ไฟล์ JSON"
 backup.not_arke:
   en: this isn't an omArke settings backup
-  zh-TW: 這不是 Arke 的設定備份
-  zh-CN: 这不是 Arke 的设置备份
   de: Dies ist keine Arke-Einstellungssicherung
   es: no es una copia de seguridad de la configuración de Arke
   pt-BR: isto não é um backup de configurações do Arke
@@ -1496,8 +1248,6 @@ backup.not_arke:
   th: "นี่ไม่ใช่ไฟล์สำรองการตั้งค่า Arke"
 backup.broken:
   en: "the backup is damaged (%{error})"
-  zh-TW: 備份的內容有問題（%{error}）
-  zh-CN: 备份内容有问题（%{error}）
   de: Die Sicherung ist beschädigt (%{error})
   es: la copia de seguridad está dañada (%{error})
   pt-BR: o backup está danificado (%{error})
@@ -1508,8 +1258,6 @@ backup.broken:
   th: "ไฟล์สำรองเสียหาย (%{error})"
 settings.ui_scale:
   en: Interface scale
-  zh-TW: 介面縮放
-  zh-CN: 界面缩放
   de: Oberflächenskalierung
   es: Escala de la interfaz
   pt-BR: Escala da interface
@@ -1520,8 +1268,6 @@ settings.ui_scale:
   th: "ขนาดอินเทอร์เฟซ"
 settings.list_density:
   en: List density
-  zh-TW: 清單密度
-  zh-CN: 列表密度
   de: Listendichte
   es: Densidad de la lista
   pt-BR: Densidade da lista
@@ -1532,8 +1278,6 @@ settings.list_density:
   th: "ความหนาแน่นของรายการ"
 settings.layout:
   en: "Layout"
-  zh-TW: "版面"
-  zh-CN: "布局"
   de: "Layout"
   es: "Diseño"
   pt-BR: "Layout"
@@ -1544,8 +1288,6 @@ settings.layout:
   th: "เลย์เอาต์"
 settings.layout_reset:
   en: "Reset layout"
-  zh-TW: "重設版面"
-  zh-CN: "重置布局"
   de: "Layout zurücksetzen"
   es: "Restablecer diseño"
   pt-BR: "Redefinir layout"
@@ -1556,8 +1298,6 @@ settings.layout_reset:
   th: "รีเซ็ตเลย์เอาต์"
 settings.layout_reset_done:
   en: "Layout reset"
-  zh-TW: "已重設版面"
-  zh-CN: "已重置布局"
   de: "Layout zurückgesetzt"
   es: "Diseño restablecido"
   pt-BR: "Layout redefinido"
@@ -1568,8 +1308,6 @@ settings.layout_reset_done:
   th: "รีเซ็ตเลย์เอาต์แล้ว"
 settings.layout_show:
   en: "Show"
-  zh-TW: "顯示"
-  zh-CN: "显示"
   de: "Anzeigen"
   es: "Mostrar"
   pt-BR: "Exibir"
@@ -1580,8 +1318,6 @@ settings.layout_show:
   th: "แสดง"
 settings.tabs:
   en: "Tab position"
-  zh-TW: "分頁位置"
-  zh-CN: "标签页位置"
   de: "Position der Registerkarten"
   es: "Posición de las pestañas"
   pt-BR: "Posição das guias"
@@ -1592,8 +1328,6 @@ settings.tabs:
   th: "ตำแหน่งแท็บ"
 settings.tabs_side:
   en: Sidebar
-  zh-TW: 側邊欄
-  zh-CN: 侧边栏
   de: Seitenleiste
   es: Barra lateral
   pt-BR: Barra lateral
@@ -1604,8 +1338,6 @@ settings.tabs_side:
   th: "แถบด้านข้าง"
 settings.tabs_top:
   en: Top
-  zh-TW: 上方
-  zh-CN: 顶部
   de: Oben
   es: Arriba
   pt-BR: Parte superior
@@ -1616,8 +1348,6 @@ settings.tabs_top:
   th: "ด้านบน"
 settings.one_tab_per_folder:
   en: One tab per folder
-  zh-TW: 每個資料夾只開一個分頁
-  zh-CN: 每个文件夹只开一个标签页
   de: Eine Registerkarte pro Ordner
   es: Una pestaña por carpeta
   pt-BR: Uma guia por pasta
@@ -1628,8 +1358,6 @@ settings.one_tab_per_folder:
   th: "หนึ่งแท็บต่อโฟลเดอร์"
 settings.new_tab:
   en: "When you press Ctrl+T or +"
-  zh-TW: "按 Ctrl+T 或「+」時"
-  zh-CN: "按 Ctrl+T 或“+”时"
   de: "Bei Strg+T oder „+“"
   es: "Al pulsar Ctrl+T o «+»"
   pt-BR: "Ao pressionar Ctrl+T ou “+”"
@@ -1640,8 +1368,6 @@ settings.new_tab:
   th: "เมื่อกด Ctrl+T หรือ +"
 settings.new_tab_box:
   en: Go to folder
-  zh-TW: 前往資料夾
-  zh-CN: 转到文件夹
   de: Zu Ordner wechseln
   es: Ir a la carpeta
   pt-BR: Ir para a pasta
@@ -1652,8 +1378,6 @@ settings.new_tab_box:
   th: "ไปยังโฟลเดอร์"
 settings.new_tab_home:
   en: New tab with Home
-  zh-TW: 新分頁開首頁
-  zh-CN: 新标签页打开主页
   de: Neue Registerkarte mit Start
   es: Nueva pestaña con Inicio
   pt-BR: Nova guia com a Página Inicial
@@ -1664,8 +1388,6 @@ settings.new_tab_home:
   th: "แท็บใหม่ที่หน้าแรก"
 settings.new_tab_here:
   en: New tab here
-  zh-TW: 在目前的資料夾開新分頁
-  zh-CN: 在当前文件夹打开新标签页
   de: Neue Registerkarte hier
   es: Nueva pestaña aquí
   pt-BR: Nova guia aqui
@@ -1676,8 +1398,6 @@ settings.new_tab_here:
   th: "แท็บใหม่ที่นี่"
 settings.last_tab:
   en: When the last tab is closed
-  zh-TW: 關閉最後一個分頁時
-  zh-CN: 关闭最后一个标签页时
   de: Beim Schließen der letzten Registerkarte
   es: Al cerrar la última pestaña
   pt-BR: Ao fechar a última guia
@@ -1688,8 +1408,6 @@ settings.last_tab:
   th: "เมื่อปิดแท็บสุดท้าย"
 settings.last_tab_close:
   en: Close the window
-  zh-TW: 關閉視窗
-  zh-CN: 关闭窗口
   de: Fenster schließen
   es: Cerrar la ventana
   pt-BR: Fechar a janela
@@ -1700,8 +1418,6 @@ settings.last_tab_close:
   th: "ปิดหน้าต่าง"
 settings.last_tab_home:
   en: Open Home
-  zh-TW: 開啟首頁
-  zh-CN: 打开主页
   de: Start öffnen
   es: Abrir Inicio
   pt-BR: Abrir a Página Inicial
@@ -1712,8 +1428,6 @@ settings.last_tab_home:
   th: "เปิดหน้าแรก"
 settings.portable:
   en: "Portable mode: everything stays in the data folder next to arke.exe, so the options that would write to Windows (Start menu, startup, folder handling, the search service) are off."
-  zh-TW: "可攜模式：所有檔案都放在 arke.exe 旁的 data 資料夾，所以會寫入 Windows 的選項（開始功能表、開機啟動、資料夾接管、搜尋服務）都已關閉。"
-  zh-CN: "便携模式：所有文件都放在 arke.exe 旁的 data 文件夹，所以会写入 Windows 的选项（开始菜单、开机启动、文件夹接管、搜索服务）都已关闭。"
   de: "Portabler Modus: Alles bleibt im Ordner data neben arke.exe, daher sind die Optionen, die in Windows schreiben würden (Startmenü, Autostart, Ordnerübernahme, Suchdienst), aus."
   es: "Modo portátil: todo queda en la carpeta data junto a arke.exe, así que las opciones que escribirían en Windows (menú Inicio, inicio automático, gestión de carpetas, servicio de búsqueda) están desactivadas."
   pt-BR: "Modo portátil: tudo fica na pasta data ao lado do arke.exe, então as opções que gravariam no Windows (menu Iniciar, inicialização, tratamento de pastas, serviço de pesquisa) estão desativadas."
@@ -1724,8 +1438,6 @@ settings.portable:
   th: "โหมดพกพา: ทุกอย่างอยู่ในโฟลเดอร์ข้อมูลข้าง arke.exe ดังนั้นตัวเลือกที่จะเขียนลง Windows (เมนูเริ่ม การเริ่มต้นระบบ การจัดการโฟลเดอร์ บริการค้นหา) จึงปิดอยู่"
 settings.sidebar_peek:
   en: Open the collapsed sidebar when the pointer rests at the window's left edge
-  zh-TW: 滑鼠停在視窗左緣時展開收起的側邊欄
-  zh-CN: 鼠标停在窗口左边缘时展开收起的侧边栏
   de: Eingeklappte Seitenleiste öffnen, wenn der Zeiger am linken Fensterrand verweilt
   es: Abrir la barra lateral contraída al dejar el puntero en el borde izquierdo de la ventana
   pt-BR: Abrir a barra lateral recolhida ao pausar o ponteiro na borda esquerda da janela
@@ -1736,8 +1448,6 @@ settings.sidebar_peek:
   th: "เปิดแถบด้านข้างที่ยุบไว้เมื่อวางเมาส์ค้างที่ขอบซ้ายของหน้าต่าง"
 settings.sidebar_follow:
   en: Open Computer to the current folder
-  zh-TW: 此電腦跟著目前資料夾展開
-  zh-CN: 此电脑随当前文件夹展开
   de: Dieser PC bis zum aktuellen Ordner aufklappen
   es: Expandir Este equipo hasta la carpeta actual
   pt-BR: Expandir Este Computador até a pasta atual
@@ -1748,8 +1458,6 @@ settings.sidebar_follow:
   th: "เปิดพีซีเครื่องนี้ไปยังโฟลเดอร์ปัจจุบัน"
 settings.list:
   en: List
-  zh-TW: 清單
-  zh-CN: 列表
   de: Liste
   es: Lista
   pt-BR: Lista
@@ -1760,8 +1468,6 @@ settings.list:
   th: "รายการ"
 settings.show_hidden:
   en: Show hidden items
-  zh-TW: 顯示隱藏的項目
-  zh-CN: 显示隐藏的项目
   de: Ausgeblendete Elemente anzeigen
   es: Mostrar elementos ocultos
   pt-BR: Mostrar itens ocultos
@@ -1772,8 +1478,6 @@ settings.show_hidden:
   th: "แสดงรายการที่ซ่อน"
 settings.show_protected:
   en: "Show protected system files"
-  zh-TW: "顯示受保護的系統檔案"
-  zh-CN: "显示受保护的系统文件"
   de: Geschützte Systemdateien anzeigen
   es: Mostrar archivos protegidos del sistema
   pt-BR: Mostrar arquivos protegidos do sistema
@@ -1784,8 +1488,6 @@ settings.show_protected:
   th: "แสดงไฟล์ระบบที่ได้รับการป้องกัน"
 settings.show_protected_desc:
   en: "Such as pagefile.sys and $Recycle.Bin"
-  zh-TW: "例如 pagefile.sys、$Recycle.Bin"
-  zh-CN: "例如 pagefile.sys、$Recycle.Bin"
   de: Z. B. pagefile.sys und $Recycle.Bin
   es: Como pagefile.sys y $Recycle.Bin
   pt-BR: Como pagefile.sys e $Recycle.Bin
@@ -1796,8 +1498,6 @@ settings.show_protected_desc:
   th: "เช่น pagefile.sys และ $Recycle.Bin"
 settings.hide_dotfiles:
   en: "Treat names starting with a dot as hidden"
-  zh-TW: "將以點開頭的項目視為隱藏"
-  zh-CN: "将以点开头的项目视为隐藏"
   de: Namen mit führendem Punkt als ausgeblendet behandeln
   es: Tratar como ocultos los nombres que empiezan por punto
   pt-BR: Tratar nomes que começam com ponto como ocultos
@@ -1808,8 +1508,6 @@ settings.hide_dotfiles:
   th: "ถือว่าชื่อที่ขึ้นต้นด้วยจุดเป็นรายการที่ซ่อน"
 settings.hide_dotfiles_desc:
   en: "Such as .git and .vscode"
-  zh-TW: "例如 .git、.vscode"
-  zh-CN: "例如 .git、.vscode"
   de: Z. B. .git und .vscode
   es: Como .git y .vscode
   pt-BR: Como .git e .vscode
@@ -1820,8 +1518,6 @@ settings.hide_dotfiles_desc:
   th: "เช่น .git และ .vscode"
 settings.single_click:
   en: "Open items with a single click"
-  zh-TW: "按一下就開啟"
-  zh-CN: "单击即可打开"
   de: Elemente mit einem Klick öffnen
   es: Abrir elementos con un solo clic
   pt-BR: Abrir itens com um único clique
@@ -1832,8 +1528,6 @@ settings.single_click:
   th: "เปิดรายการด้วยการคลิกครั้งเดียว"
 settings.single_click_desc:
   en: "Ctrl+click or Shift+click to select"
-  zh-TW: "按住 Ctrl 或 Shift 再按一下即可選取"
-  zh-CN: "按住 Ctrl 或 Shift 单击来选择"
   de: Strg+Klick oder Umschalt+Klick zum Auswählen
   es: Ctrl+clic o Mayús+clic para seleccionar
   pt-BR: Ctrl+clique ou Shift+clique para selecionar
@@ -1844,8 +1538,6 @@ settings.single_click_desc:
   th: "Ctrl+คลิก หรือ Shift+คลิก เพื่อเลือก"
 settings.point_to_select:
   en: Select an item when the pointer rests on it
-  zh-TW: 滑鼠停在項目上時選取
-  zh-CN: 鼠标停在项目上时选择
   de: Element auswählen, wenn der Zeiger darauf verweilt
   es: Seleccionar un elemento al dejar el puntero sobre él
   pt-BR: Selecionar um item ao pausar o ponteiro sobre ele
@@ -1856,8 +1548,6 @@ settings.point_to_select:
   th: "เลือกรายการเมื่อวางเมาส์ค้างบนรายการ"
 settings.preview:
   en: Preview pane
-  zh-TW: 預覽窗格
-  zh-CN: 预览窗格
   de: Vorschaubereich
   es: Panel de vista previa
   pt-BR: Painel de visualização
@@ -1868,8 +1558,6 @@ settings.preview:
   th: "บานหน้าต่างแสดงตัวอย่าง"
 settings.preview_desc:
   en: "Shows the selected item on the right; Space for quick look"
-  zh-TW: "在右側預覽選取的項目；空白鍵快速預覽"
-  zh-CN: "在右侧预览选中的项目；按空格键快速预览"
   de: Zeigt das ausgewählte Element rechts an; Leertaste für Schnellansicht
   es: Muestra el elemento seleccionado a la derecha; Espacio para vista rápida
   pt-BR: Mostra o item selecionado à direita; Espaço para visualização rápida
@@ -1880,8 +1568,6 @@ settings.preview_desc:
   th: "แสดงรายการที่เลือกทางขวา กด Space เพื่อดูด่วน"
 settings.external_preview:
   en: Preview program for Space
-  zh-TW: 空白鍵用的預覽程式
-  zh-CN: 空格键用的预览程序
   de: Vorschauprogramm für die Leertaste
   es: Programa de vista previa (Espacio)
   pt-BR: Programa de visualização (Espaço)
@@ -1892,8 +1578,6 @@ settings.external_preview:
   th: "โปรแกรมแสดงตัวอย่างสำหรับ Space"
 settings.external_preview_desc:
   en: 'Or a pipe: pipe:\\.\pipe\name message {file} || command to start it'
-  zh-TW: '或具名管道：pipe:\\.\pipe\name 訊息 {file} || 啟動用的命令'
-  zh-CN: '或命名管道：pipe:\\.\pipe\name 消息 {file} || 启动用的命令'
   de: 'Oder eine Pipe: pipe:\\.\pipe\name Nachricht {file} || Startbefehl'
   es: 'O una canalización: pipe:\\.\pipe\name mensaje {file} || comando de inicio'
   pt-BR: 'Ou um pipe: pipe:\\.\pipe\name mensagem {file} || comando para iniciar'
@@ -1904,8 +1588,6 @@ settings.external_preview_desc:
   th: 'หรือไปป์: pipe:\\.\pipe\name message {file} || command to start it'
 settings.external_preview_switch:
   en: Message on selection change
-  zh-TW: 選取改變時送出的訊息
-  zh-CN: 选择改变时发送的消息
   de: Nachricht bei Auswahländerung
   es: Mensaje al cambiar la selección
   pt-BR: Mensagem ao mudar a seleção
@@ -1916,8 +1598,6 @@ settings.external_preview_switch:
   th: "ข้อความเมื่อการเลือกเปลี่ยน"
 settings.external_preview_switch_desc:
   en: "Sent to the pipe while its preview is open; empty: off"
-  zh-TW: "預覽開著時送到管道；留空：不送"
-  zh-CN: "预览打开时发送到管道；留空：不发送"
   de: "Wird an die Pipe gesendet, solange die Vorschau offen ist; leer: aus"
   es: "Se envía a la canalización mientras la vista previa está abierta; vacío: desactivado"
   pt-BR: "Enviada ao pipe enquanto a visualização está aberta; vazio: desativado"
@@ -1928,8 +1608,6 @@ settings.external_preview_switch_desc:
   th: "ส่งไปยังไปป์ขณะที่ตัวอย่างเปิดอยู่ ว่าง: ปิด"
 settings.start:
   en: "New windows open to"
-  zh-TW: "新視窗開啟位置"
-  zh-CN: "新窗口打开位置"
   de: Neue Fenster öffnen
   es: Las ventanas nuevas abren en
   pt-BR: Novas janelas abrem em
@@ -1940,8 +1618,6 @@ settings.start:
   th: "หน้าต่างใหม่เปิดไปที่"
 settings.keep_running_alone:
   en: "Not while omArke runs as administrator or as another account: it then quits with its last window"
-  zh-TW: "以系統管理員或其他帳號執行時不適用：關掉最後一個視窗就會結束"
-  zh-CN: "以管理员或其他账户运行时不适用：关闭最后一个窗口就会退出"
   de: "Nicht, solange Arke als Administrator oder unter einem anderen Konto läuft: Es beendet sich dann mit dem letzten Fenster"
   es: "No mientras Arke se ejecute como administrador o con otra cuenta: entonces se cierra con su última ventana"
   pt-BR: "Não enquanto o Arke roda como administrador ou com outra conta: ele fecha junto com a última janela"
@@ -1952,8 +1628,6 @@ settings.keep_running_alone:
   th: "ไม่ใช้ขณะที่ Arke ทำงานในฐานะผู้ดูแลระบบหรือบัญชีอื่น: Arke จะออกพร้อมหน้าต่างสุดท้าย"
 settings.start_words:
   en: "startup, session, restore, reopen, previous tabs, last tabs"
-  zh-TW: "啟動, 開啟時, 工作階段, 還原, 恢復, 上次的分頁"
-  zh-CN: "启动, 打开时, 会话, 还原, 恢复, 上次的标签页"
   de: "Start, Sitzung, wiederherstellen, letzte Tabs"
   es: "inicio, sesión, restaurar, reabrir, pestañas anteriores"
   pt-BR: "inicialização, sessão, restaurar, reabrir, guias anteriores"
@@ -1964,8 +1638,6 @@ settings.start_words:
   th: "startup, session, restore, reopen, previous tabs, last tabs, เริ่มต้น, เซสชัน, กู้คืน, เปิดใหม่, แท็บก่อนหน้า, แท็บล่าสุด"
 settings.start_home:
   en: User folder
-  zh-TW: 使用者資料夾
-  zh-CN: 用户文件夹
   de: Benutzerordner
   es: Carpeta de usuario
   pt-BR: Pasta do usuário
@@ -1976,8 +1648,6 @@ settings.start_home:
   th: "โฟลเดอร์ผู้ใช้"
 settings.start_last:
   en: Last location
-  zh-TW: 上次的位置
-  zh-CN: 上次的位置
   de: Letzter Ort
   es: Última ubicación
   pt-BR: Último local
@@ -1988,8 +1658,6 @@ settings.start_last:
   th: "ตำแหน่งล่าสุด"
 settings.search:
   en: Search
-  zh-TW: 搜尋
-  zh-CN: 搜索
   de: Suche
   es: Búsqueda
   pt-BR: Pesquisa
@@ -2000,8 +1668,6 @@ settings.search:
   th: "ค้นหา"
 settings.global_search:
   en: "Search this PC"
-  zh-TW: "搜尋整台電腦"
-  zh-CN: "搜索整台电脑"
   de: Diesen PC durchsuchen
   es: Buscar en este equipo
   pt-BR: Pesquisar neste computador
@@ -2012,8 +1678,6 @@ settings.global_search:
   th: "ค้นหาพีซีเครื่องนี้"
 settings.global_search_desc:
   en: "Indexes file names on local drives"
-  zh-TW: "為本機磁碟的檔名建立索引"
-  zh-CN: "为本地磁盘的文件名建立索引"
   de: Indiziert Dateinamen auf lokalen Laufwerken
   es: Indexa los nombres de archivo de las unidades locales
   pt-BR: Indexa nomes de arquivos em unidades locais
@@ -2024,8 +1688,6 @@ settings.global_search_desc:
   th: "สร้างดัชนีชื่อไฟล์บนไดรฟ์ในเครื่อง"
 settings.show_extensions:
   en: "Show file name extensions"
-  zh-TW: "顯示副檔名"
-  zh-CN: "显示文件扩展名"
   de: Dateinamenerweiterungen anzeigen
   es: Mostrar extensiones de nombre de archivo
   pt-BR: Mostrar extensões de nomes de arquivos
@@ -2036,8 +1698,6 @@ settings.show_extensions:
   th: "แสดงนามสกุลไฟล์"
 settings.show_thumbnails:
   en: "Show thumbnails"
-  zh-TW: "顯示縮圖"
-  zh-CN: "显示缩略图"
   de: Miniaturansichten anzeigen
   es: Mostrar miniaturas
   pt-BR: Mostrar miniaturas
@@ -2048,8 +1708,6 @@ settings.show_thumbnails:
   th: "แสดงภาพขนาดย่อ"
 settings.show_thumbnails_desc:
   en: "For pictures in Large icons view"
-  zh-TW: "大圖示檢視中的圖片"
-  zh-CN: "大图标视图中的图片"
   de: Für Bilder in der Ansicht „Große Symbole“
   es: Para imágenes en la vista Iconos grandes
   pt-BR: Para imagens na exibição de ícones grandes
@@ -2060,8 +1718,6 @@ settings.show_thumbnails_desc:
   th: "สำหรับรูปภาพในมุมมองไอคอนขนาดใหญ่"
 settings.clear_thumbnail_cache:
   en: "Clear cache (%{size})"
-  zh-TW: "清除快取（%{size}）"
-  zh-CN: "清除缓存（%{size}）"
   de: Cache leeren (%{size})
   es: Borrar caché (%{size})
   pt-BR: Limpar cache (%{size})
@@ -2072,8 +1728,6 @@ settings.clear_thumbnail_cache:
   th: "ล้างแคช (%{size})"
 settings.network_thumbnails:
   en: "Thumbnails on network locations"
-  zh-TW: "網路位置也顯示縮圖"
-  zh-CN: "网络位置也显示缩略图"
   de: Miniaturansichten an Netzwerkorten
   es: Miniaturas en ubicaciones de red
   pt-BR: Miniaturas em locais de rede
@@ -2084,8 +1738,6 @@ settings.network_thumbnails:
   th: "ภาพขนาดย่อบนตำแหน่งเครือข่าย"
 settings.network_thumbnails_desc:
   en: "Slower, since they're read from the server"
-  zh-TW: "需從伺服器讀取，速度較慢"
-  zh-CN: "需从服务器读取，速度较慢"
   de: Langsamer, da sie vom Server gelesen werden
   es: Más lento, porque se leen desde el servidor
   pt-BR: Mais lento, pois são lidas do servidor
@@ -2096,8 +1748,6 @@ settings.network_thumbnails_desc:
   th: "ช้ากว่า เนื่องจากอ่านจากเซิร์ฟเวอร์"
 settings.network_thumbnails_words:
   en: "network, nas, share, smb, unc, mapped drive, network drive, server, photos, pictures, previews, no thumbnails"
-  zh-TW: "網路, 網路磁碟機, 網路磁碟, 網路芳鄰, 共用資料夾, 伺服器, 縮圖, 預覽, 圖片, 照片, 沒有縮圖"
-  zh-CN: "网络, 网络磁盘, 网络驱动器, 网络位置, 共享文件夹, 服务器, 缩略图, 预览, 图片, 照片, 没有缩略图"
   de: "Netzwerk, NAS, Freigabe, SMB, Netzlaufwerk, Server, Miniaturen, Vorschau, Fotos, Bilder"
   es: "red, NAS, recurso compartido, SMB, unidad de red, servidor, miniaturas, vista previa, fotos, imágenes"
   pt-BR: "rede, NAS, compartilhamento, SMB, unidade de rede, servidor, miniaturas, pré-visualização, fotos, imagens"
@@ -2108,8 +1758,6 @@ settings.network_thumbnails_words:
   th: "เครือข่าย, NAS, แชร์, SMB, ไดรฟ์เครือข่าย, เซิร์ฟเวอร์, ภาพขนาดย่อ, ตัวอย่าง, รูปภาพ"
 settings.default_view:
   en: "Default view"
-  zh-TW: "預設檢視"
-  zh-CN: "默认视图"
   de: "Standardansicht"
   es: "Vista predeterminada"
   pt-BR: "Exibição padrão"
@@ -2120,8 +1768,6 @@ settings.default_view:
   th: "มุมมองเริ่มต้น"
 settings.view_details:
   en: "Details"
-  zh-TW: "詳細資料"
-  zh-CN: "详细信息"
   de: Details
   es: Detalles
   pt-BR: Detalhes
@@ -2132,8 +1778,6 @@ settings.view_details:
   th: "รายละเอียด"
 settings.view_icons:
   en: "Large icons"
-  zh-TW: "大圖示"
-  zh-CN: "大图标"
   de: Große Symbole
   es: Iconos grandes
   pt-BR: Ícones grandes
@@ -2144,8 +1788,6 @@ settings.view_icons:
   th: "ไอคอนขนาดใหญ่"
 settings.view_columns:
   en: "Columns"
-  zh-TW: "分欄"
-  zh-CN: "分栏"
   de: Spalten
   es: Columnas
   pt-BR: Colunas
@@ -2156,8 +1798,6 @@ settings.view_columns:
   th: "คอลัมน์"
 settings.view_photos:
   en: "Photos"
-  zh-TW: "相片"
-  zh-CN: "照片"
   de: "Fotos"
   es: "Fotos"
   pt-BR: "Fotos"
@@ -2168,8 +1808,6 @@ settings.view_photos:
   th: "รูปภาพ"
 settings.sort_by:
   en: "Sort by"
-  zh-TW: "排序方式"
-  zh-CN: "排序方式"
   de: Sortieren nach
   es: Ordenar por
   pt-BR: Ordenar por
@@ -2180,8 +1818,6 @@ settings.sort_by:
   th: "เรียงลำดับตาม"
 settings.sort_by_desc:
   en: "For tabs you haven't sorted yourself"
-  zh-TW: "套用到未手動排序的分頁"
-  zh-CN: "应用到未手动排序的标签页"
   de: Für Registerkarten, die Sie nicht selbst sortiert haben
   es: Para pestañas que no ha ordenado usted
   pt-BR: Para guias que você não ordenou
@@ -2192,8 +1828,6 @@ settings.sort_by_desc:
   th: "สำหรับแท็บที่คุณยังไม่ได้เรียงลำดับเอง"
 settings.sort_by_desc_folders:
   en: "For folders you haven't sorted yourself"
-  zh-TW: "套用到未手動排序的資料夾"
-  zh-CN: "应用到未手动排序的文件夹"
   de: Für Ordner, die Sie nicht selbst sortiert haben
   es: Para carpetas que no ha ordenado usted
   pt-BR: Para pastas que você não ordenou
@@ -2204,8 +1838,6 @@ settings.sort_by_desc_folders:
   th: "สำหรับโฟลเดอร์ที่คุณยังไม่ได้เรียงลำดับเอง"
 settings.folder_views:
   en: "Remember view for each folder"
-  zh-TW: "記住每個資料夾的檢視"
-  zh-CN: "记住每个文件夹的视图"
   de: Ansicht pro Ordner merken
   es: Recordar la vista de cada carpeta
   pt-BR: Lembrar a exibição de cada pasta
@@ -2216,8 +1848,6 @@ settings.folder_views:
   th: "จำมุมมองของแต่ละโฟลเดอร์"
 settings.folder_views_desc:
   en: "Folders reopen with the view, sort, grouping and columns you last picked there, and folders inside them follow"
-  zh-TW: "資料夾會以上次選擇的檢視、排序、分組與欄位開啟，裡面的資料夾也跟著"
-  zh-CN: "文件夹会以上次选择的视图、排序、分组和列打开，里面的文件夹也跟着"
   de: Ordner öffnen sich mit der zuletzt dort gewählten Ansicht, Sortierung, Gruppierung und den Spalten, Unterordner folgen ihnen
   es: Las carpetas se reabren con la vista, el orden, la agrupación y las columnas que eligió por última vez, y las carpetas que contienen las siguen
   pt-BR: As pastas reabrem com a exibição, a ordenação, o agrupamento e as colunas que você escolheu por último, e as pastas dentro delas seguem
@@ -2228,8 +1858,6 @@ settings.folder_views_desc:
   th: "โฟลเดอร์จะเปิดใหม่ด้วยมุมมอง การเรียงลำดับ การจัดกลุ่ม และคอลัมน์ที่คุณเลือกไว้ล่าสุด และโฟลเดอร์ภายในจะทำตาม"
 settings.folder_views_reset:
   en: "Reset folder views"
-  zh-TW: "重設資料夾檢視"
-  zh-CN: "重置文件夹视图"
   de: Ordneransichten zurücksetzen
   es: Restablecer vistas de carpeta
   pt-BR: Redefinir exibições das pastas
@@ -2240,8 +1868,6 @@ settings.folder_views_reset:
   th: "รีเซ็ตมุมมองโฟลเดอร์"
 settings.folder_views_none:
   en: "None remembered yet"
-  zh-TW: "還沒有記住的資料夾"
-  zh-CN: "还没有记住的文件夹"
   de: Noch nichts gemerkt
   es: Aún no se recuerda ninguna
   pt-BR: Nenhuma lembrada ainda
@@ -2252,8 +1878,6 @@ settings.folder_views_none:
   th: "ยังไม่มีที่จำไว้"
 settings.search_ranking:
   en: "Results"
-  zh-TW: "結果排序"
-  zh-CN: "结果排序"
   de: Ergebnisse
   es: Resultados
   pt-BR: Resultados
@@ -2264,8 +1888,6 @@ settings.search_ranking:
   th: "ผลลัพธ์"
 settings.search_default:
   en: Default search scope
-  zh-TW: 搜尋框預設範圍
-  zh-CN: 搜索框默认范围
   de: Standard-Suchbereich
   es: Ámbito de búsqueda predeterminado
   pt-BR: Escopo de pesquisa padrão
@@ -2276,8 +1898,6 @@ settings.search_default:
   th: "ขอบเขตการค้นหาเริ่มต้น"
 settings.search_default_desc:
   en: Where an empty search box starts, whether you press Ctrl+F or click into it
-  zh-TW: 空的搜尋框從哪個範圍開始，不論按 Ctrl+F 或用滑鼠點進去
-  zh-CN: 空的搜索框从哪个范围开始，无论按 Ctrl+F 还是用鼠标点进去
   de: Womit ein leeres Suchfeld beginnt, ob per Strg+F oder per Klick
   es: Dónde empieza un cuadro de búsqueda vacío, con Ctrl+F o al hacer clic
   pt-BR: Onde uma caixa de pesquisa vazia começa, com Ctrl+F ou ao clicar nela
@@ -2288,8 +1908,6 @@ settings.search_default_desc:
   th: "จุดเริ่มต้นของช่องค้นหาที่ว่าง ไม่ว่าคุณจะกด Ctrl+F หรือคลิกเข้าไป"
 settings.search_history:
   en: "Put what you open first"
-  zh-TW: "常用的排前面"
-  zh-CN: "常用的排前面"
   de: Zuletzt Geöffnetes zuerst
   es: Priorizar lo que abro
   pt-BR: Colocar o que você abre primeiro
@@ -2300,8 +1918,6 @@ settings.search_history:
   th: "เรียงสิ่งที่คุณเปิดไว้ก่อน"
 settings.search_history_desc:
   en: "Files you open often come first; the history stays on this PC"
-  zh-TW: "常開的檔案排前面；記錄只存在這台電腦"
-  zh-CN: "常打开的文件排在前面；记录只保存在这台电脑"
   de: "Häufig geöffnete Dateien zuerst; der Verlauf bleibt auf diesem PC"
   es: "Los archivos que abre a menudo aparecen primero; el historial queda en este equipo"
   pt-BR: "Arquivos que você abre com frequência vêm primeiro; o histórico fica neste computador"
@@ -2312,8 +1928,6 @@ settings.search_history_desc:
   th: "ไฟล์ที่คุณเปิดบ่อยจะอยู่ก่อน ประวัติจะอยู่บนพีซีเครื่องนี้"
 settings.remember_folders:
   en: "Remember folders you visit"
-  zh-TW: "記住造訪過的資料夾"
-  zh-CN: "记住访问过的文件夹"
   de: Besuchte Ordner merken
   es: Recordar las carpetas que visito
   pt-BR: Lembrar as pastas visitadas
@@ -2324,8 +1938,6 @@ settings.remember_folders:
   th: "จำโฟลเดอร์ที่คุณเยี่ยมชม"
 settings.remember_folders_desc:
   en: "Listed by the path bar, the command palette and the taskbar jump list; nothing new is kept while off"
-  zh-TW: "顯示在路徑列、命令面板與工作列的跳躍清單；關閉後不再記錄新的"
-  zh-CN: "显示在路径栏、命令面板和任务栏的跳转列表；关闭后不再记录新的"
   de: "In der Pfadleiste, der Befehlspalette und der Sprungliste der Taskleiste aufgeführt; solange es aus ist, wird nichts Neues gespeichert"
   es: "Aparecen en la barra de ruta, la paleta de comandos y la lista de salto de la barra de tareas; mientras esté desactivado no se guarda nada nuevo"
   pt-BR: "Aparecem na barra de caminho, na paleta de comandos e na lista de atalhos da barra de tarefas; nada novo é guardado enquanto estiver desligado"
@@ -2336,8 +1948,6 @@ settings.remember_folders_desc:
   th: "แสดงในแถบพาธ ชุดคำสั่ง และจัมพ์ลิสต์ของทาสก์บาร์ จะไม่เก็บรายการใหม่ขณะที่ปิดอยู่"
 settings.remember_commands:
   en: "Remember commands you run"
-  zh-TW: "記住執行過的指令"
-  zh-CN: "记住运行过的命令"
   de: Ausgeführte Befehle merken
   es: Recordar los comandos que ejecuto
   pt-BR: Lembrar os comandos executados
@@ -2348,8 +1958,6 @@ settings.remember_commands:
   th: "จำคำสั่งที่คุณเรียกใช้"
 settings.remember_commands_desc:
   en: "The command palette lists them first; nothing new is kept while off"
-  zh-TW: "命令面板會把它們排在最前面；關閉後不再記錄新的"
-  zh-CN: "命令面板会把它们排在最前面；关闭后不再记录新的"
   de: "Die Befehlspalette zeigt sie zuerst; solange es aus ist, wird nichts Neues gespeichert"
   es: "La paleta de comandos los muestra primero; mientras esté desactivado no se guarda nada nuevo"
   pt-BR: "A paleta de comandos os mostra primeiro; nada novo é guardado enquanto estiver desligado"
@@ -2360,8 +1968,6 @@ settings.remember_commands_desc:
   th: "ชุดคำสั่งจะแสดงคำสั่งเหล่านี้ก่อน จะไม่เก็บรายการใหม่ขณะที่ปิดอยู่"
 settings.home_recent_files:
   en: "Recent files on Home"
-  zh-TW: "在首頁顯示最近的檔案"
-  zh-CN: "在主页显示最近的文件"
   de: Zuletzt verwendete Dateien auf der Startseite
   es: Archivos recientes en Inicio
   pt-BR: Arquivos recentes na página inicial
@@ -2372,8 +1978,6 @@ settings.home_recent_files:
   th: "ไฟล์ล่าสุดในหน้าแรก"
 settings.search_history_clear:
   en: "Clear history"
-  zh-TW: "清除記錄"
-  zh-CN: "清除记录"
   de: Verlauf löschen
   es: Borrar historial
   pt-BR: Limpar histórico
@@ -2384,8 +1988,6 @@ settings.search_history_clear:
   th: "ล้างประวัติ"
 settings.search_history_none:
   en: "No history yet"
-  zh-TW: "還沒有記錄"
-  zh-CN: "还没有记录"
   de: Noch kein Verlauf
   es: Aún no hay historial
   pt-BR: Sem histórico ainda
@@ -2396,8 +1998,6 @@ settings.search_history_none:
   th: "ยังไม่มีประวัติ"
 settings.sort_direction:
   en: "Order"
-  zh-TW: "排序方向"
-  zh-CN: "排序方向"
   de: Reihenfolge
   es: Orden
   pt-BR: Ordem
@@ -2408,8 +2008,6 @@ settings.sort_direction:
   th: "ลำดับ"
 settings.ascending:
   en: "Ascending"
-  zh-TW: "遞增"
-  zh-CN: "递增"
   de: Aufsteigend
   es: Ascendente
   pt-BR: Crescente
@@ -2420,8 +2018,6 @@ settings.ascending:
   th: "จากน้อยไปมาก"
 settings.descending:
   en: "Descending"
-  zh-TW: "遞減"
-  zh-CN: "递减"
   de: Absteigend
   es: Descendente
   pt-BR: Decrescente
@@ -2432,8 +2028,6 @@ settings.descending:
   th: "จากมากไปน้อย"
 settings.folders:
   en: "Folders"
-  zh-TW: "資料夾"
-  zh-CN: "文件夹"
   de: Ordner
   es: Carpetas
   pt-BR: Pastas
@@ -2444,8 +2038,6 @@ settings.folders:
   th: "โฟลเดอร์"
 settings.folders_first:
   en: "Before files"
-  zh-TW: "排在檔案前面"
-  zh-CN: "排在文件前面"
   de: Vor Dateien
   es: Antes que los archivos
   pt-BR: Antes dos arquivos
@@ -2456,8 +2048,6 @@ settings.folders_first:
   th: "ก่อนไฟล์"
 settings.folders_always_first:
   en: "Always first"
-  zh-TW: "永遠在最前面"
-  zh-CN: "永远在最前面"
   de: Immer zuerst
   es: Siempre primero
   pt-BR: Sempre primeiro
@@ -2468,8 +2058,6 @@ settings.folders_always_first:
   th: "อยู่ก่อนเสมอ"
 settings.folders_mixed:
   en: "Mixed with files"
-  zh-TW: "和檔案一起排"
-  zh-CN: "和文件一起排"
   de: Mit Dateien gemischt
   es: Mezcladas con los archivos
   pt-BR: Misturadas com os arquivos
@@ -2480,8 +2068,6 @@ settings.folders_mixed:
   th: "ปะปนกับไฟล์"
 settings.language:
   en: "Language"
-  zh-TW: "語言"
-  zh-CN: "语言"
   de: Sprache
   es: Idioma
   pt-BR: Idioma
@@ -2492,8 +2078,6 @@ settings.language:
   th: "ภาษา"
 settings.language_system:
   en: "System"
-  zh-TW: "跟隨系統"
-  zh-CN: "跟随系统"
   de: System
   es: Sistema
   pt-BR: Sistema
@@ -2504,8 +2088,6 @@ settings.language_system:
   th: "ระบบ"
 settings.columns:
   en: "Visible columns"
-  zh-TW: 顯示的欄位
-  zh-CN: 显示的列
   de: Sichtbare Spalten
   es: Columnas visibles
   pt-BR: Colunas visíveis
@@ -2516,8 +2098,6 @@ settings.columns:
   th: "คอลัมน์ที่แสดง"
 settings.columns_desc:
   en: "Name is always shown. Drag headers to reorder"
-  zh-TW: "名稱一定會顯示，拖曳欄位標題可調整順序"
-  zh-CN: "名称始终显示，拖动列标题可调整顺序"
   de: Name wird immer angezeigt. Spaltenköpfe ziehen, um die Reihenfolge zu ändern
   es: Nombre siempre se muestra. Arrastre los encabezados para reordenar
   pt-BR: Nome é sempre exibido. Arraste os cabeçalhos para reordenar
@@ -2528,8 +2108,6 @@ settings.columns_desc:
   th: "ชื่อจะแสดงเสมอ ลากส่วนหัวเพื่อจัดลำดับใหม่"
 settings.dates:
   en: "Date format"
-  zh-TW: "日期格式"
-  zh-CN: "日期格式"
   de: Datumsformat
   es: Formato de fecha
   pt-BR: Formato de data
@@ -2540,8 +2118,6 @@ settings.dates:
   th: "รูปแบบวันที่"
 settings.dates_short:
   en: "Short (%{example})"
-  zh-TW: "簡短（%{example}）"
-  zh-CN: "简短（%{example}）"
   de: "Kurz (%{example})"
   es: "Corto (%{example})"
   pt-BR: "Curto (%{example})"
@@ -2552,8 +2128,6 @@ settings.dates_short:
   th: "แบบสั้น (%{example})"
 settings.dates_full:
   en: "Full (%{example})"
-  zh-TW: "完整（%{example}）"
-  zh-CN: "完整（%{example}）"
   de: "Vollständig (%{example})"
   es: "Completo (%{example})"
   pt-BR: "Completo (%{example})"
@@ -2564,8 +2138,6 @@ settings.dates_full:
   th: "แบบเต็ม (%{example})"
 settings.size_units:
   en: "File size units"
-  zh-TW: "檔案大小單位"
-  zh-CN: "文件大小单位"
   de: Einheiten für Dateigrößen
   es: Unidades de tamaño de archivo
   pt-BR: Unidades de tamanho de arquivo
@@ -2576,8 +2148,6 @@ settings.size_units:
   th: "หน่วยขนาดไฟล์"
 settings.size_units_binary:
   en: "1 KB = 1024 bytes"
-  zh-TW: "1 KB = 1024 位元組（同 Windows）"
-  zh-CN: "1 KB = 1024 字节（与 Windows 相同）"
   de: 1 KB = 1024 Bytes (wie Windows)
   es: 1 KB = 1024 bytes (como Windows)
   pt-BR: 1 KB = 1024 bytes (como no Windows)
@@ -2588,8 +2158,6 @@ settings.size_units_binary:
   th: "1 KB = 1024 ไบต์ (เหมือน Windows)"
 settings.size_units_decimal:
   en: "1 KB = 1000 bytes"
-  zh-TW: "1 KB = 1000 位元組"
-  zh-CN: "1 KB = 1000 字节"
   de: 1 KB = 1000 Bytes
   es: 1 KB = 1000 bytes
   pt-BR: 1 KB = 1000 bytes
@@ -2600,8 +2168,6 @@ settings.size_units_decimal:
   th: "1 KB = 1000 ไบต์"
 settings.kb_sizes:
   en: "Always show sizes in KB"
-  zh-TW: "大小一律以 KB 顯示"
-  zh-CN: "大小一律以 KB 显示"
   de: Größen immer in KB anzeigen
   es: Mostrar siempre los tamaños en KB
   pt-BR: Sempre mostrar tamanhos em KB
@@ -2612,8 +2178,6 @@ settings.kb_sizes:
   th: "แสดงขนาดเป็น KB เสมอ"
 settings.kb_sizes_desc:
   en: "In the Size column, like File Explorer"
-  zh-TW: "在大小欄，同檔案總管"
-  zh-CN: "在大小列，与文件资源管理器相同"
   de: In der Spalte „Größe“, wie im Datei-Explorer
   es: En la columna Tamaño, como en el Explorador de archivos
   pt-BR: Na coluna Tamanho, como no Explorador de Arquivos
@@ -2624,8 +2188,6 @@ settings.kb_sizes_desc:
   th: "ในคอลัมน์ขนาด เหมือน File Explorer"
 settings.autostart:
   en: "Start when I sign in"
-  zh-TW: "登入 Windows 時啟動"
-  zh-CN: "登录 Windows 时启动"
   de: Beim Anmelden an Windows starten
   es: Iniciar al iniciar sesión en Windows
   pt-BR: Iniciar quando eu entrar no Windows
@@ -2636,8 +2198,6 @@ settings.autostart:
   th: "เริ่มทำงานเมื่อฉันลงชื่อเข้าใช้ Windows"
 settings.autostart_desc:
   en: "Waits in the background without a window"
-  zh-TW: "在背景待命，不開視窗"
-  zh-CN: "在后台待命，不打开窗口"
   de: Wartet ohne Fenster im Hintergrund
   es: Espera en segundo plano sin ventana
   pt-BR: Fica em espera em segundo plano, sem janela
@@ -2648,8 +2208,6 @@ settings.autostart_desc:
   th: "รออยู่เบื้องหลังโดยไม่แสดงหน้าต่าง"
 settings.autostart_linux:
   en: "Start when I log in"
-  zh-TW: "登入時啟動"
-  zh-CN: "登录时启动"
   de: Beim Anmelden starten
   es: Iniciar al iniciar sesión
   pt-BR: Iniciar quando eu entrar
@@ -2660,8 +2218,6 @@ settings.autostart_linux:
   th: "เริ่มทำงานเมื่อฉันลงชื่อเข้าใช้"
 settings.start_menu_linux:
   en: "Show omArke in the application menu"
-  zh-TW: "在應用程式選單顯示 Arke"
-  zh-CN: "在应用程序菜单中显示 Arke"
   de: Arke im Anwendungsmenü anzeigen
   es: Mostrar Arke en el menú de aplicaciones
   pt-BR: Mostrar o Arke no menu de aplicativos
@@ -2674,8 +2230,6 @@ settings.start_menu_linux:
 # it does, and the action that opens a new window.
 settings.menu_entry_kind:
   en: "File Manager"
-  zh-TW: "檔案管理員"
-  zh-CN: "文件管理器"
   de: "Dateimanager"
   es: "Gestor de archivos"
   pt-BR: "Gerenciador de arquivos"
@@ -2686,8 +2240,6 @@ settings.menu_entry_kind:
   th: "ตัวจัดการไฟล์"
 settings.menu_entry_comment:
   en: "Browse and manage your files"
-  zh-TW: "瀏覽與管理檔案"
-  zh-CN: "浏览和管理文件"
   de: "Dateien durchsuchen und verwalten"
   es: "Explora y administra tus archivos"
   pt-BR: "Navegue e gerencie seus arquivos"
@@ -2698,8 +2250,6 @@ settings.menu_entry_comment:
   th: "เรียกดูและจัดการไฟล์ของคุณ"
 settings.menu_entry_new_window:
   en: "New Window"
-  zh-TW: "開新視窗"
-  zh-CN: "新建窗口"
   de: "Neues Fenster"
   es: "Nueva ventana"
   pt-BR: "Nova janela"
@@ -2710,8 +2260,6 @@ settings.menu_entry_new_window:
   th: "หน้าต่างใหม่"
 settings.tray:
   en: "Show icon in the notification area"
-  zh-TW: "在通知區域顯示圖示"
-  zh-CN: "在通知区域显示图标"
   de: Symbol im Infobereich anzeigen
   es: Mostrar icono en el área de notificación
   pt-BR: Mostrar ícone na área de notificação
@@ -2722,8 +2270,6 @@ settings.tray:
   th: "แสดงไอคอนในพื้นที่แจ้งเตือน"
 settings.tray_missing:
   en: "This desktop shows no notification area icons right now. GNOME needs its AppIndicator extension; the icon appears as soon as there is one."
-  zh-TW: "這個桌面目前沒有顯示通知區域圖示。GNOME 需要 AppIndicator 擴充功能；一旦有了，圖示就會出現。"
-  zh-CN: "这个桌面目前没有显示通知区域图标。GNOME 需要 AppIndicator 扩展；一旦有了，图标就会出现。"
   de: "Dieser Desktop zeigt derzeit keine Symbole im Infobereich. GNOME braucht dafür die AppIndicator-Erweiterung; das Symbol erscheint, sobald es einen Infobereich gibt."
   es: "Este escritorio no muestra ahora iconos en el área de notificación. GNOME necesita su extensión AppIndicator; el icono aparece en cuanto haya una."
   pt-BR: "Esta área de trabalho não mostra ícones na área de notificação no momento. O GNOME precisa da extensão AppIndicator; o ícone aparece assim que houver uma."
@@ -2734,8 +2280,6 @@ settings.tray_missing:
   th: "ขณะนี้เดสก์ท็อปนี้ไม่แสดงไอคอนในพื้นที่แจ้งเตือน GNOME ต้องใช้ส่วนขยาย AppIndicator ไอคอนจะปรากฏทันทีที่มีพื้นที่แจ้งเตือน"
 settings.keep_running:
   en: "Keep running after closing windows"
-  zh-TW: "關閉視窗後繼續在背景執行"
-  zh-CN: "关闭窗口后继续在后台运行"
   de: Nach dem Schließen der Fenster weiterlaufen
   es: Seguir en ejecución al cerrar las ventanas
   pt-BR: Continuar em execução após fechar as janelas
@@ -2746,8 +2290,6 @@ settings.keep_running:
   th: "ทำงานต่อหลังจากปิดหน้าต่าง"
 settings.keep_running_takeover:
   en: "Turning this off also stops opening folders in omArke"
-  zh-TW: "關閉後，也會停止用 Arke 開啟資料夾"
-  zh-CN: "关闭后，也会停止用 Arke 打开文件夹"
   de: "Ohne diese Option werden Ordner auch nicht mehr in Arke geöffnet"
   es: "Si lo desactiva, las carpetas también dejarán de abrirse en Arke"
   pt-BR: "Ao desativar, as pastas também deixam de abrir no Arke"
@@ -2758,8 +2300,6 @@ settings.keep_running_takeover:
   th: "การปิดตัวเลือกนี้จะหยุดการเปิดโฟลเดอร์ใน Arke ด้วย"
 settings.keep_running_desc:
   en: "Opens faster next time"
-  zh-TW: "下次開啟更快"
-  zh-CN: "下次打开更快"
   de: Öffnet beim nächsten Mal schneller
   es: Abre más rápido la próxima vez
   pt-BR: Abre mais rápido na próxima vez
@@ -2770,8 +2310,6 @@ settings.keep_running_desc:
   th: "เปิดครั้งถัดไปได้เร็วขึ้น"
 settings.takeover:
   en: "Open folders in omArke"
-  zh-TW: "用 Arke 開啟資料夾"
-  zh-CN: "用 Arke 打开文件夹"
   de: Ordner in Arke öffnen
   es: Abrir carpetas en Arke
   pt-BR: Abrir pastas no Arke
@@ -2782,8 +2320,6 @@ settings.takeover:
   th: "เปิดโฟลเดอร์ใน Arke"
 settings.takeover_desc:
   en: "Folders other apps open, \"Show in folder\" included, open in omArke; turn it off to undo it"
-  zh-TW: "其他程式開的資料夾（含「在資料夾中顯示」）也用 Arke；關閉即還原"
-  zh-CN: "其他程序打开的文件夹（含“在文件夹中显示”）也用 Arke；关闭即还原"
   de: "Ordner aus anderen Apps, auch „Im Ordner anzeigen“, öffnen in Arke; zum Rückgängigmachen ausschalten"
   es: "Las carpetas que abren otras aplicaciones, también «Mostrar en carpeta», se abren en Arke; desactívelo para deshacerlo"
   pt-BR: "Pastas abertas por outros aplicativos, incluindo \"Mostrar na pasta\", abrem no Arke; desative para desfazer"
@@ -2794,8 +2330,6 @@ settings.takeover_desc:
   th: "โฟลเดอร์ที่แอปอื่นเปิด รวมถึง \"แสดงในโฟลเดอร์\" จะเปิดใน Arke ปิดตัวเลือกนี้เพื่อยกเลิก"
 settings.takeover_admin:
   en: "Programs run as administrator, like Task Manager, still open File Explorer"
-  zh-TW: "工作管理員等以系統管理員執行的程式還會用檔案總管開"
-  zh-CN: "任务管理器等以管理员身份运行的程序仍会用文件资源管理器打开"
   de: "Als Administrator ausgeführte Programme wie der Task-Manager öffnen weiterhin den Datei-Explorer"
   es: "Los programas que se ejecutan como administrador, como el Administrador de tareas, siguen abriendo el Explorador de archivos"
   pt-BR: "Programas executados como administrador, como o Gerenciador de Tarefas, ainda abrem o Explorador de Arquivos"
@@ -2806,8 +2340,6 @@ settings.takeover_admin:
   th: "โปรแกรมที่เรียกใช้ในฐานะผู้ดูแลระบบ เช่น ตัวจัดการงาน จะยังเปิด File Explorer"
 settings.takeover_admin_fix:
   en: "Fix"
-  zh-TW: "修正"
-  zh-CN: "修复"
   de: "Beheben"
   es: "Corregir"
   pt-BR: "Corrigir"
@@ -2818,8 +2350,6 @@ settings.takeover_admin_fix:
   th: "แก้ไข"
 settings.takeover_icon:
   en: "On this PC the taskbar's File Explorer icon still opens File Explorer; unpin it and pin omArke instead"
-  zh-TW: "這台電腦工作列上的檔案總管圖示仍會開啟檔案總管；可取消釘選它，改把 Arke 釘選到工作列"
-  zh-CN: "这台电脑任务栏上的文件资源管理器图标仍会打开文件资源管理器；可取消固定它，改把 Arke 固定到任务栏"
   de: "Auf diesem PC öffnet das Datei-Explorer-Symbol der Taskleiste weiterhin den Datei-Explorer; lösen Sie es und heften Sie stattdessen Arke an"
   es: "En este equipo el icono del Explorador de archivos de la barra de tareas sigue abriendo el Explorador de archivos; desancle ese icono y ancle Arke en su lugar"
   pt-BR: "Neste PC, o ícone do Explorador de Arquivos na barra de tarefas ainda abre o Explorador de Arquivos; desafixe-o e fixe o Arke no lugar"
@@ -2830,8 +2360,6 @@ settings.takeover_icon:
   th: "บนเครื่องนี้ ไอคอน File Explorer บนแถบงานยังเปิด File Explorer อยู่ ให้เลิกปักหมุดแล้วปักหมุด Arke แทน"
 settings.single_window:
   en: "Single window"
-  zh-TW: "單一視窗"
-  zh-CN: "单一窗口"
   de: Einzelnes Fenster
   es: Ventana única
   pt-BR: Janela única
@@ -2842,8 +2370,6 @@ settings.single_window:
   th: "หน้าต่างเดียว"
 settings.single_window_desc:
   en: "Folders opened from elsewhere open as tabs, not new windows"
-  zh-TW: "從別處開的資料夾加成分頁，不另開視窗"
-  zh-CN: "从别处打开的文件夹加为标签页，不另开窗口"
   de: "Von anderswo geöffnete Ordner öffnen als Registerkarte statt in neuen Fenstern"
   es: "Las carpetas abiertas desde otro lugar se abren como pestañas, no en ventanas nuevas"
   pt-BR: "Pastas abertas de outros lugares abrem como guias, não em novas janelas"
@@ -2854,8 +2380,6 @@ settings.single_window_desc:
   th: "โฟลเดอร์ที่เปิดจากที่อื่นจะเปิดเป็นแท็บ ไม่ใช่หน้าต่างใหม่"
 settings.win_e:
   en: "Win+E and the File Explorer icon open omArke too"
-  zh-TW: "Win+E 和檔案總管圖示也開 Arke"
-  zh-CN: "Win+E 和文件资源管理器图标也打开 Arke"
   de: Win+E und das Datei-Explorer-Symbol öffnen ebenfalls Arke
   es: Win+E y el icono del Explorador de archivos también abren Arke
   pt-BR: Win+E e o ícone do Explorador de Arquivos também abrem o Arke
@@ -2866,8 +2390,6 @@ settings.win_e:
   th: "Win+E และไอคอน File Explorer จะเปิด Arke ด้วย"
 settings.win_e_desc:
   en: "Off: File Explorer you start yourself stays File Explorer"
-  zh-TW: "關閉時，自己開的檔案總管仍是檔案總管"
-  zh-CN: "关闭时，自己打开的文件资源管理器仍是文件资源管理器"
   de: "Aus: Ein selbst gestarteter Datei-Explorer bleibt der Datei-Explorer"
   es: "Desactivado: el Explorador de archivos que inicie usted sigue siendo el Explorador de archivos"
   pt-BR: "Desativado: o Explorador de Arquivos iniciado por você continua sendo o Explorador de Arquivos"
@@ -2878,8 +2400,6 @@ settings.win_e_desc:
   th: "ปิด: File Explorer ที่คุณเปิดเองจะยังเป็น File Explorer"
 settings.nav_scope:
   en: "Back and forward"
-  zh-TW: "上一頁／下一頁"
-  zh-CN: "上一页／下一页"
   de: Zurück und vorwärts
   es: Atrás y adelante
   pt-BR: Voltar e avançar
@@ -2890,8 +2410,6 @@ settings.nav_scope:
   th: "ย้อนกลับและไปข้างหน้า"
 settings.nav_scope_desc:
   en: "Once a tab has gone back as far as it can, Back returns to the tab you came from"
-  zh-TW: "分頁退到底時，回到你來之前的分頁"
-  zh-CN: "标签页退到底时，回到你来之前的标签页"
   de: "Ist eine Registerkarte ganz zurück, führt „Zurück“ zur vorherigen Registerkarte"
   es: "Cuando una pestaña ya no puede retroceder, Atrás vuelve a la pestaña de la que venía"
   pt-BR: "Quando uma guia não pode mais voltar, Voltar retorna à guia de onde você veio"
@@ -2902,8 +2420,6 @@ settings.nav_scope_desc:
   th: "เมื่อแท็บย้อนกลับจนสุดแล้ว ย้อนกลับจะกลับไปยังแท็บที่คุณมา"
 settings.nav_scope_across:
   en: "Across tabs, in the order you went"
-  zh-TW: "跨分頁，依你走過的順序"
-  zh-CN: "跨标签页，按你走过的顺序"
   de: Über Registerkarten hinweg, in der besuchten Reihenfolge
   es: Entre pestañas, en el orden recorrido
   pt-BR: Entre guias, na ordem em que você foi
@@ -2914,8 +2430,6 @@ settings.nav_scope_across:
   th: "ข้ามแท็บ ตามลำดับที่คุณเปิด"
 settings.nav_scope_within:
   en: "Within the current tab"
-  zh-TW: "只在目前分頁"
-  zh-CN: "只在当前标签页"
   de: Innerhalb der aktuellen Registerkarte
   es: Dentro de la pestaña actual
   pt-BR: Dentro da guia atual
@@ -2926,8 +2440,6 @@ settings.nav_scope_within:
   th: "ภายในแท็บปัจจุบัน"
 settings.swipe_nav:
   en: "Swipe to go back and forward"
-  zh-TW: "滑動切換上一頁／下一頁"
-  zh-CN: "滑动切换上一页／下一页"
   de: Wischen für Zurück und Vorwärts
   es: Deslizar para ir atrás y adelante
   pt-BR: Deslizar para voltar e avançar
@@ -2938,8 +2450,6 @@ settings.swipe_nav:
   th: "ปัดเพื่อย้อนกลับและไปข้างหน้า"
 settings.swipe_nav_desc:
   en: "Swipe left or right with two fingers on the touchpad"
-  zh-TW: "在觸控板上用兩指左右滑動"
-  zh-CN: "在触控板上用两指左右滑动"
   de: Mit zwei Fingern auf dem Touchpad nach links oder rechts wischen
   es: Deslice a izquierda o derecha con dos dedos en el panel táctil
   pt-BR: Deslize para a esquerda ou direita com dois dedos no touchpad
@@ -2950,8 +2460,6 @@ settings.swipe_nav_desc:
   th: "ปัดไปทางซ้ายหรือขวาด้วยสองนิ้วบนทัชแพด"
 settings.fast_recycle:
   en: "Fast Recycle Bin"
-  zh-TW: "快速丟回收筒"
-  zh-CN: "快速丢回收站"
   de: Schneller Papierkorb
   es: Papelera de reciclaje rápida
   pt-BR: Lixeira rápida
@@ -2962,8 +2470,6 @@ settings.fast_recycle:
   th: "ถังรีไซเคิลแบบเร็ว"
 settings.fast_recycle_desc:
   en: "Deleting big folders doesn't wait; restoring works the same"
-  zh-TW: "大資料夾刪除不用等，還原方式不變"
-  zh-CN: "大文件夹删除不用等，还原方式不变"
   de: "Große Ordner löschen ohne Warten; Wiederherstellen wie gewohnt"
   es: "Eliminar carpetas grandes sin esperar; restaurar funciona igual"
   pt-BR: "Excluir pastas grandes sem esperar; restaurar funciona igual"
@@ -2974,8 +2480,6 @@ settings.fast_recycle_desc:
   th: "การลบโฟลเดอร์ขนาดใหญ่ไม่ต้องรอ การกู้คืนทำงานเหมือนเดิม"
 settings.fast_copy:
   en: "Fast copy"
-  zh-TW: "快速複製"
-  zh-CN: "快速复制"
   de: Schnelles Kopieren
   es: Copia rápida
   pt-BR: Cópia rápida
@@ -2986,8 +2490,6 @@ settings.fast_copy:
   th: "คัดลอกแบบเร็ว"
 settings.fast_copy_desc:
   en: "Copies several files at once on local SSDs; Windows handles the rest"
-  zh-TW: "在本機 SSD 上同時複製多個檔案，其他情況交給 Windows"
-  zh-CN: "在本机 SSD 上同时复制多个文件，其他情况交给 Windows"
   de: "Kopiert auf lokalen SSDs mehrere Dateien gleichzeitig; den Rest übernimmt Windows"
   es: "Copia varios archivos a la vez en SSD locales; Windows se encarga del resto"
   pt-BR: "Copia vários arquivos ao mesmo tempo em SSDs locais; o Windows cuida do resto"
@@ -2996,34 +2498,8 @@ settings.fast_copy_desc:
   fr: "Copie plusieurs fichiers à la fois sur les SSD locaux ; Windows s'occupe du reste"
   ko: "로컬 SSD에서는 여러 파일을 동시에 복사하고 나머지는 Windows가 처리합니다"
   th: "คัดลอกหลายไฟล์พร้อมกันบน SSD ในเครื่อง ส่วนที่เหลือให้ Windows จัดการ"
-settings.language_zh:
-  en: "繁體中文"
-  zh-TW: "繁體中文"
-  zh-CN: "繁體中文"
-  de: 繁體中文
-  es: 繁體中文
-  pt-BR: 繁體中文
-  ja: 繁體中文
-  ru: "繁體中文"
-  fr: "繁體中文"
-  ko: "繁體中文"
-  th: "繁體中文"
-settings.language_zh_cn:
-  en: "简体中文"
-  zh-TW: "简体中文"
-  zh-CN: "简体中文"
-  de: 简体中文
-  es: 简体中文
-  pt-BR: 简体中文
-  ja: 简体中文
-  ru: "简体中文"
-  fr: "简体中文"
-  ko: "简体中文"
-  th: "简体中文"
 settings.language_en:
   en: "English"
-  zh-TW: "English"
-  zh-CN: "English"
   de: English
   es: English
   pt-BR: English
@@ -3034,8 +2510,6 @@ settings.language_en:
   th: "English"
 settings.language_ja:
   en: "日本語"
-  zh-TW: "日本語"
-  zh-CN: "日本語"
   ja: "日本語"
   de: "日本語"
   es: "日本語"
@@ -3046,8 +2520,6 @@ settings.language_ja:
   th: "日本語"
 settings.language_de:
   en: "Deutsch"
-  zh-TW: "Deutsch"
-  zh-CN: "Deutsch"
   ja: "Deutsch"
   de: "Deutsch"
   es: "Deutsch"
@@ -3058,8 +2530,6 @@ settings.language_de:
   th: "Deutsch"
 settings.language_es:
   en: "Español"
-  zh-TW: "Español"
-  zh-CN: "Español"
   ja: "Español"
   de: "Español"
   es: "Español"
@@ -3070,8 +2540,6 @@ settings.language_es:
   th: "Español"
 settings.language_pt_br:
   en: "Português (Brasil)"
-  zh-TW: "Português (Brasil)"
-  zh-CN: "Português (Brasil)"
   ja: "Português (Brasil)"
   de: "Português (Brasil)"
   es: "Português (Brasil)"
@@ -3082,8 +2550,6 @@ settings.language_pt_br:
   th: "Português (Brasil)"
 settings.language_ru:
   en: "Русский"
-  zh-TW: "Русский"
-  zh-CN: "Русский"
   ja: "Русский"
   de: "Русский"
   es: "Русский"
@@ -3094,8 +2560,6 @@ settings.language_ru:
   th: "Русский"
 settings.language_fr:
   en: "Français"
-  zh-TW: "Français"
-  zh-CN: "Français"
   ja: "Français"
   de: "Français"
   es: "Français"
@@ -3106,8 +2570,6 @@ settings.language_fr:
   th: "Français"
 settings.language_ko:
   en: "한국어"
-  zh-TW: "한국어"
-  zh-CN: "한국어"
   ja: "한국어"
   de: "한국어"
   es: "한국어"
@@ -3118,8 +2580,6 @@ settings.language_ko:
   th: "한국어"
 settings.language_th:
   en: "ภาษาไทย"
-  zh-TW: "ภาษาไทย"
-  zh-CN: "ภาษาไทย"
   ja: "ภาษาไทย"
   de: "ภาษาไทย"
   es: "ภาษาไทย"
@@ -3130,8 +2590,6 @@ settings.language_th:
   th: "ภาษาไทย"
 settings.start_session:
   en: "Last tabs"
-  zh-TW: "上次的分頁"
-  zh-CN: "上次的标签页"
   de: Zuletzt geöffnete Registerkarten
   es: Últimas pestañas
   pt-BR: Últimas guias
@@ -3142,8 +2600,6 @@ settings.start_session:
   th: "แท็บล่าสุด"
 settings.confirm_recycle:
   en: "Ask before moving to the Recycle Bin"
-  zh-TW: "移到資源回收筒前先確認"
-  zh-CN: "移到回收站前先确认"
   de: Vor dem Verschieben in den Papierkorb fragen
   es: Preguntar antes de mover a la Papelera de reciclaje
   pt-BR: Perguntar antes de mover para a Lixeira
@@ -3154,8 +2610,6 @@ settings.confirm_recycle:
   th: "ถามก่อนย้ายไปยังถังรีไซเคิล"
 settings.confirm_recycle_desc:
   en: "Permanent deletion always needs confirmation"
-  zh-TW: "永久刪除一律會先確認"
-  zh-CN: "永久删除始终会先确认"
   de: Endgültiges Löschen erfordert immer eine Bestätigung
   es: La eliminación permanente siempre requiere confirmación
   pt-BR: A exclusão permanente sempre exige confirmação
@@ -3166,8 +2620,6 @@ settings.confirm_recycle_desc:
   th: "การลบถาวรต้องมีการยืนยันเสมอ"
 settings.drag_default:
   en: "Dragging files with no key held"
-  zh-TW: "不按任何鍵拖曳檔案時"
-  zh-CN: "不按任何键拖动文件时"
   de: Dateien ohne gedrückte Taste ziehen
   es: Arrastrar archivos sin pulsar ninguna tecla
   pt-BR: Arrastar arquivos sem pressionar nenhuma tecla
@@ -3178,8 +2630,6 @@ settings.drag_default:
   th: "ลากไฟล์โดยไม่กดปุ่มใด"
 settings.drag_default_explorer:
   en: "Move on the same drive, copy to another"
-  zh-TW: "同一磁碟內移動，到其他磁碟則複製"
-  zh-CN: "同一驱动器内移动，到其他驱动器则复制"
   de: Auf demselben Laufwerk verschieben, auf ein anderes kopieren
   es: Mover en la misma unidad, copiar a otra
   pt-BR: Mover na mesma unidade, copiar para outra
@@ -3190,8 +2640,6 @@ settings.drag_default_explorer:
   th: "ย้ายเมื่ออยู่ในไดรฟ์เดียวกัน คัดลอกเมื่อไปยังอีกไดรฟ์"
 settings.drag_default_copy:
   en: "Always copy"
-  zh-TW: "一律複製"
-  zh-CN: "始终复制"
   de: Immer kopieren
   es: Copiar siempre
   pt-BR: Sempre copiar
@@ -3202,8 +2650,6 @@ settings.drag_default_copy:
   th: "คัดลอกเสมอ"
 settings.warn_extension:
   en: "Warn when changing a file extension"
-  zh-TW: "變更副檔名時先提醒"
-  zh-CN: "更改扩展名时先提醒"
   de: Warnen, wenn eine Dateinamenerweiterung geändert wird
   es: Avisar al cambiar la extensión de un archivo
   pt-BR: Avisar ao alterar a extensão de um arquivo
@@ -3214,8 +2660,6 @@ settings.warn_extension:
   th: "เตือนเมื่อเปลี่ยนนามสกุลไฟล์"
 settings.double_click_up:
   en: "Double-click empty space to go up"
-  zh-TW: "在空白處按兩下回到上一層"
-  zh-CN: "双击空白处返回上一级"
   de: Doppelklick auf leere Fläche geht nach oben
   es: Doble clic en espacio vacío para subir
   pt-BR: Clique duas vezes no espaço vazio para subir um nível
@@ -3226,8 +2670,6 @@ settings.double_click_up:
   th: "ดับเบิลคลิกพื้นที่ว่างเพื่อขึ้นไปหนึ่งระดับ"
 settings.folder_sizes:
   en: "Calculate folder sizes"
-  zh-TW: "計算資料夾大小"
-  zh-CN: "计算文件夹大小"
   de: Ordnergrößen berechnen
   es: Calcular tamaños de carpeta
   pt-BR: Calcular tamanhos de pastas
@@ -3238,8 +2680,6 @@ settings.folder_sizes:
   th: "คำนวณขนาดโฟลเดอร์"
 settings.folder_sizes_desc:
   en: "Local drives only"
-  zh-TW: "只計算本機磁碟"
-  zh-CN: "仅限本地磁盘"
   de: Nur lokale Laufwerke
   es: Solo unidades locales
   pt-BR: Somente unidades locais
@@ -3250,8 +2690,6 @@ settings.folder_sizes_desc:
   th: "เฉพาะไดรฟ์ในเครื่อง"
 settings.about:
   en: "About and updates"
-  zh-TW: "關於與更新"
-  zh-CN: "关于与更新"
   de: "Info und Updates"
   es: "Acerca de y actualizaciones"
   pt-BR: "Sobre e atualizações"
@@ -3262,8 +2700,6 @@ settings.about:
   th: "เกี่ยวกับและการอัปเดต"
 settings.about_tagline:
   en: A fast file explorer for Windows
-  zh-TW: 快速的 Windows 檔案總管
-  zh-CN: 快速的 Windows 文件管理器
   de: Ein schneller Datei-Explorer für Windows
   es: Un explorador de archivos rápido para Windows
   pt-BR: Um explorador de arquivos rápido para Windows
@@ -3275,8 +2711,6 @@ settings.about_tagline:
 # The same line on Linux.
 settings.about_tagline_linux:
   en: A fast file explorer for Linux
-  zh-TW: 快速的 Linux 檔案管理員
-  zh-CN: 快速的 Linux 文件管理器
   de: Ein schneller Dateimanager für Linux
   es: Un explorador de archivos rápido para Linux
   pt-BR: Um explorador de arquivos rápido para Linux
@@ -3287,8 +2721,6 @@ settings.about_tagline_linux:
   th: "ตัวจัดการไฟล์ที่รวดเร็วสำหรับ Linux"
 settings.version_line:
   en: "Version %{version}"
-  zh-TW: "版本 %{version}"
-  zh-CN: "版本 %{version}"
   de: Version %{version}
   es: Versión %{version}
   pt-BR: Versão %{version}
@@ -3299,8 +2731,6 @@ settings.version_line:
   th: "เวอร์ชัน %{version}"
 settings.about_legal:
   en: "omArke is free software under the AGPL-3.0 and comes with no warranty."
-  zh-TW: "Arke 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"
-  zh-CN: "Arke 是采用 AGPL-3.0 许可证的自由软件，不提供任何担保。"
   de: Arke ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.
   es: Arke es software libre bajo la AGPL-3.0 y se ofrece sin garantía.
   pt-BR: O Arke é software livre sob a AGPL-3.0 e não oferece nenhuma garantia.
@@ -3311,8 +2741,6 @@ settings.about_legal:
   th: "Arke เป็นซอฟต์แวร์เสรีภายใต้ AGPL-3.0 และไม่มีการรับประกันใด ๆ"
 settings.source_code:
   en: "Source code"
-  zh-TW: "原始碼"
-  zh-CN: "源代码"
   de: Quellcode
   es: Código fuente
   pt-BR: Código-fonte
@@ -3323,8 +2751,6 @@ settings.source_code:
   th: "ซอร์สโค้ด"
 settings.licenses:
   en: "Licenses"
-  zh-TW: "授權"
-  zh-CN: "许可证"
   de: Lizenzen
   es: Licencias
   pt-BR: Licenças
@@ -3335,8 +2761,6 @@ settings.licenses:
   th: "สัญญาอนุญาต"
 settings.star_on_github:
   en: "Star omArke on GitHub"
-  zh-TW: "到 GitHub 幫 Arke 點星"
-  zh-CN: "到 GitHub 给 Arke 点星"
   de: Arke auf GitHub einen Stern geben
   es: Dar una estrella a Arke en GitHub
   pt-BR: Dar uma estrela ao Arke no GitHub
@@ -3347,8 +2771,6 @@ settings.star_on_github:
   th: "ติดดาว Arke บน GitHub"
 settings.settings_file:
   en: Settings file
-  zh-TW: 設定檔
-  zh-CN: 设置文件
   de: Einstellungsdatei
   es: Archivo de configuración
   pt-BR: Arquivo de configurações
@@ -3359,8 +2781,6 @@ settings.settings_file:
   th: "ไฟล์การตั้งค่า"
 settings.version:
   en: "omArke %{version}"
-  zh-TW: "Arke %{version}"
-  zh-CN: "Arke %{version}"
   de: Arke %{version}
   es: Arke %{version}
   pt-BR: Arke %{version}
@@ -3371,8 +2791,6 @@ settings.version:
   th: "Arke %{version}"
 settings.open_folder:
   en: Show settings file
-  zh-TW: 開啟設定檔位置
-  zh-CN: 打开设置文件位置
   de: Einstellungsdatei anzeigen
   es: Mostrar archivo de configuración
   pt-BR: Mostrar arquivo de configurações
@@ -3383,8 +2801,6 @@ settings.open_folder:
   th: "แสดงไฟล์การตั้งค่า"
 settings.service:
   en: Live updates (background service)
-  zh-TW: 即時更新（背景服務）
-  zh-CN: 实时更新（后台服务）
   de: Live-Updates (Hintergrunddienst)
   es: Actualizaciones en vivo (servicio en segundo plano)
   pt-BR: Atualizações em tempo real (serviço em segundo plano)
@@ -3395,8 +2811,6 @@ settings.service:
   th: "อัปเดตแบบสด (บริการเบื้องหลัง)"
 settings.service_desc:
   en: "Changes made while omArke is closed are caught up too; needs administrator approval"
-  zh-TW: "Arke 關閉時的變更也會補上；需系統管理員同意"
-  zh-CN: "Arke 关闭时的更改也会补上；需要管理员批准"
   de: "Auch Änderungen bei geschlossenem Arke werden nachgeholt; erfordert Administratorgenehmigung"
   es: "También se ponen al día los cambios hechos con Arke cerrado; requiere aprobación de administrador"
   pt-BR: "Alterações feitas com o Arke fechado também são recuperadas; requer aprovação de administrador"
@@ -3407,8 +2821,6 @@ settings.service_desc:
   th: "การเปลี่ยนแปลงที่เกิดขึ้นขณะปิด Arke จะถูกตามให้ทันด้วย ต้องได้รับอนุมัติจากผู้ดูแลระบบ"
 settings.service_outdated:
   en: "Installed with another version of omArke, so it misses this version's improvements. Update it to match; needs administrator approval."
-  zh-TW: "是用另一個版本的 Arke 安裝的，沒有這個版本的改進。請更新成相同版本；需要系統管理員同意。"
-  zh-CN: "是用另一个版本的 Arke 安装的，没有这个版本的改进。请更新成相同版本；需要管理员批准。"
   de: Mit einer anderen Arke-Version installiert und deshalb ohne die Verbesserungen dieser Version. Aktualisieren Sie ihn; erfordert Administratorgenehmigung.
   es: Instalado con otra versión de Arke, por lo que no tiene las mejoras de esta versión. Actualícelo para que coincida; requiere aprobación de administrador.
   pt-BR: Instalado com outra versão do Arke, por isso não tem as melhorias desta versão. Atualize para corresponder; requer aprovação de administrador.
@@ -3421,8 +2833,6 @@ settings.service_from_config:
   en: "Configure the search service through your NixOS system configuration."
 settings.service_by_config:
   en: Set in your system's configuration
-  zh-TW: 由系統設定決定
-  zh-CN: 由系统配置决定
   de: In der Systemkonfiguration festgelegt
   es: Definido en la configuración del sistema
   pt-BR: Definido na configuração do sistema
@@ -3433,8 +2843,6 @@ settings.service_by_config:
   th: "กำหนดในการตั้งค่าระบบของคุณ"
 settings.service_update:
   en: Update
-  zh-TW: 更新
-  zh-CN: 更新
   de: Aktualisieren
   es: Actualizar
   pt-BR: Atualizar
@@ -3445,8 +2853,6 @@ settings.service_update:
   th: "อัปเดต"
 settings.service_install:
   en: Install
-  zh-TW: 安裝
-  zh-CN: 安装
   de: Installieren
   es: Instalar
   pt-BR: Instalar
@@ -3457,8 +2863,6 @@ settings.service_install:
   th: "ติดตั้ง"
 settings.service_remove:
   en: Remove
-  zh-TW: 移除
-  zh-CN: 卸载
   de: Entfernen
   es: Quitar
   pt-BR: Remover
@@ -3469,8 +2873,6 @@ settings.service_remove:
   th: "ถอดออก"
 settings.skip_build_dirs:
   en: "Skip build folders"
-  zh-TW: "略過建置資料夾"
-  zh-CN: "跳过构建文件夹"
   de: Build-Ordner überspringen
   es: Omitir carpetas de compilación
   pt-BR: Ignorar pastas de build
@@ -3481,8 +2883,6 @@ settings.skip_build_dirs:
   th: "ข้ามโฟลเดอร์บิลด์"
 settings.skip_build_dirs_desc:
   en: "Such as node_modules, .git and target. The folders themselves still show up in search."
-  zh-TW: "node_modules、.git、target 等；資料夾本身仍搜尋得到"
-  zh-CN: "node_modules、.git、target 等；文件夹本身仍可搜索到"
   de: Z. B. node_modules, .git und target. Die Ordner selbst erscheinen weiterhin in der Suche.
   es: Como node_modules, .git y target. Las propias carpetas siguen apareciendo en la búsqueda.
   pt-BR: Como node_modules, .git e target. As próprias pastas ainda aparecem na pesquisa.
@@ -3493,8 +2893,6 @@ settings.skip_build_dirs_desc:
   th: "เช่น node_modules, .git และ target ตัวโฟลเดอร์เองยังคงแสดงในการค้นหา"
 settings.search_network:
   en: "Network locations"
-  zh-TW: "網路位置"
-  zh-CN: "网络位置"
   de: Netzwerkorte
   es: Ubicaciones de red
   pt-BR: Locais de rede
@@ -3505,8 +2903,6 @@ settings.search_network:
   th: "ตำแหน่งเครือข่าย"
 settings.search_network_desc:
   en: "Only updated after you open a location, so idle NAS drives aren't woken up"
-  zh-TW: "開啟過的位置才會在背景更新，不會喚醒閒置的 NAS"
-  zh-CN: "打开过的位置才会在后台更新，不会唤醒闲置的 NAS"
   de: Wird erst nach dem Öffnen eines Orts aktualisiert, damit inaktive NAS-Laufwerke nicht aufgeweckt werden
   es: Solo se actualizan tras abrir una ubicación, para no activar unidades NAS inactivas
   pt-BR: Atualizados só depois que você abre um local, para não acordar NAS ociosos
@@ -3517,8 +2913,6 @@ settings.search_network_desc:
   th: "อัปเดตเฉพาะหลังจากที่คุณเปิดตำแหน่งนั้น เพื่อไม่ให้ NAS ที่ไม่ได้ใช้งานตื่นขึ้นมา"
 settings.search_index:
   en: Index
-  zh-TW: 索引
-  zh-CN: 索引
   de: Index
   es: Índice
   pt-BR: Índice
@@ -3529,8 +2923,6 @@ settings.search_index:
   th: "ดัชนี"
 settings.index_status:
   en: Index status
-  zh-TW: 索引狀態
-  zh-CN: 索引状态
   de: Indexstatus
   es: Estado del índice
   pt-BR: Status do índice
@@ -3541,8 +2933,6 @@ settings.index_status:
   th: "สถานะดัชนี"
 settings.index_status_off:
   en: Computer search is off, so no index is kept
-  zh-TW: 「搜尋整台電腦」已關閉，沒有建立索引
-  zh-CN: “搜索整台电脑”已关闭，没有建立索引
   de: Die PC-Suche ist aus, daher wird kein Index geführt
   es: La búsqueda en el equipo está desactivada, así que no hay índice
   pt-BR: A pesquisa no computador está desativada, então não há índice
@@ -3553,8 +2943,6 @@ settings.index_status_off:
   th: "การค้นหาพีซีเครื่องนี้ปิดอยู่ จึงไม่มีการเก็บดัชนี"
 settings.index_status_starting:
   en: Starting…
-  zh-TW: "啟動中…"
-  zh-CN: "正在启动…"
   de: Wird gestartet…
   es: Iniciando…
   pt-BR: Iniciando…
@@ -3565,8 +2953,6 @@ settings.index_status_starting:
   th: "กำลังเริ่มต้น…"
 settings.index_status_updating:
   en: Updating
-  zh-TW: 更新中
-  zh-CN: 正在更新
   de: Wird aktualisiert
   es: Actualizando
   pt-BR: Atualizando
@@ -3577,8 +2963,6 @@ settings.index_status_updating:
   th: "กำลังอัปเดต"
 settings.index_status_counting:
   en: Counting…
-  zh-TW: "計算中…"
-  zh-CN: "正在计算…"
   de: Wird gezählt…
   es: Contando…
   pt-BR: Contando…
@@ -3589,8 +2973,6 @@ settings.index_status_counting:
   th: "กำลังนับ…"
 settings.index_status_changed:
   en: "Last change: %{when}"
-  zh-TW: "最近變更：%{when}"
-  zh-CN: "最近变更：%{when}"
   de: "Letzte Änderung: %{when}"
   es: "Último cambio: %{when}"
   pt-BR: "Última alteração: %{when}"
@@ -3601,8 +2983,6 @@ settings.index_status_changed:
   th: "เปลี่ยนแปลงล่าสุด: %{when}"
 settings.index_status_items_one:
   en: 1 item
-  zh-TW: "%{count} 項"
-  zh-CN: "%{count} 项"
   de: 1 Element
   es: 1 elemento
   pt-BR: 1 item
@@ -3613,8 +2993,6 @@ settings.index_status_items_one:
   th: "1 รายการ"
 settings.index_status_items_other:
   en: "%{count} items"
-  zh-TW: "%{count} 項"
-  zh-CN: "%{count} 项"
   de: "%{count} Elemente"
   es: "%{count} elementos"
   pt-BR: "%{count} itens"
@@ -3625,8 +3003,6 @@ settings.index_status_items_other:
   th: "%{count} รายการ"
 settings.index_hot:
   en: Folders updated most in the last hour
-  zh-TW: 最近一小時更新最多的資料夾
-  zh-CN: 最近一小时更新最多的文件夹
   de: Am häufigsten geänderte Ordner der letzten Stunde
   es: Carpetas con más cambios en la última hora
   pt-BR: Pastas com mais alterações na última hora
@@ -3637,8 +3013,6 @@ settings.index_hot:
   th: "โฟลเดอร์ที่มีการอัปเดตมากที่สุดในชั่วโมงที่ผ่านมา"
 settings.index_hot_desc:
   en: "Only folders with more than %{count} changes are listed. Excluding one leaves what is inside it out of the search results; the folder itself can still be found."
-  zh-TW: 只列出變更超過 %{count} 次的資料夾。排除後，裡面的內容不會出現在搜尋結果，資料夾本身仍搜尋得到。
-  zh-CN: 只列出变更超过 %{count} 次的文件夹。排除后，里面的内容不会出现在搜索结果，文件夹本身仍可搜索到。
   de: "Nur Ordner mit mehr als %{count} Änderungen werden aufgeführt. Ausgeschlossen erscheint ihr Inhalt nicht mehr in den Suchergebnissen; der Ordner selbst bleibt auffindbar."
   es: "Solo se listan las carpetas con más de %{count} cambios. Al excluir una, su contenido deja de aparecer en los resultados; la carpeta en sí sigue encontrándose."
   pt-BR: "Só aparecem pastas com mais de %{count} alterações. Ao excluir uma, o conteúdo dela sai dos resultados; a pasta em si continua sendo encontrada."
@@ -3649,8 +3023,6 @@ settings.index_hot_desc:
   th: "แสดงเฉพาะโฟลเดอร์ที่มีการเปลี่ยนแปลงมากกว่า %{count} ครั้ง การยกเว้นโฟลเดอร์จะทำให้สิ่งที่อยู่ข้างในไม่ปรากฏในผลการค้นหา แต่ยังคงค้นหาตัวโฟลเดอร์เองได้"
 settings.index_hot_changes_one:
   en: 1 change
-  zh-TW: "%{count} 次變更"
-  zh-CN: "%{count} 次变更"
   de: 1 Änderung
   es: 1 cambio
   pt-BR: 1 alteração
@@ -3661,8 +3033,6 @@ settings.index_hot_changes_one:
   th: "เปลี่ยนแปลง 1 ครั้ง"
 settings.index_hot_changes_other:
   en: "%{count} changes"
-  zh-TW: "%{count} 次變更"
-  zh-CN: "%{count} 次变更"
   de: "%{count} Änderungen"
   es: "%{count} cambios"
   pt-BR: "%{count} alterações"
@@ -3673,8 +3043,6 @@ settings.index_hot_changes_other:
   th: "เปลี่ยนแปลง %{count} ครั้ง"
 settings.index_hot_exclude:
   en: Exclude from search
-  zh-TW: 從搜尋排除
-  zh-CN: 从搜索中排除
   de: Aus der Suche ausschließen
   es: Excluir de la búsqueda
   pt-BR: Excluir da pesquisa
@@ -3685,8 +3053,6 @@ settings.index_hot_exclude:
   th: "ยกเว้นจากการค้นหา"
 settings.search_network_auto:
   en: "Add network drives and recently opened shares automatically"
-  zh-TW: "自動加入網路磁碟機與最近開啟的共用資料夾"
-  zh-CN: "自动添加网络驱动器和最近打开的共享文件夹"
   de: Netzlaufwerke und zuletzt geöffnete Freigaben automatisch hinzufügen
   es: Agregar automáticamente unidades de red y recursos compartidos abiertos recientemente
   pt-BR: Adicionar unidades de rede e compartilhamentos abertos recentemente automaticamente
@@ -3697,8 +3063,6 @@ settings.search_network_auto:
   th: "เพิ่มไดรฟ์เครือข่ายและที่แชร์ที่เปิดล่าสุดโดยอัตโนมัติ"
 settings.search_network_skip:
   en: "Exclude"
-  zh-TW: "排除"
-  zh-CN: "排除"
   de: Ausschließen
   es: Excluir
   pt-BR: Excluir
@@ -3709,8 +3073,6 @@ settings.search_network_skip:
   th: "ยกเว้น"
 settings.search_scope:
   en: "Drives"
-  zh-TW: "要搜尋的磁碟"
-  zh-CN: "要搜索的驱动器"
   de: Laufwerke
   es: Unidades
   pt-BR: Unidades
@@ -3721,8 +3083,6 @@ settings.search_scope:
   th: "ไดรฟ์"
 settings.search_exclude:
   en: "Exclude a folder"
-  zh-TW: "排除資料夾"
-  zh-CN: "排除文件夹"
   de: Ordner ausschließen
   es: Excluir una carpeta
   pt-BR: Excluir uma pasta
@@ -3733,8 +3093,6 @@ settings.search_exclude:
   th: "ยกเว้นโฟลเดอร์"
 settings.search_exclude_hint:
   en: "Folder name or path"
-  zh-TW: "資料夾名稱或路徑"
-  zh-CN: "文件夹名称或路径"
   de: Ordnername oder Pfad
   es: Nombre o ruta de la carpeta
   pt-BR: Nome ou caminho da pasta
@@ -3745,8 +3103,6 @@ settings.search_exclude_hint:
   th: "ชื่อโฟลเดอร์หรือพาธ"
 settings.search_exclude_none:
   en: "No folder found to exclude"
-  zh-TW: "找不到可以排除的資料夾"
-  zh-CN: "找不到可以排除的文件夹"
   de: Kein Ordner zum Ausschließen gefunden
   es: No se encontró ninguna carpeta para excluir
   pt-BR: Nenhuma pasta encontrada para excluir
@@ -3757,8 +3113,6 @@ settings.search_exclude_none:
   th: "ไม่พบโฟลเดอร์ที่จะยกเว้น"
 settings.search_network_readd:
   en: "Add back"
-  zh-TW: "加回"
-  zh-CN: "重新添加"
   de: Wieder hinzufügen
   es: Volver a agregar
   pt-BR: Adicionar de volta
@@ -3769,8 +3123,6 @@ settings.search_network_readd:
   th: "เพิ่มกลับ"
 settings.search_network_excluded:
   en: "Excluded"
-  zh-TW: "已排除"
-  zh-CN: "已排除"
   de: Ausgeschlossen
   es: Excluido
   pt-BR: Excluídos
@@ -3781,8 +3133,6 @@ settings.search_network_excluded:
   th: "ยกเว้นแล้ว"
 settings.search_network_empty:
   en: "No network locations yet"
-  zh-TW: "還沒有網路位置"
-  zh-CN: "还没有网络位置"
   de: Noch keine Netzwerkorte
   es: Aún no hay ubicaciones de red
   pt-BR: Nenhum local de rede ainda
@@ -3793,8 +3143,6 @@ settings.search_network_empty:
   th: "ยังไม่มีตำแหน่งเครือข่าย"
 menupref.cloud_note:
   en: Only in OneDrive and other cloud folders
-  zh-TW: 只在 OneDrive 等雲端資料夾裡
-  zh-CN: 仅在 OneDrive 等云文件夹中
   de: Nur in OneDrive und anderen Cloudordnern
   es: Solo en OneDrive y otras carpetas en la nube
   pt-BR: Somente no OneDrive e em outras pastas na nuvem
@@ -3806,8 +3154,6 @@ menupref.cloud_note:
 # ─── Density
 density.compact:
   en: Compact
-  zh-TW: 緊湊
-  zh-CN: 紧凑
   de: Kompakt
   es: Compacta
   pt-BR: Compacta
@@ -3818,8 +3164,6 @@ density.compact:
   th: "กะทัดรัด"
 density.standard:
   en: Standard
-  zh-TW: 標準
-  zh-CN: 标准
   de: Standard
   es: Estándar
   pt-BR: Padrão
@@ -3830,8 +3174,6 @@ density.standard:
   th: "มาตรฐาน"
 density.comfortable:
   en: Comfortable
-  zh-TW: 寬鬆
-  zh-CN: 宽松
   de: Komfortabel
   es: Cómoda
   pt-BR: Confortável
@@ -3842,8 +3184,6 @@ density.comfortable:
   th: "สบายตา"
 settings.group_file_ops:
   en: "Copy and move"
-  zh-TW: "複製與移動"
-  zh-CN: "复制和移动"
   de: Kopieren und Verschieben
   es: Copiar y mover
   pt-BR: Copiar e mover
@@ -3854,8 +3194,6 @@ settings.group_file_ops:
   th: "คัดลอกและย้าย"
 settings.queue_same_drive:
   en: "One job at a time per drive"
-  zh-TW: "同一個磁碟一次只做一項工作"
-  zh-CN: "同一个磁盘一次只做一项任务"
   de: Ein Auftrag pro Laufwerk
   es: Un trabajo a la vez por unidad
   pt-BR: Uma tarefa por vez em cada unidade
@@ -3866,8 +3204,6 @@ settings.queue_same_drive:
   th: "ทีละงานต่อไดรฟ์"
 settings.queue_same_drive_desc:
   en: "Large copies and moves on the same drive wait their turn instead of running at once"
-  zh-TW: "同一個磁碟上的大量複製和移動會依序進行，不會同時搶著跑"
-  zh-CN: "同一个磁盘上的大量复制和移动会依次进行，不会同时抢着跑"
   de: Große Kopier- und Verschiebevorgänge auf demselben Laufwerk warten, bis sie an der Reihe sind, statt gleichzeitig zu laufen
   es: Las copias y los movimientos grandes en la misma unidad esperan su turno en lugar de ejecutarse a la vez
   pt-BR: Cópias e movimentações grandes na mesma unidade esperam a vez em vez de rodar ao mesmo tempo
@@ -3878,8 +3214,6 @@ settings.queue_same_drive_desc:
   th: "การคัดลอกและย้ายขนาดใหญ่ในไดรฟ์เดียวกันจะรอตามลำดับ แทนที่จะทำพร้อมกัน"
 settings.verify_copies:
   en: "Verify after copy"
-  zh-TW: "複製後驗證"
-  zh-CN: "复制后验证"
   de: Nach dem Kopieren überprüfen
   es: Verificar tras copiar
   pt-BR: Verificar após copiar
@@ -3890,8 +3224,6 @@ settings.verify_copies:
   th: "ตรวจสอบหลังคัดลอก"
 settings.verify_copies_desc:
   en: "Reads each copy back and compares it with the original. Takes longer."
-  zh-TW: "把每個複本讀回來和原檔比對，會比較久"
-  zh-CN: "把每个副本读回来和原文件比对，会更久"
   de: Liest jede Kopie zurück und vergleicht sie mit dem Original. Dauert länger.
   es: Vuelve a leer cada copia y la compara con el original. Tarda más.
   pt-BR: Lê cada cópia de volta e compara com o original. Demora mais.
@@ -3902,8 +3234,6 @@ settings.verify_copies_desc:
   th: "อ่านสำเนาแต่ละไฟล์กลับมาเปรียบเทียบกับต้นฉบับ ใช้เวลานานขึ้น"
 settings.external_copy:
   en: External copy program
-  zh-TW: 外部複製程式
-  zh-CN: 外部复制程序
   de: Externes Kopierprogramm
   es: Programa de copia externo
   pt-BR: Programa de cópia externo
@@ -3914,8 +3244,6 @@ settings.external_copy:
   th: "โปรแกรมคัดลอกภายนอก"
 settings.expand_more_options:
   en: Show More options in the menu itself
-  zh-TW: 直接在選單中顯示「更多選項」的項目
-  zh-CN: 直接在菜单中显示“更多选项”的项目
   de: Weitere Optionen direkt im Menü zeigen
   es: Mostrar Más opciones en el propio menú
   pt-BR: Mostrar Mais opções no próprio menu
@@ -3926,8 +3254,6 @@ settings.expand_more_options:
   th: "แสดงตัวเลือกเพิ่มเติมในเมนูเลย"
 settings.expand_more_options_desc:
   en: Items from Windows and other programs go under a line in the main menu, filled in as they are read
-  zh-TW: Windows 與其他程式加的項目放在主選單分隔線下，讀好再補上
-  zh-CN: Windows 与其他程序添加的项目放在主菜单分隔线下，读取后再补上
   de: Einträge von Windows und anderen Programmen stehen unter einer Linie im Hauptmenü und kommen nach dem Lesen dazu
   es: Los elementos de Windows y de otros programas van bajo una línea del menú principal y aparecen al leerse
   pt-BR: Os itens do Windows e de outros programas ficam sob uma linha no menu principal e entram quando são lidos
@@ -3938,8 +3264,6 @@ settings.expand_more_options_desc:
   th: "รายการจาก Windows และโปรแกรมอื่นจะอยู่ใต้เส้นคั่นในเมนูหลัก และเติมเข้ามาเมื่ออ่านเสร็จ"
 settings.copy_path_style:
   en: Copy path as
-  zh-TW: 複製路徑的格式
-  zh-CN: 复制路径的格式
   de: Pfad kopieren als
   es: Copiar la ruta como
   pt-BR: Copiar caminho como
@@ -3950,8 +3274,6 @@ settings.copy_path_style:
   th: "คัดลอกพาธเป็น"
 settings.copy_path_style_desc:
   en: How Copy path, and Ctrl+Shift+C, write a path to the clipboard
-  zh-TW: 「複製路徑」與 Ctrl+Shift+C 寫進剪貼簿的路徑格式
-  zh-CN: “复制路径”与 Ctrl+Shift+C 写入剪贴板的路径格式
   de: Wie Pfad kopieren und Strg+Umschalt+C einen Pfad in die Zwischenablage schreiben
   es: Cómo escriben una ruta en el portapapeles Copiar ruta y Ctrl+Mayús+C
   pt-BR: Como Copiar caminho e Ctrl+Shift+C gravam um caminho na área de transferência
@@ -3962,8 +3284,6 @@ settings.copy_path_style_desc:
   th: "วิธีที่คัดลอกเป็นพาธ และ Ctrl+Shift+C เขียนพาธลงในคลิปบอร์ด"
 settings.copy_path_quoted:
   en: In quotes (C:\a\b)
-  zh-TW: 加引號（C:\a\b）
-  zh-CN: 加引号（C:\a\b）
   de: In Anführungszeichen (C:\a\b)
   es: Entre comillas (C:\a\b)
   pt-BR: Entre aspas (C:\a\b)
@@ -3974,8 +3294,6 @@ settings.copy_path_quoted:
   th: "ในเครื่องหมายคำพูด (C:\\a\\b)"
 settings.copy_path_plain:
   en: Plain (C:\a\b)
-  zh-TW: 不加引號（C:\a\b）
-  zh-CN: 不加引号（C:\a\b）
   de: Ohne Anführungszeichen (C:\a\b)
   es: Sin comillas (C:\a\b)
   pt-BR: Sem aspas (C:\a\b)
@@ -3986,8 +3304,6 @@ settings.copy_path_plain:
   th: "แบบธรรมดา (C:\\a\\b)"
 settings.copy_path_slash:
   en: With / (C:/a/b)
-  zh-TW: 使用 /（C:/a/b）
-  zh-CN: 使用 /（C:/a/b）
   de: Mit / (C:/a/b)
   es: Con / (C:/a/b)
   pt-BR: Com / (C:/a/b)
@@ -3999,8 +3315,6 @@ settings.copy_path_slash:
 # ─── Start menu (Settings > Startup, first-run card)
 settings.start_menu:
   en: "Show omArke in the Start menu"
-  zh-TW: "在開始功能表顯示 Arke"
-  zh-CN: "在开始菜单中显示 Arke"
   de: Arke im Startmenü anzeigen
   es: Mostrar Arke en el menú Inicio
   pt-BR: Mostrar o Arke no menu Iniciar
@@ -4012,8 +3326,6 @@ settings.start_menu:
 # ─── Uninstall (Settings > About, arke --uninstall)
 uninstall.title:
   en: "Remove omArke from this PC"
-  zh-TW: "從這台電腦移除 Arke"
-  zh-CN: "从这台电脑卸载 Arke"
   de: Arke von diesem PC entfernen
   es: Quitar Arke de este equipo
   pt-BR: Remover o Arke deste computador
@@ -4024,8 +3336,6 @@ uninstall.title:
   th: "ถอด Arke ออกจากพีซีเครื่องนี้"
 uninstall.desc:
   en: "Removes the program, its shortcuts and everything it saved"
-  zh-TW: "移除程式、捷徑和它存下的所有資料"
-  zh-CN: "删除程序、快捷方式和它保存的所有数据"
   de: Entfernt das Programm, seine Verknüpfungen und alles, was es gespeichert hat
   es: Quita el programa, sus accesos directos y todo lo que guardó
   pt-BR: Remove o programa, seus atalhos e tudo o que ele salvou
@@ -4036,8 +3346,6 @@ uninstall.desc:
   th: "ลบโปรแกรม ทางลัด และทุกสิ่งที่บันทึกไว้"
 uninstall.button:
   en: "Remove…"
-  zh-TW: "移除…"
-  zh-CN: "卸载…"
   de: Entfernen…
   es: Quitar…
   pt-BR: Remover…
@@ -4048,8 +3356,6 @@ uninstall.button:
   th: "ถอดออก…"
 uninstall.confirm_title:
   en: "Remove omArke from this PC?"
-  zh-TW: "要從這台電腦移除 Arke 嗎？"
-  zh-CN: "要从这台电脑卸载 Arke 吗？"
   de: Arke von diesem PC entfernen?
   es: "¿Quitar Arke de este equipo?"
   pt-BR: Remover o Arke deste computador?
@@ -4060,8 +3366,6 @@ uninstall.confirm_title:
   th: "ถอด Arke ออกจากพีซีเครื่องนี้ไหม"
 uninstall.intro:
   en: "This removes:"
-  zh-TW: "會移除："
-  zh-CN: "将删除："
   de: "Dies wird entfernt:"
   es: "Esto quita:"
   pt-BR: "Isto remove:"
@@ -4072,8 +3376,6 @@ uninstall.intro:
   th: "สิ่งที่จะถูกลบ:"
 uninstall.keep:
   en: "Keep my settings"
-  zh-TW: "保留我的設定"
-  zh-CN: "保留我的设置"
   de: Meine Einstellungen behalten
   es: Conservar mi configuración
   pt-BR: Manter minhas configurações
@@ -4084,8 +3386,6 @@ uninstall.keep:
   th: "เก็บการตั้งค่าของฉันไว้"
 uninstall.keep_desc:
   en: "Settings, favorites, workspaces and trusted hosts stay for a later reinstall"
-  zh-TW: "設定、最愛、工作區和信任的主機都會留著，之後重新安裝可以接著用"
-  zh-CN: "设置、收藏夹、工作区和信任的主机会保留，之后重新安装可以继续使用"
   de: Einstellungen, Favoriten, Arbeitsbereiche und vertrauenswürdige Hosts bleiben für eine spätere Neuinstallation erhalten
   es: La configuración, los favoritos, los espacios de trabajo y los hosts de confianza se conservan para una reinstalación posterior
   pt-BR: Configurações, favoritos, espaços de trabalho e hosts confiáveis permanecem para uma reinstalação futura
@@ -4096,8 +3396,6 @@ uninstall.keep_desc:
   th: "การตั้งค่า รายการโปรด พื้นที่ทำงาน และโฮสต์ที่เชื่อถือจะยังคงอยู่สำหรับการติดตั้งใหม่ภายหลัง"
 uninstall.uac_note:
   en: "Windows will ask for administrator approval to remove the search service."
-  zh-TW: "移除搜尋服務時，Windows 會要求系統管理員核准。"
-  zh-CN: "卸载搜索服务时，Windows 会请求管理员批准。"
   de: Windows fragt nach der Administratorgenehmigung, um den Suchdienst zu entfernen.
   es: Windows pedirá aprobación de administrador para quitar el servicio de búsqueda.
   pt-BR: O Windows pedirá aprovação de administrador para remover o serviço de pesquisa.
@@ -4108,8 +3406,6 @@ uninstall.uac_note:
   th: "Windows จะขออนุมัติจากผู้ดูแลระบบเพื่อถอดบริการค้นหา"
 uninstall.closes_note:
   en: "omArke closes now, finishes in the background and then shows what was removed."
-  zh-TW: "Arke 會先關閉，在背景完成後顯示移除了哪些項目。"
-  zh-CN: "Arke 会先关闭，在后台完成后显示删除了哪些内容。"
   de: Arke wird jetzt geschlossen, beendet den Vorgang im Hintergrund und zeigt dann an, was entfernt wurde.
   es: Arke se cierra ahora, termina en segundo plano y luego muestra lo que se quitó.
   pt-BR: O Arke fecha agora, termina em segundo plano e depois mostra o que foi removido.
@@ -4120,8 +3416,6 @@ uninstall.closes_note:
   th: "Arke จะปิดตอนนี้ ดำเนินการต่อให้เสร็จในเบื้องหลัง แล้วแสดงสิ่งที่ถูกลบ"
 uninstall.ok:
   en: "Remove omArke"
-  zh-TW: "移除 Arke"
-  zh-CN: "卸载 Arke"
   de: Arke entfernen
   es: Quitar Arke
   pt-BR: Remover o Arke
@@ -4132,8 +3426,6 @@ uninstall.ok:
   th: "ถอด Arke ออก"
 uninstall.start_failed:
   en: "Couldn't start the removal: %{error}"
-  zh-TW: "無法開始移除：%{error}"
-  zh-CN: "无法开始卸载：%{error}"
   de: "Das Entfernen konnte nicht gestartet werden: %{error}"
   es: "No se pudo iniciar la eliminación: %{error}"
   pt-BR: "Não foi possível iniciar a remoção: %{error}"
@@ -4144,8 +3436,6 @@ uninstall.start_failed:
   th: "เริ่มการถอดไม่สำเร็จ: %{error}"
 uninstall.step_quit:
   en: "Close omArke"
-  zh-TW: "關閉 Arke"
-  zh-CN: "关闭 Arke"
   de: Arke schließen
   es: Cerrar Arke
   pt-BR: Fechar o Arke
@@ -4156,8 +3446,6 @@ uninstall.step_quit:
   th: "ปิด Arke"
 uninstall.step_service:
   en: "The search service"
-  zh-TW: "搜尋服務"
-  zh-CN: "搜索服务"
   de: Der Suchdienst
   es: El servicio de búsqueda
   pt-BR: O serviço de pesquisa
@@ -4168,8 +3456,6 @@ uninstall.step_service:
   th: "บริการค้นหา"
 uninstall.step_takeover:
   en: "\"Open folders in omArke\" (folders open in File Explorer again)"
-  zh-TW: "「在 Arke 開啟資料夾」（資料夾改回由檔案總管開啟）"
-  zh-CN: "“在 Arke 中打开文件夹”（文件夹改回由文件资源管理器打开）"
   de: "„Ordner in Arke öffnen“ (Ordner öffnen sich wieder im Datei-Explorer)"
   es: "«Abrir carpetas en Arke» (las carpetas vuelven a abrirse en el Explorador de archivos)"
   pt-BR: "\"Abrir pastas no Arke\" (as pastas voltam a abrir no Explorador de Arquivos)"
@@ -4180,8 +3466,6 @@ uninstall.step_takeover:
   th: "\"เปิดโฟลเดอร์ใน Arke\" (โฟลเดอร์จะเปิดใน File Explorer เหมือนเดิม)"
 uninstall.step_start_menu:
   en: "The Start menu shortcut"
-  zh-TW: "開始功能表的捷徑"
-  zh-CN: "开始菜单快捷方式"
   de: Die Startmenü-Verknüpfung
   es: El acceso directo del menú Inicio
   pt-BR: O atalho do menu Iniciar
@@ -4192,8 +3476,6 @@ uninstall.step_start_menu:
   th: "ทางลัดในเมนูเริ่ม"
 uninstall.step_startup:
   en: "The shortcut that starts omArke when you sign in"
-  zh-TW: "登入時啟動 Arke 的捷徑"
-  zh-CN: "登录时启动 Arke 的快捷方式"
   de: Die Verknüpfung, die Arke bei der Anmeldung startet
   es: El acceso directo que inicia Arke al iniciar sesión
   pt-BR: O atalho que inicia o Arke ao entrar no Windows
@@ -4204,8 +3486,6 @@ uninstall.step_startup:
   th: "ทางลัดที่เริ่ม Arke เมื่อคุณลงชื่อเข้าใช้"
 uninstall.step_passwords:
   en: "Saved SFTP and WebDAV passwords"
-  zh-TW: "記住的 SFTP 與 WebDAV 密碼"
-  zh-CN: "记住的 SFTP 和 WebDAV 密码"
   de: Gespeicherte SFTP- und WebDAV-Kennwörter
   es: Contraseñas SFTP y WebDAV guardadas
   pt-BR: Senhas SFTP e WebDAV salvas
@@ -4216,8 +3496,6 @@ uninstall.step_passwords:
   th: "รหัสผ่าน SFTP และ WebDAV ที่บันทึกไว้"
 uninstall.step_jump_list:
   en: "The taskbar jump list"
-  zh-TW: "工作列的捷徑清單"
-  zh-CN: "任务栏的跳转列表"
   de: Die Taskleisten-Sprungliste
   es: La lista de accesos rápidos de la barra de tareas
   pt-BR: A lista de atalhos da barra de tarefas
@@ -4228,8 +3506,6 @@ uninstall.step_jump_list:
   th: "จัมป์ลิสต์ของแถบงาน"
 uninstall.step_data:
   en: "Search index, log and downloaded updates (%{path})"
-  zh-TW: "搜尋索引、記錄與下載的更新（%{path}）"
-  zh-CN: "搜索索引、日志和下载的更新（%{path}）"
   de: Suchindex, Protokoll und heruntergeladene Updates (%{path})
   es: Índice de búsqueda, registro y actualizaciones descargadas (%{path})
   pt-BR: Índice de pesquisa, log e atualizações baixadas (%{path})
@@ -4240,8 +3516,6 @@ uninstall.step_data:
   th: "ดัชนีการค้นหา บันทึก และการอัปเดตที่ดาวน์โหลดไว้ (%{path})"
 uninstall.step_settings:
   en: "Settings, favorites, workspaces and trusted hosts (%{path})"
-  zh-TW: "設定、最愛、工作區與信任的主機（%{path}）"
-  zh-CN: "设置、收藏夹、工作区和信任的主机（%{path}）"
   de: Einstellungen, Favoriten, Arbeitsbereiche und vertrauenswürdige Hosts (%{path})
   es: Configuración, favoritos, espacios de trabajo y hosts de confianza (%{path})
   pt-BR: Configurações, favoritos, espaços de trabalho e hosts confiáveis (%{path})
@@ -4252,8 +3526,6 @@ uninstall.step_settings:
   th: "การตั้งค่า รายการโปรด พื้นที่ทำงาน และโฮสต์ที่เชื่อถือ (%{path})"
 uninstall.step_keep_settings:
   en: "Your settings stay in %{path}"
-  zh-TW: "你的設定會留在 %{path}"
-  zh-CN: "你的设置保留在 %{path}"
   de: Ihre Einstellungen bleiben in %{path}
   es: Su configuración se conserva en %{path}
   pt-BR: Suas configurações permanecem em %{path}
@@ -4264,8 +3536,6 @@ uninstall.step_keep_settings:
   th: "การตั้งค่าของคุณจะยังอยู่ใน %{path}"
 uninstall.step_keep_for_retry:
   en: "Keep %{path}: it holds what folders are handed back with"
-  zh-TW: "保留 %{path}：還原資料夾關聯需要裡面的備份"
-  zh-CN: "保留 %{path}：还原文件夹关联需要里面的备份"
   de: "%{path} bleibt: Darin liegt, womit Ordner an den Explorer zurückgehen"
   es: "Se conserva %{path}: contiene lo necesario para devolver las carpetas al Explorador"
   pt-BR: "%{path} é mantida: contém o necessário para devolver as pastas ao Explorador"
@@ -4276,8 +3546,6 @@ uninstall.step_keep_for_retry:
   th: "เก็บ %{path} ไว้: ที่นั่นมีข้อมูลที่ใช้ส่งโฟลเดอร์คืน"
 uninstall.kept_for_retry:
   en: "folders weren't handed back yet; run the removal again to finish"
-  zh-TW: "資料夾還沒還給檔案總管，再執行一次移除即可完成"
-  zh-CN: "文件夹还没还给资源管理器，再执行一次移除即可完成"
   de: "Ordner gehen noch nicht an den Explorer zurück; zum Abschließen das Entfernen erneut ausführen"
   es: "las carpetas aún no volvieron al Explorador; ejecute la eliminación otra vez para terminar"
   pt-BR: "as pastas ainda não voltaram ao Explorador; execute a remoção de novo para concluir"
@@ -4288,8 +3556,6 @@ uninstall.kept_for_retry:
   th: "โฟลเดอร์ยังไม่ถูกส่งคืน ให้ถอดอีกครั้งเพื่อทำให้เสร็จ"
 uninstall.step_exe:
   en: "The program (%{path})"
-  zh-TW: "程式本身（%{path}）"
-  zh-CN: "程序本身（%{path}）"
   de: Das Programm (%{path})
   es: El programa (%{path})
   pt-BR: O programa (%{path})
@@ -4300,8 +3566,6 @@ uninstall.step_exe:
   th: "โปรแกรม (%{path})"
 uninstall.step_keep_exe:
   en: "The program stays, since %{manager} installed it: remove it with %{command}"
-  zh-TW: "程式本身由 %{manager} 管理，會留著：請用 %{command} 移除"
-  zh-CN: "程序本身由 %{manager} 管理，会保留：请用 %{command} 卸载"
   de: "Das Programm bleibt, da %{manager} es installiert hat: Entfernen Sie es mit %{command}"
   es: "El programa se conserva, porque lo instaló %{manager}: quítelo con %{command}"
   pt-BR: "O programa permanece, pois foi instalado pelo %{manager}: remova-o com %{command}"
@@ -4312,8 +3576,6 @@ uninstall.step_keep_exe:
   th: "โปรแกรมจะยังอยู่ เพราะ %{manager} เป็นผู้ติดตั้ง: ให้ถอดด้วย %{command}"
 uninstall.step_leave_to_setup:
   en: "The program files, Start menu shortcut and entry in Settings › Apps go with omArke's uninstaller"
-  zh-TW: "程式檔案、開始功能表捷徑和「設定 › 應用程式」裡的項目，由 Arke 的解除安裝程式移除"
-  zh-CN: "程序文件、开始菜单快捷方式和“设置 › 应用”中的条目，由 Arke 的卸载程序移除"
   de: Die Programmdateien, die Startmenü-Verknüpfung und der Eintrag unter Einstellungen › Apps werden vom Deinstallationsprogramm von Arke entfernt
   es: Los archivos del programa, el acceso directo del menú Inicio y la entrada en Configuración › Aplicaciones se quitan con el desinstalador de Arke
   pt-BR: Os arquivos do programa, o atalho do menu Iniciar e a entrada em Configurações › Aplicativos saem com o desinstalador do Arke
@@ -4324,8 +3586,6 @@ uninstall.step_leave_to_setup:
   th: "ไฟล์โปรแกรม ทางลัดในเมนูเริ่ม และรายการในการตั้งค่า › แอป จะถูกลบไปพร้อมกับตัวถอนการติดตั้งของ Arke"
 uninstall.step_keep_shared:
   en: "Another omArke stays at %{path}, so the search service, settings, saved passwords and index are kept for it"
-  zh-TW: "另一份 Arke 還在（%{path}），所以搜尋服務、設定、儲存的密碼和索引都留給它"
-  zh-CN: "另一份 Arke 还在（%{path}），所以搜索服务、设置、保存的密码和索引都留给它"
   de: Ein anderes Arke bleibt unter %{path}, daher werden Suchdienst, Einstellungen, gespeicherte Kennwörter und Index dafür beibehalten
   es: Otro Arke permanece en %{path}, por lo que se conservan para él el servicio de búsqueda, la configuración, las contraseñas guardadas y el índice
   pt-BR: Outro Arke permanece em %{path}, então o serviço de pesquisa, as configurações, as senhas salvas e o índice são mantidos para ele
@@ -4336,8 +3596,6 @@ uninstall.step_keep_shared:
   th: "มี Arke อีกชุดอยู่ที่ %{path} จึงเก็บบริการค้นหา การตั้งค่า รหัสผ่านที่บันทึกไว้ และดัชนีไว้ให้ชุดนั้น"
 uninstall.other_running:
   en: "the omArke running now is another copy (%{path}), left open"
-  zh-TW: "正在執行的是另一份 Arke（%{path}），保持開著"
-  zh-CN: "正在运行的是另一份 Arke（%{path}），保持打开"
   de: Das jetzt laufende Arke ist eine andere Kopie (%{path}) und bleibt geöffnet
   es: el Arke en ejecución es otra copia (%{path}), se deja abierto
   pt-BR: o Arke em execução agora é outra cópia (%{path}), deixada aberta
@@ -4348,8 +3606,6 @@ uninstall.other_running:
   th: "Arke ที่กำลังทำงานอยู่ตอนนี้เป็นอีกสำเนาหนึ่ง (%{path}) จึงปล่อยให้เปิดอยู่"
 uninstall.none:
   en: "nothing to remove"
-  zh-TW: "沒有需要移除的"
-  zh-CN: "没有需要删除的"
   de: nichts zu entfernen
   es: nada que quitar
   pt-BR: nada a remover
@@ -4360,8 +3616,6 @@ uninstall.none:
   th: "ไม่มีอะไรให้ลบ"
 uninstall.passwords_removed_one:
   en: "%{count} removed"
-  zh-TW: "移除了 %{count} 個"
-  zh-CN: "删除了 %{count} 个"
   de: "%{count} entfernt"
   es: "%{count} eliminada"
   pt-BR: "%{count} removida"
@@ -4372,8 +3626,6 @@ uninstall.passwords_removed_one:
   th: "ลบแล้ว %{count} รายการ"
 uninstall.passwords_removed_other:
   en: "%{count} removed"
-  zh-TW: "移除了 %{count} 個"
-  zh-CN: "删除了 %{count} 个"
   de: "%{count} entfernt"
   es: "%{count} eliminadas"
   pt-BR: "%{count} removidas"
@@ -4384,8 +3636,6 @@ uninstall.passwords_removed_other:
   th: "ลบแล้ว %{count} รายการ"
 uninstall.exe_later:
   en: "deleted as soon as omArke has closed"
-  zh-TW: "Arke 關閉後就會刪除"
-  zh-CN: "Arke 关闭后即删除"
   de: wird gelöscht, sobald Arke geschlossen ist
   es: se elimina en cuanto Arke se cierre
   pt-BR: excluído assim que o Arke fechar
@@ -4396,8 +3646,6 @@ uninstall.exe_later:
   th: "จะลบทันทีที่ Arke ปิด"
 uninstall.still_running:
   en: "omArke is still running; close it and try again"
-  zh-TW: "Arke 還在執行，請關閉後再試一次"
-  zh-CN: "Arke 仍在运行，请关闭后再试一次"
   de: Arke läuft noch; schließen Sie es und versuchen Sie es erneut
   es: Arke sigue en ejecución; ciérrelo y vuelva a intentarlo
   pt-BR: O Arke ainda está em execução; feche-o e tente novamente
@@ -4408,8 +3656,6 @@ uninstall.still_running:
   th: "Arke ยังทำงานอยู่ ปิดแล้วลองอีกครั้ง"
 uninstall.exit_code:
   en: "not removed (exit code %{code})"
-  zh-TW: "沒有移除（結束代碼 %{code}）"
-  zh-CN: "未卸载（退出代码 %{code}）"
   de: nicht entfernt (Exitcode %{code})
   es: no se quitó (código de salida %{code})
   pt-BR: não removido (código de saída %{code})
@@ -4420,8 +3666,6 @@ uninstall.exit_code:
   th: "ยังไม่ได้ลบ (รหัสออก %{code})"
 uninstall.settings_unreadable:
   en: "the settings file could not be read, so the setting is left as it was"
-  zh-TW: "讀不到設定檔，這個設定維持原狀"
-  zh-CN: "读不到设置文件，这个设置保持原样"
   de: Die Einstellungsdatei konnte nicht gelesen werden, daher bleibt die Einstellung unverändert
   es: no se pudo leer el archivo de configuración, por lo que el ajuste se deja como estaba
   pt-BR: não foi possível ler o arquivo de configurações, então a opção foi deixada como estava
@@ -4432,8 +3676,6 @@ uninstall.settings_unreadable:
   th: "อ่านไฟล์การตั้งค่าไม่ได้ จึงปล่อยการตั้งค่าไว้ตามเดิม"
 uninstall.refused:
   en: "not deleted, %{path} is not omArke's own folder"
-  zh-TW: "沒有刪除，%{path} 不是 Arke 自己的資料夾"
-  zh-CN: "未删除，%{path} 不是 Arke 自己的文件夹"
   de: nicht gelöscht, %{path} ist nicht der eigene Ordner von Arke
   es: no se eliminó, %{path} no es la carpeta propia de Arke
   pt-BR: não excluído, %{path} não é a pasta própria do Arke
@@ -4444,8 +3686,6 @@ uninstall.refused:
   th: "ไม่ได้ลบ เพราะ %{path} ไม่ใช่โฟลเดอร์ของ Arke"
 uninstall.summary_ok:
   en: "omArke was removed from this PC."
-  zh-TW: "已從這台電腦移除 Arke。"
-  zh-CN: "已从这台电脑卸载 Arke。"
   de: Arke wurde von diesem PC entfernt.
   es: Arke se quitó de este equipo.
   pt-BR: O Arke foi removido deste computador.
@@ -4456,8 +3696,6 @@ uninstall.summary_ok:
   th: "ถอด Arke ออกจากพีซีเครื่องนี้แล้ว"
 uninstall.summary_failed:
   en: "omArke was removed, but some steps didn't go through:"
-  zh-TW: "Arke 已移除，但有些步驟沒有完成："
-  zh-CN: "Arke 已卸载，但有些步骤没有完成："
   de: "Arke wurde entfernt, aber einige Schritte sind fehlgeschlagen:"
   es: "Arke se quitó, pero algunos pasos no se completaron:"
   pt-BR: "O Arke foi removido, mas algumas etapas não foram concluídas:"
@@ -4469,8 +3707,6 @@ uninstall.summary_failed:
 # ─── Report a problem: privacy
 report.mask_names:
   en: "Hide file and folder names"
-  zh-TW: "隱藏檔案與資料夾名稱"
-  zh-CN: "隐藏文件和文件夹名称"
   de: Datei- und Ordnernamen ausblenden
   es: Ocultar nombres de archivos y carpetas
   pt-BR: Ocultar nomes de arquivos e pastas
@@ -4481,8 +3717,6 @@ report.mask_names:
   th: "ซ่อนชื่อไฟล์และโฟลเดอร์"
 report.include_log:
   en: "Include the recent log"
-  zh-TW: "附上最近的記錄"
-  zh-CN: "附上最近的日志"
   de: Aktuelles Protokoll einbeziehen
   es: Incluir el registro reciente
   pt-BR: Incluir o log recente
@@ -4493,8 +3727,6 @@ report.include_log:
   th: "รวมบันทึกล่าสุด"
 report.preview_loading:
   en: "Preparing the report…"
-  zh-TW: "正在準備回報內容…"
-  zh-CN: "正在准备反馈内容…"
   de: Bericht wird vorbereitet…
   es: Preparando el informe…
   pt-BR: Preparando o relatório…
@@ -4505,8 +3737,6 @@ report.preview_loading:
   th: "กำลังเตรียมรายงาน…"
 report.refresh:
   en: "Refresh"
-  zh-TW: "重新整理"
-  zh-CN: "刷新"
   de: Aktualisieren
   es: Actualizar
   pt-BR: Atualizar
@@ -4517,8 +3747,6 @@ report.refresh:
   th: "รีเฟรช"
 report.email:
   en: "Report issues at %{address}"
-  zh-TW: "也可以把問題寄到 %{address}"
-  zh-CN: "也可以把问题发送到 %{address}"
   de: "Probleme können auch an %{address} gesendet werden"
   es: "También puede enviar los problemas a %{address}"
   pt-BR: "Também é possível enviar problemas para %{address}"
@@ -4529,8 +3757,6 @@ report.email:
   th: "สามารถส่งปัญหาไปที่ %{address} ได้เช่นกัน"
 report.email_copied:
   en: "Address copied"
-  zh-TW: "已複製地址"
-  zh-CN: "已复制地址"
   de: Adresse kopiert
   es: Dirección copiada
   pt-BR: Endereço copiado
@@ -4541,8 +3767,6 @@ report.email_copied:
   th: "คัดลอกที่อยู่แล้ว"
 settings.shortcuts:
   en: Keyboard shortcuts
-  zh-TW: 鍵盤快速鍵
-  zh-CN: 键盘快捷键
   de: Tastenkombinationen
   es: Métodos abreviados de teclado
   pt-BR: Atalhos de teclado
@@ -4553,8 +3777,6 @@ settings.shortcuts:
   th: "แป้นพิมพ์ลัด"
 shortcuts.search:
   en: Search commands or keys
-  zh-TW: 搜尋命令或按鍵
-  zh-CN: 搜索命令或按键
   de: Befehle oder Tasten suchen
   es: Buscar comandos o teclas
   pt-BR: Pesquisar comandos ou teclas
@@ -4565,8 +3787,6 @@ shortcuts.search:
   th: "ค้นหาคำสั่งหรือปุ่ม"
 shortcuts.press:
   en: Press a key (Esc to cancel)
-  zh-TW: 請按下按鍵（Esc 取消）
-  zh-CN: 请按下按键（Esc 取消）
   de: Taste drücken (Esc zum Abbrechen)
   es: Presione una tecla (Esc para cancelar)
   pt-BR: Pressione uma tecla (Esc para cancelar)
@@ -4577,8 +3797,6 @@ shortcuts.press:
   th: "กดปุ่ม (Esc เพื่อยกเลิก)"
 shortcuts.clear:
   en: "Remove the shortcut of %{name}"
-  zh-TW: 移除「%{name}」的快速鍵
-  zh-CN: 移除“%{name}”的快捷键
   de: "Tastenkombination von %{name} entfernen"
   es: "Quitar el atajo de %{name}"
   pt-BR: "Remover o atalho de %{name}"
@@ -4589,8 +3807,6 @@ shortcuts.clear:
   th: "ลบแป้นพิมพ์ลัดของ %{name}"
 shortcuts.none:
   en: Not set
-  zh-TW: 未設定
-  zh-CN: 未设置
   de: Nicht festgelegt
   es: Sin asignar
   pt-BR: Não definido
@@ -4601,8 +3817,6 @@ shortcuts.none:
   th: "ไม่ได้ตั้งค่า"
 shortcuts.no_match:
   en: No command or key matches
-  zh-TW: 沒有符合的指令或按鍵
-  zh-CN: 没有符合的命令或按键
   de: Kein Befehl und keine Taste passt
   es: Ningún comando ni tecla coincide
   pt-BR: Nenhum comando ou tecla corresponde
@@ -4613,8 +3827,6 @@ shortcuts.no_match:
   th: "ไม่พบคำสั่งหรือปุ่มที่ตรงกัน"
 shortcuts.taken:
   en: "%{key} is already used by %{command}"
-  zh-TW: "%{key} 已被「%{command}」使用"
-  zh-CN: "%{key} 已被“%{command}”使用"
   de: "%{key} wird bereits von %{command} verwendet"
   es: "%{key} ya lo usa %{command}"
   pt-BR: "%{key} já é usado por %{command}"
@@ -4625,8 +3837,6 @@ shortcuts.taken:
   th: "%{key} ถูกใช้โดย %{command} อยู่แล้ว"
 shortcuts.global:
   en: Works in any program
-  zh-TW: 在任何程式裡都有效
-  zh-CN: 在任何程序里都有效
   de: Funktioniert in jedem Programm
   es: Funciona en cualquier programa
   pt-BR: Funciona em qualquer programa
@@ -4637,8 +3847,6 @@ shortcuts.global:
   th: "ใช้ได้ในทุกโปรแกรม"
 shortcuts.global_taken:
   en: "%{key} is already used by another program"
-  zh-TW: "%{key} 已被其他程式使用"
-  zh-CN: "%{key} 已被其他程序使用"
   de: "%{key} wird bereits von einem anderen Programm verwendet"
   es: "%{key} ya lo usa otro programa"
   pt-BR: "%{key} já é usado por outro programa"
@@ -4649,8 +3857,6 @@ shortcuts.global_taken:
   th: "%{key} ถูกใช้โดยโปรแกรมอื่นอยู่แล้ว"
 shortcuts.global_failed:
   en: "%{key} can't be used in every program"
-  zh-TW: "%{key} 無法用在所有程式"
-  zh-CN: "%{key} 无法用在所有程序"
   de: "%{key} kann nicht in jedem Programm verwendet werden"
   es: "%{key} no se puede usar en todos los programas"
   pt-BR: "%{key} não pode ser usada em todos os programas"
@@ -4661,8 +3867,6 @@ shortcuts.global_failed:
   th: "ไม่สามารถใช้ %{key} ในทุกโปรแกรมได้"
 shortcuts.swap:
   en: Swap
-  zh-TW: 互換
-  zh-CN: 互换
   de: Tauschen
   es: Intercambiar
   pt-BR: Trocar
@@ -4673,8 +3877,6 @@ shortcuts.swap:
   th: "สลับ"
 shortcuts.cancel:
   en: Cancel
-  zh-TW: 取消
-  zh-CN: 取消
   de: Abbrechen
   es: Cancelar
   pt-BR: Cancelar
@@ -4685,8 +3887,6 @@ shortcuts.cancel:
   th: "ยกเลิก"
 shortcuts.reset_all:
   en: Reset all
-  zh-TW: 全部還原
-  zh-CN: 全部还原
   de: Alle zurücksetzen
   es: Restablecer todo
   pt-BR: Redefinir tudo
@@ -4698,8 +3898,6 @@ shortcuts.reset_all:
 # ─── Settings: pages, groups and resets (registry.rs, reset.rs)
 settings.page_general:
   en: "General"
-  zh-TW: "一般"
-  zh-CN: "常规"
   de: "Allgemein"
   es: "General"
   pt-BR: "Geral"
@@ -4710,8 +3908,6 @@ settings.page_general:
   th: "ทั่วไป"
 settings.page_browsing:
   en: "Browsing"
-  zh-TW: "瀏覽"
-  zh-CN: "浏览"
   de: "Durchsuchen"
   es: "Exploración"
   pt-BR: "Navegação"
@@ -4722,8 +3918,6 @@ settings.page_browsing:
   th: "การเรียกดู"
 settings.page_tabs_windows:
   en: "Tabs and windows"
-  zh-TW: "分頁與視窗"
-  zh-CN: "标签页与窗口"
   de: "Registerkarten und Fenster"
   es: "Pestañas y ventanas"
   pt-BR: "Guias e janelas"
@@ -4734,8 +3928,6 @@ settings.page_tabs_windows:
   th: "แท็บและหน้าต่าง"
 settings.page_sidebar_home:
   en: "Sidebar and Home"
-  zh-TW: "側邊欄與首頁"
-  zh-CN: "侧边栏与主页"
   de: "Seitenleiste und Start"
   es: "Barra lateral e Inicio"
   pt-BR: "Barra lateral e Página Inicial"
@@ -4746,8 +3938,6 @@ settings.page_sidebar_home:
   th: "แถบด้านข้างและหน้าแรก"
 settings.page_file_ops:
   en: "File operations"
-  zh-TW: "檔案操作"
-  zh-CN: "文件操作"
   de: "Dateivorgänge"
   es: "Operaciones con archivos"
   pt-BR: "Operações de arquivo"
@@ -4758,8 +3948,6 @@ settings.page_file_ops:
   th: "การดำเนินการกับไฟล์"
 settings.page_integration:
   en: "Integration"
-  zh-TW: "整合"
-  zh-CN: "集成"
   de: "Integration"
   es: "Integración"
   pt-BR: "Integração"
@@ -4770,8 +3958,6 @@ settings.page_integration:
   th: "การผสานรวม"
 settings.group_startup:
   en: "Startup and background"
-  zh-TW: "啟動與背景"
-  zh-CN: "启动与后台"
   de: "Start und Hintergrund"
   es: "Inicio y segundo plano"
   pt-BR: "Inicialização e segundo plano"
@@ -4782,8 +3968,6 @@ settings.group_startup:
   th: "การเริ่มต้นและเบื้องหลัง"
 settings.group_advanced:
   en: "Network and file locations"
-  zh-TW: "網路與檔案位置"
-  zh-CN: "网络与文件位置"
   de: Netzwerk und Dateipfade
   es: Red y ubicaciones de archivos
   pt-BR: Rede e locais de arquivos
@@ -4794,8 +3978,6 @@ settings.group_advanced:
   th: "เครือข่ายและตำแหน่งไฟล์"
 settings.group_data:
   en: "Settings data"
-  zh-TW: "設定資料"
-  zh-CN: "设置数据"
   de: "Einstellungsdaten"
   es: "Datos de configuración"
   pt-BR: "Dados das configurações"
@@ -4806,8 +3988,6 @@ settings.group_data:
   th: "ข้อมูลการตั้งค่า"
 settings.group_type:
   en: "Font and size"
-  zh-TW: "字體與大小"
-  zh-CN: "字体与大小"
   de: "Schrift und Größe"
   es: "Fuente y tamaño"
   pt-BR: "Fonte e tamanho"
@@ -4818,8 +3998,6 @@ settings.group_type:
   th: "แบบอักษรและขนาด"
 settings.group_shown:
   en: "Shown items"
-  zh-TW: "顯示的項目"
-  zh-CN: "显示的项目"
   de: "Angezeigte Elemente"
   es: "Elementos mostrados"
   pt-BR: "Itens exibidos"
@@ -4830,8 +4008,6 @@ settings.group_shown:
   th: "รายการที่แสดง"
 settings.group_clicking:
   en: "Clicking and navigating"
-  zh-TW: "點按與導覽"
-  zh-CN: "点击与导航"
   de: "Klicken und Navigieren"
   es: "Clic y navegación"
   pt-BR: "Clique e navegação"
@@ -4842,8 +4018,6 @@ settings.group_clicking:
   th: "การคลิกและการนำทาง"
 settings.group_view_sort:
   en: "View and sort"
-  zh-TW: "檢視與排序"
-  zh-CN: "视图与排序"
   de: "Ansicht und Sortierung"
   es: "Vista y orden"
   pt-BR: "Exibição e ordenação"
@@ -4854,8 +4028,6 @@ settings.group_view_sort:
   th: "มุมมองและการเรียงลำดับ"
 settings.group_view_sort_note:
   en: "For folders without a remembered view"
-  zh-TW: "套用到沒有記住檢視的資料夾"
-  zh-CN: "应用到没有记住视图的文件夹"
   de: "Für Ordner ohne gespeicherte Ansicht"
   es: "Para carpetas sin una vista recordada"
   pt-BR: "Para pastas sem uma exibição lembrada"
@@ -4866,8 +4038,6 @@ settings.group_view_sort_note:
   th: "สำหรับโฟลเดอร์ที่ไม่มีมุมมองที่จำไว้"
 settings.group_tabs:
   en: "Tabs"
-  zh-TW: "分頁"
-  zh-CN: "标签页"
   de: "Registerkarten"
   es: "Pestañas"
   pt-BR: "Guias"
@@ -4878,8 +4048,6 @@ settings.group_tabs:
   th: "แท็บ"
 settings.group_windows:
   en: "Windows"
-  zh-TW: "視窗"
-  zh-CN: "窗口"
   de: "Fenster"
   es: "Ventanas"
   pt-BR: "Janelas"
@@ -4890,8 +4058,6 @@ settings.group_windows:
   th: "หน้าต่าง"
 settings.group_sidebar:
   en: "Sidebar"
-  zh-TW: "側邊欄"
-  zh-CN: "侧边栏"
   de: "Seitenleiste"
   es: "Barra lateral"
   pt-BR: "Barra lateral"
@@ -4902,8 +4068,6 @@ settings.group_sidebar:
   th: "แถบด้านข้าง"
 settings.group_delete:
   en: "Delete and rename"
-  zh-TW: "刪除與重新命名"
-  zh-CN: "删除与重命名"
   de: "Löschen und Umbenennen"
   es: "Eliminar y cambiar nombre"
   pt-BR: "Excluir e renomear"
@@ -4914,8 +4078,6 @@ settings.group_delete:
   th: "ลบและเปลี่ยนชื่อ"
 settings.group_windows_shell:
   en: "Windows"
-  zh-TW: "Windows"
-  zh-CN: "Windows"
   de: "Windows"
   es: "Windows"
   pt-BR: "Windows"
@@ -4927,8 +4089,6 @@ settings.group_windows_shell:
 # The same group on Linux: opening folders in Arke and its entry in the application menu.
 settings.group_desktop_linux:
   en: "Desktop"
-  zh-TW: "桌面環境"
-  zh-CN: "桌面环境"
   de: "Desktop"
   es: "Escritorio"
   pt-BR: "Área de trabalho"
@@ -4939,8 +4099,6 @@ settings.group_desktop_linux:
   th: "เดสก์ท็อป"
 settings.group_programs:
   en: "Other programs"
-  zh-TW: "其他程式"
-  zh-CN: "其他程序"
   de: "Andere Programme"
   es: "Otros programas"
   pt-BR: "Outros programas"
@@ -4951,8 +4109,6 @@ settings.group_programs:
   th: "โปรแกรมอื่น"
 settings.recycle_pinned:
   en: "Recycle Bin in the sidebar"
-  zh-TW: "資源回收筒放在側邊欄"
-  zh-CN: "回收站放在侧边栏"
   de: "Papierkorb in der Seitenleiste"
   es: "Papelera de reciclaje en la barra lateral"
   pt-BR: "Lixeira na barra lateral"
@@ -4963,8 +4119,6 @@ settings.recycle_pinned:
   th: "ถังรีไซเคิลในแถบด้านข้าง"
 settings.value_none:
   en: "None"
-  zh-TW: "無"
-  zh-CN: "无"
   de: "Keines"
   es: "Ninguno"
   pt-BR: "Nenhum"
@@ -4975,8 +4129,6 @@ settings.value_none:
   th: "ไม่มี"
 settings.reset_row:
   en: "Reset %{name} to default"
-  zh-TW: "將「%{name}」重設為預設值"
-  zh-CN: "将“%{name}”重置为默认值"
   de: "%{name} auf Standard zurücksetzen"
   es: "Restablecer %{name} al valor predeterminado"
   pt-BR: "Redefinir %{name} para o padrão"
@@ -4987,8 +4139,6 @@ settings.reset_row:
   th: "รีเซ็ต %{name} เป็นค่าเริ่มต้น"
 settings.reset_to:
   en: "Reset to default: %{value}"
-  zh-TW: "重設為預設值：%{value}"
-  zh-CN: "重置为默认值：%{value}"
   de: "Auf Standard zurücksetzen: %{value}"
   es: "Restablecer al valor predeterminado: %{value}"
   pt-BR: "Redefinir para o padrão: %{value}"
@@ -4999,8 +4149,6 @@ settings.reset_to:
   th: "รีเซ็ตเป็นค่าเริ่มต้น: %{value}"
 settings.reset_all:
   en: "Reset all to defaults"
-  zh-TW: "全部重設為預設值"
-  zh-CN: "全部重置为默认值"
   de: "Alles auf Standard zurücksetzen"
   es: "Restablecer todo a los valores predeterminados"
   pt-BR: "Redefinir tudo para o padrão"
@@ -5011,8 +4159,6 @@ settings.reset_all:
   th: "รีเซ็ตทั้งหมดเป็นค่าเริ่มต้น"
 settings.reset_all_none:
   en: "Every setting is at its default"
-  zh-TW: "所有設定都是預設值"
-  zh-CN: "所有设置都是默认值"
   de: "Alle Einstellungen sind auf Standard"
   es: "Todos los ajustes tienen su valor predeterminado"
   pt-BR: "Todas as configurações estão no padrão"
@@ -5023,8 +4169,6 @@ settings.reset_all_none:
   th: "ทุกการตั้งค่าเป็นค่าเริ่มต้นอยู่แล้ว"
 settings.reset_all_changed_one:
   en: "1 setting differs from the default"
-  zh-TW: "目前有 %{count} 項跟預設不同"
-  zh-CN: "当前有 %{count} 项与默认不同"
   de: "1 Einstellung weicht vom Standard ab"
   es: "1 ajuste difiere del predeterminado"
   pt-BR: "1 configuração difere do padrão"
@@ -5035,8 +4179,6 @@ settings.reset_all_changed_one:
   th: "มี 1 การตั้งค่าที่ต่างจากค่าเริ่มต้น"
 settings.reset_all_changed_other:
   en: "%{count} settings differ from the default"
-  zh-TW: "目前有 %{count} 項跟預設不同"
-  zh-CN: "当前有 %{count} 项与默认不同"
   de: "%{count} Einstellungen weichen vom Standard ab"
   es: "%{count} ajustes difieren del predeterminado"
   pt-BR: "%{count} configurações diferem do padrão"
@@ -5047,8 +4189,6 @@ settings.reset_all_changed_other:
   th: "มี %{count} การตั้งค่าที่ต่างจากค่าเริ่มต้น"
 settings.reset_all_button:
   en: "Reset…"
-  zh-TW: "重設…"
-  zh-CN: "重置…"
   de: "Zurücksetzen…"
   es: "Restablecer…"
   pt-BR: "Redefinir…"
@@ -5059,8 +4199,6 @@ settings.reset_all_button:
   th: "รีเซ็ต…"
 settings.reset_all_title_one:
   en: "Reset 1 setting to its default?"
-  zh-TW: "要把 %{count} 項設定重設為預設值嗎？"
-  zh-CN: "要把 %{count} 项设置重置为默认值吗？"
   de: "1 Einstellung auf Standard zurücksetzen?"
   es: "¿Restablecer 1 ajuste a su valor predeterminado?"
   pt-BR: "Redefinir 1 configuração para o padrão?"
@@ -5071,8 +4209,6 @@ settings.reset_all_title_one:
   th: "รีเซ็ต 1 การตั้งค่าเป็นค่าเริ่มต้นไหม"
 settings.reset_all_title_other:
   en: "Reset %{count} settings to their defaults?"
-  zh-TW: "要把 %{count} 項設定都重設為預設值嗎？"
-  zh-CN: "要把 %{count} 项设置都重置为默认值吗？"
   de: "%{count} Einstellungen auf Standard zurücksetzen?"
   es: "¿Restablecer %{count} ajustes a sus valores predeterminados?"
   pt-BR: "Redefinir %{count} configurações para o padrão?"
@@ -5083,8 +4219,6 @@ settings.reset_all_title_other:
   th: "รีเซ็ต %{count} การตั้งค่าเป็นค่าเริ่มต้นไหม"
 settings.reset_all_message:
   en: "Appearance, browsing, tabs and the other settings go back to their defaults. Your favorites, context menu, keyboard shortcuts, the folders left out of search and how omArke works with Windows (opening folders, Win+E, the Start menu, starting at sign-in, running in the background) stay as they are."
-  zh-TW: "外觀、瀏覽、分頁等設定會回到預設。最愛、右鍵選單、快速鍵、搜尋排除的資料夾，以及與 Windows 的整合（開啟資料夾、Win+E、開始功能表、登入時啟動、背景執行）不會變。"
-  zh-CN: "外观、浏览、标签页等设置会恢复默认。收藏夹、右键菜单、快捷键、搜索排除的文件夹，以及与 Windows 的集成（打开文件夹、Win+E、开始菜单、登录时启动、后台运行）不会变。"
   de: "Darstellung, Durchsuchen, Registerkarten und die übrigen Einstellungen werden zurückgesetzt. Favoriten, Kontextmenü, Tastenkombinationen, die von der Suche ausgeschlossenen Ordner und die Einbindung in Windows (Ordner öffnen, Win+E, Startmenü, Start bei der Anmeldung, Ausführung im Hintergrund) bleiben, wie sie sind."
   es: "La apariencia, la exploración, las pestañas y los demás ajustes vuelven a sus valores predeterminados. Sus favoritos, el menú contextual, los métodos abreviados, las carpetas excluidas de la búsqueda y la integración con Windows (abrir carpetas, Win+E, el menú Inicio, iniciar al iniciar sesión, ejecutarse en segundo plano) no cambian."
   pt-BR: "Aparência, navegação, guias e as demais configurações voltam ao padrão. Seus favoritos, o menu de contexto, os atalhos de teclado, as pastas excluídas da pesquisa e a integração com o Windows (abrir pastas, Win+E, menu Iniciar, iniciar ao entrar, executar em segundo plano) continuam como estão."
@@ -5095,8 +4229,6 @@ settings.reset_all_message:
   th: "รูปลักษณ์ การเรียกดู แท็บ และการตั้งค่าอื่น ๆ จะกลับเป็นค่าเริ่มต้น รายการโปรด เมนูบริบท แป้นพิมพ์ลัด โฟลเดอร์ที่ยกเว้นจากการค้นหา และวิธีที่ Arke ทำงานร่วมกับ Windows (การเปิดโฟลเดอร์ Win+E เมนูเริ่ม การเริ่มทำงานเมื่อลงชื่อเข้าใช้ การทำงานเบื้องหลัง) จะคงไว้ตามเดิม"
 settings.reset_page_one:
   en: "Reset this page (1 changed)"
-  zh-TW: "重設這頁（%{count} 項已變更）"
-  zh-CN: "重置此页（%{count} 项已更改）"
   de: "Diese Seite zurücksetzen (1 geändert)"
   es: "Restablecer esta página (1 cambiado)"
   pt-BR: "Redefinir esta página (1 alterada)"
@@ -5107,8 +4239,6 @@ settings.reset_page_one:
   th: "รีเซ็ตหน้านี้ (เปลี่ยนไป 1 รายการ)"
 settings.reset_page_other:
   en: "Reset this page (%{count} changed)"
-  zh-TW: "重設這頁（%{count} 項已變更）"
-  zh-CN: "重置此页（%{count} 项已更改）"
   de: "Diese Seite zurücksetzen (%{count} geändert)"
   es: "Restablecer esta página (%{count} cambiados)"
   pt-BR: "Redefinir esta página (%{count} alteradas)"
@@ -5119,8 +4249,6 @@ settings.reset_page_other:
   th: "รีเซ็ตหน้านี้ (เปลี่ยนไป %{count} รายการ)"
 settings.reset_page_title_one:
   en: "Reset 1 setting on %{page}?"
-  zh-TW: "要把「%{page}」的 %{count} 項設定重設為預設值嗎？"
-  zh-CN: "要把“%{page}”的 %{count} 项设置重置为默认值吗？"
   de: "1 Einstellung auf der Seite „%{page}“ zurücksetzen?"
   es: "¿Restablecer 1 ajuste de %{page}?"
   pt-BR: "Redefinir 1 configuração de %{page}?"
@@ -5131,8 +4259,6 @@ settings.reset_page_title_one:
   th: "รีเซ็ต 1 การตั้งค่าใน %{page} ไหม"
 settings.reset_page_title_other:
   en: "Reset %{count} settings on %{page}?"
-  zh-TW: "要把「%{page}」的 %{count} 項設定重設為預設值嗎？"
-  zh-CN: "要把“%{page}”的 %{count} 项设置重置为默认值吗？"
   de: "%{count} Einstellungen auf der Seite „%{page}“ zurücksetzen?"
   es: "¿Restablecer %{count} ajustes de %{page}?"
   pt-BR: "Redefinir %{count} configurações de %{page}?"
@@ -5143,8 +4269,6 @@ settings.reset_page_title_other:
   th: "รีเซ็ต %{count} การตั้งค่าใน %{page} ไหม"
 settings.reset_page_message:
   en: "These go back to their defaults: %{names}."
-  zh-TW: "這些會回到預設值：%{names}。"
-  zh-CN: "这些会恢复默认值：%{names}。"
   de: "Diese werden zurückgesetzt: %{names}."
   es: "Estos vuelven a su valor predeterminado: %{names}."
   pt-BR: "Estas voltam ao padrão: %{names}."
@@ -5155,8 +4279,6 @@ settings.reset_page_message:
   th: "รายการเหล่านี้จะกลับเป็นค่าเริ่มต้น: %{names}"
 settings.reset_names_separator:
   en: ", "
-  zh-TW: "、"
-  zh-CN: "、"
   de: ", "
   es: ", "
   pt-BR: ", "
@@ -5167,8 +4289,6 @@ settings.reset_names_separator:
   th: ","
 settings.reset_more_one:
   en: " and 1 more"
-  zh-TW: "，以及其他 %{count} 項"
-  zh-CN: "，以及其他 %{count} 项"
   de: " und 1 weitere"
   es: " y 1 más"
   pt-BR: " e mais 1"
@@ -5179,8 +4299,6 @@ settings.reset_more_one:
   th: " และอีก 1 รายการ"
 settings.reset_more_other:
   en: " and %{count} more"
-  zh-TW: "，以及其他 %{count} 項"
-  zh-CN: "，以及其他 %{count} 项"
   de: " und %{count} weitere"
   es: " y %{count} más"
   pt-BR: " e mais %{count}"
@@ -5191,8 +4309,6 @@ settings.reset_more_other:
   th: " และอีก %{count} รายการ"
 settings.reset_confirm:
   en: "Reset"
-  zh-TW: "重設"
-  zh-CN: "重置"
   de: "Zurücksetzen"
   es: "Restablecer"
   pt-BR: "Redefinir"
@@ -5203,8 +4319,6 @@ settings.reset_confirm:
   th: "รีเซ็ต"
 settings.reset_export_first:
   en: "Export a backup first"
-  zh-TW: "先匯出備份"
-  zh-CN: "先导出备份"
   de: "Zuerst Sicherung exportieren"
   es: "Exportar una copia primero"
   pt-BR: "Exportar um backup antes"
@@ -5215,8 +4329,6 @@ settings.reset_export_first:
   th: "ส่งออกข้อมูลสำรองก่อน"
 settings.reset_done_one:
   en: "Reset 1 setting"
-  zh-TW: "已重設 %{count} 項設定"
-  zh-CN: "已重置 %{count} 项设置"
   de: "1 Einstellung zurückgesetzt"
   es: "Se restableció 1 ajuste"
   pt-BR: "1 configuração redefinida"
@@ -5227,8 +4339,6 @@ settings.reset_done_one:
   th: "รีเซ็ต 1 การตั้งค่าแล้ว"
 settings.reset_done_other:
   en: "Reset %{count} settings"
-  zh-TW: "已重設 %{count} 項設定"
-  zh-CN: "已重置 %{count} 项设置"
   de: "%{count} Einstellungen zurückgesetzt"
   es: "Se restablecieron %{count} ajustes"
   pt-BR: "%{count} configurações redefinidas"
@@ -5239,8 +4349,6 @@ settings.reset_done_other:
   th: "รีเซ็ต %{count} การตั้งค่าแล้ว"
 settings.reset_undo:
   en: "Undo"
-  zh-TW: "復原"
-  zh-CN: "撤销"
   de: "Rückgängig"
   es: "Deshacer"
   pt-BR: "Desfazer"

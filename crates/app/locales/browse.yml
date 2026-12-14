@@ -8,8 +8,6 @@ _version: 2
 # ─── Known folders and drives (win::load_places)
 place.profile:
   en: "User folder"
-  zh-TW: "使用者資料夾"
-  zh-CN: "用户文件夹"
   de: Benutzerordner
   es: Carpeta de usuario
   pt-BR: Pasta do usuário
@@ -20,8 +18,6 @@ place.profile:
   th: "โฟลเดอร์ผู้ใช้"
 place.desktop:
   en: Desktop
-  zh-TW: 桌面
-  zh-CN: 桌面
   de: Desktop
   es: Escritorio
   pt-BR: Área de Trabalho
@@ -32,8 +28,6 @@ place.desktop:
   th: "เดสก์ท็อป"
 place.downloads:
   en: Downloads
-  zh-TW: 下載
-  zh-CN: 下载
   de: Downloads
   es: Descargas
   pt-BR: Downloads
@@ -44,8 +38,6 @@ place.downloads:
   th: "ดาวน์โหลด"
 place.documents:
   en: Documents
-  zh-TW: 文件
-  zh-CN: 文档
   de: Dokumente
   es: Documentos
   pt-BR: Documentos
@@ -56,8 +48,6 @@ place.documents:
   th: "เอกสาร"
 place.pictures:
   en: Pictures
-  zh-TW: 圖片
-  zh-CN: 图片
   de: Bilder
   es: Imágenes
   pt-BR: Imagens
@@ -68,8 +58,6 @@ place.pictures:
   th: "รูปภาพ"
 place.music:
   en: Music
-  zh-TW: 音樂
-  zh-CN: 音乐
   de: Musik
   es: Música
   pt-BR: Músicas
@@ -80,8 +68,6 @@ place.music:
   th: "เพลง"
 place.videos:
   en: Videos
-  zh-TW: 影片
-  zh-CN: 视频
   de: Videos
   es: Vídeos
   pt-BR: Vídeos
@@ -93,8 +79,6 @@ place.videos:
 # ─── Top bar
 nav.back:
   en: Back (Alt+←)
-  zh-TW: 返回（Alt+←）
-  zh-CN: 后退（Alt+←）
   de: Zurück (Alt+←)
   es: Atrás (Alt+←)
   pt-BR: Voltar (Alt+←)
@@ -105,8 +89,6 @@ nav.back:
   th: "ย้อนกลับ (Alt+←)"
 nav.forward:
   en: Forward (Alt+→)
-  zh-TW: 前進（Alt+→）
-  zh-CN: 前进（Alt+→）
   de: Vorwärts (Alt+→)
   es: Adelante (Alt+→)
   pt-BR: Avançar (Alt+→)
@@ -117,8 +99,6 @@ nav.forward:
   th: "ไปข้างหน้า (Alt+→)"
 nav.back_to:
   en: "Back to %{folder} (Alt+←)"
-  zh-TW: "返回「%{folder}」（Alt+←）"
-  zh-CN: "后退到“%{folder}”（Alt+←）"
   de: "Zurück zu %{folder} (Alt+←)"
   es: "Atrás a %{folder} (Alt+←)"
   pt-BR: "Voltar para %{folder} (Alt+←)"
@@ -129,8 +109,6 @@ nav.back_to:
   th: "ย้อนกลับไปที่ %{folder} (Alt+←)"
 nav.forward_to:
   en: "Forward to %{folder} (Alt+→)"
-  zh-TW: "前進到「%{folder}」（Alt+→）"
-  zh-CN: "前进到“%{folder}”（Alt+→）"
   de: "Vorwärts zu %{folder} (Alt+→)"
   es: "Adelante a %{folder} (Alt+→)"
   pt-BR: "Avançar para %{folder} (Alt+→)"
@@ -141,8 +119,6 @@ nav.forward_to:
   th: "ไปข้างหน้าที่ %{folder} (Alt+→)"
 nav.up:
   en: Up (Alt+↑)
-  zh-TW: 上一層（Alt+↑）
-  zh-CN: 上一级（Alt+↑）
   de: Nach oben (Alt+↑)
   es: Subir (Alt+↑)
   pt-BR: Acima (Alt+↑)
@@ -153,8 +129,6 @@ nav.up:
   th: "ขึ้นไปหนึ่งระดับ (Alt+↑)"
 nav.refresh:
   en: Refresh (F5)
-  zh-TW: 重新整理（F5）
-  zh-CN: 刷新（F5）
   de: Aktualisieren (F5)
   es: Actualizar (F5)
   pt-BR: Atualizar (F5)
@@ -165,8 +139,6 @@ nav.refresh:
   th: "รีเฟรช (F5)"
 path.placeholder:
   en: Type a path, e.g. C:\Windows or %USERPROFILE%
-  zh-TW: 輸入路徑，例如 C:\Windows 或 %USERPROFILE%
-  zh-CN: 输入路径，例如 C:\Windows 或 %USERPROFILE%
   de: "Pfad eingeben, z. B. C:\\Windows oder %USERPROFILE%"
   es: "Escriba una ruta, p. ej. C:\\Windows o %USERPROFILE%"
   pt-BR: "Digite um caminho, por exemplo C:\\Windows ou %USERPROFILE%"
@@ -177,8 +149,6 @@ path.placeholder:
   th: "พิมพ์พาธ เช่น C:\\Windows หรือ %USERPROFILE%"
 filter.placeholder:
   en: Search (Ctrl+F)
-  zh-TW: 搜尋（Ctrl+F）
-  zh-CN: 搜索（Ctrl+F）
   de: Suchen (Strg+F)
   es: Buscar (Ctrl+F)
   pt-BR: Pesquisar (Ctrl+F)
@@ -189,8 +159,6 @@ filter.placeholder:
   th: "ค้นหา (Ctrl+F)"
 filter.placeholder_in:
   en: "Search %{folder} (Ctrl+F)"
-  zh-TW: "搜尋「%{folder}」（Ctrl+F）"
-  zh-CN: "搜索“%{folder}”（Ctrl+F）"
   de: "In %{folder} suchen (Strg+F)"
   es: "Buscar en %{folder} (Ctrl+F)"
   pt-BR: "Pesquisar em %{folder} (Ctrl+F)"
@@ -201,8 +169,6 @@ filter.placeholder_in:
   th: "ค้นหาใน %{folder} (Ctrl+F)"
 filter.chip_tip:
   en: Show this filter in the search box
-  zh-TW: 在搜尋框中顯示這個篩選
-  zh-CN: 在搜索框中显示这个筛选
   de: Diesen Filter im Suchfeld anzeigen
   es: Mostrar este filtro en el cuadro de búsqueda
   pt-BR: Mostrar este filtro na caixa de pesquisa
@@ -213,8 +179,6 @@ filter.chip_tip:
   th: "แสดงตัวกรองนี้ในกล่องค้นหา"
 filter.search_placeholder:
   en: Search subfolders
-  zh-TW: 搜尋子資料夾
-  zh-CN: 搜索子文件夹
   de: In Unterordnern suchen
   es: Buscar en subcarpetas
   pt-BR: Pesquisar nas subpastas
@@ -225,8 +189,6 @@ filter.search_placeholder:
   th: "ค้นหาในโฟลเดอร์ย่อย"
 filter.search_in_placeholder:
   en: "Search subfolders of %{name}"
-  zh-TW: "搜尋「%{name}」的子資料夾"
-  zh-CN: "搜索“%{name}”的子文件夹"
   de: "In Unterordnern von %{name} suchen"
   es: "Buscar en subcarpetas de %{name}"
   pt-BR: "Pesquisar nas subpastas de %{name}"
@@ -237,8 +199,6 @@ filter.search_in_placeholder:
   th: "ค้นหาในโฟลเดอร์ย่อยของ %{name}"
 filter.computer_placeholder:
   en: Search this PC
-  zh-TW: 搜尋整台電腦
-  zh-CN: 搜索整台电脑
   de: Auf diesem PC suchen
   es: Buscar en este equipo
   pt-BR: Pesquisar neste computador
@@ -249,8 +209,6 @@ filter.computer_placeholder:
   th: "ค้นหาพีซีเครื่องนี้"
 search.results_in:
   en: "Search results in %{place}"
-  zh-TW: "「%{place}」的搜尋結果"
-  zh-CN: "“%{place}”的搜索结果"
   de: "Suchergebnisse in %{place}"
   es: "Resultados de búsqueda en %{place}"
   pt-BR: "Resultados da pesquisa em %{place}"
@@ -261,8 +219,6 @@ search.results_in:
   th: "ผลการค้นหาใน %{place}"
 scope.here:
   en: This folder
-  zh-TW: 這個資料夾
-  zh-CN: 当前文件夹
   de: Dieser Ordner
   es: Esta carpeta
   pt-BR: Esta pasta
@@ -273,8 +229,6 @@ scope.here:
   th: "โฟลเดอร์นี้"
 scope.subfolders:
   en: Subfolders
-  zh-TW: 含子資料夾
-  zh-CN: 含子文件夹
   de: Unterordner
   es: Subcarpetas
   pt-BR: Subpastas
@@ -285,8 +239,6 @@ scope.subfolders:
   th: "โฟลเดอร์ย่อย"
 scope.computer:
   en: Computer
-  zh-TW: 整台電腦
-  zh-CN: 整台电脑
   de: Dieser PC
   es: Este equipo
   pt-BR: Este Computador
@@ -297,8 +249,6 @@ scope.computer:
   th: "พีซีเครื่องนี้"
 scope.here_hint:
   en: Filters as you type
-  zh-TW: 邊打邊篩選
-  zh-CN: 边输入边筛选
   de: Filtert während der Eingabe
   es: Filtra mientras escribe
   pt-BR: Filtra enquanto você digita
@@ -309,8 +259,6 @@ scope.here_hint:
   th: "กรองขณะพิมพ์"
 scope.subfolders_hint:
   en: This folder and everything under it
-  zh-TW: 這個資料夾與底下所有資料夾
-  zh-CN: 当前文件夹及其所有子文件夹
   de: Dieser Ordner und alles darin
   es: Esta carpeta y todo su contenido
   pt-BR: Esta pasta e tudo dentro dela
@@ -321,8 +269,6 @@ scope.subfolders_hint:
   th: "โฟลเดอร์นี้และทุกอย่างภายใน"
 scope.search_in_hint:
   en: "%{name} and everything under it"
-  zh-TW: "%{name} 與底下所有資料夾"
-  zh-CN: "%{name} 及其所有子文件夹"
   de: "%{name} und alles darin"
   es: "%{name} y todo su contenido"
   pt-BR: "%{name} e tudo dentro dela"
@@ -333,8 +279,6 @@ scope.search_in_hint:
   th: "%{name} และทุกอย่างภายใน"
 scope.chip_tip:
   en: Search options (Alt+↓)
-  zh-TW: 搜尋選項（Alt+↓）
-  zh-CN: 搜索选项（Alt+↓）
   de: Suchoptionen (Alt+↓)
   es: Opciones de búsqueda (Alt+↓)
   pt-BR: Opções de pesquisa (Alt+↓)
@@ -345,8 +289,6 @@ scope.chip_tip:
   th: "ตัวเลือกการค้นหา (Alt+↓)"
 scope.open_hint:
   en: Alt+↓ for options
-  zh-TW: 按 Alt+↓ 調整選項
-  zh-CN: 按 Alt+↓ 调整选项
   de: Alt+↓ für Optionen
   es: Alt+↓ para ver opciones
   pt-BR: Alt+↓ para opções
@@ -357,8 +299,6 @@ scope.open_hint:
   th: "กด Alt+↓ เพื่อดูตัวเลือก"
 scope.keys_hint:
   en: "Arrows to move · Enter to choose · Esc to close"
-  zh-TW: "方向鍵移動 · Enter 選擇 · Esc 關閉"
-  zh-CN: "方向键移动 · Enter 选择 · Esc 关闭"
   de: "Pfeiltasten: bewegen · Eingabe: wählen · Esc: schließen"
   es: Flechas para mover · Intro para elegir · Esc para cerrar
   pt-BR: Setas para mover · Enter para escolher · Esc para fechar
@@ -369,8 +309,6 @@ scope.keys_hint:
   th: "ลูกศรเพื่อเลื่อน · Enter เพื่อเลือก · Esc เพื่อปิด"
 scope.section:
   en: Search in
-  zh-TW: 搜尋範圍
-  zh-CN: 搜索范围
   de: Suchen in
   es: Buscar en
   pt-BR: Pesquisar em
@@ -381,8 +319,6 @@ scope.section:
   th: "ค้นหาใน"
 search.panel:
   en: Search options
-  zh-TW: 搜尋選項
-  zh-CN: 搜索选项
   de: Suchoptionen
   es: Opciones de búsqueda
   pt-BR: Opções de pesquisa
@@ -393,8 +329,6 @@ search.panel:
   th: "ตัวเลือกการค้นหา"
 search.in_place:
   en: "Search in %{place}"
-  zh-TW: "在「%{place}」中搜尋"
-  zh-CN: "在“%{place}”中搜索"
   de: "In %{place} suchen"
   es: "Buscar en %{place}"
   pt-BR: "Pesquisar em %{place}"
@@ -405,8 +339,6 @@ search.in_place:
   th: "ค้นหาใน %{place}"
 search.close_to_path:
   en: Clear the search and show the path
-  zh-TW: 清除搜尋並顯示路徑
-  zh-CN: 清除搜索并显示路径
   de: Suche leeren und Pfad anzeigen
   es: Borrar la búsqueda y mostrar la ruta
   pt-BR: Limpar a pesquisa e mostrar o caminho
@@ -417,8 +349,6 @@ search.close_to_path:
   th: "ล้างการค้นหาและแสดงพาธ"
 scope.computer_off:
   en: Searching this PC is off
-  zh-TW: 還沒開啟搜尋整台電腦
-  zh-CN: 尚未开启整台电脑搜索
   de: Die Suche auf diesem PC ist aus
   es: La búsqueda en este equipo está desactivada
   pt-BR: A pesquisa neste computador está desativada
@@ -429,8 +359,6 @@ scope.computer_off:
   th: "การค้นหาพีซีเครื่องนี้ปิดอยู่"
 scope.enable:
   en: Turn on
-  zh-TW: 開啟
-  zh-CN: 开启
   de: Einschalten
   es: Activar
   pt-BR: Ativar
@@ -441,8 +369,6 @@ scope.enable:
   th: "เปิด"
 scope.computer_prompt:
   en: Type a name to search this PC
-  zh-TW: 輸入名稱搜尋整台電腦
-  zh-CN: 输入名称搜索整台电脑
   de: Namen eingeben, um diesen PC zu durchsuchen
   es: Escriba un nombre para buscar en este equipo
   pt-BR: Digite um nome para pesquisar neste computador
@@ -453,8 +379,6 @@ scope.computer_prompt:
   th: "พิมพ์ชื่อเพื่อค้นหาพีซีเครื่องนี้"
 scope.results_incomplete:
   en: results may be incomplete while indexing
-  zh-TW: 索引建立中，結果可能不完整
-  zh-CN: 索引建立中，结果可能不完整
   de: Ergebnisse während der Indizierung evtl. unvollständig
   es: los resultados pueden estar incompletos mientras se indexa
   pt-BR: os resultados podem estar incompletos durante a indexação
@@ -465,8 +389,6 @@ scope.results_incomplete:
   th: "ผลลัพธ์อาจไม่ครบถ้วนขณะกำลังสร้างดัชนี"
 scope.building_hint:
   en: "Results appear once the index is ready"
-  zh-TW: "索引建好後就會顯示結果"
-  zh-CN: "索引建好后就会显示结果"
   de: Ergebnisse erscheinen, sobald der Index bereit ist
   es: Los resultados aparecen cuando el índice esté listo
   pt-BR: Os resultados aparecem quando o índice estiver pronto
@@ -477,8 +399,6 @@ scope.building_hint:
   th: "ผลลัพธ์จะแสดงเมื่อดัชนีพร้อม"
 scope.widen_subfolders:
   en: Search subfolders
-  zh-TW: "搜尋子資料夾"
-  zh-CN: "搜索子文件夹"
   de: Unterordner durchsuchen
   es: Buscar en subcarpetas
   pt-BR: Pesquisar nas subpastas
@@ -489,8 +409,6 @@ scope.widen_subfolders:
   th: "ค้นหาโฟลเดอร์ย่อย"
 scope.top_hits:
   en: Top %{count} matches
-  zh-TW: 最符合的 %{count} 個
-  zh-CN: 最匹配的 %{count} 个
   de: Top %{count} Treffer
   es: Primeras %{count} coincidencias
   pt-BR: Principais %{count} resultados
@@ -501,8 +419,6 @@ scope.top_hits:
   th: "%{count} รายการที่ตรงที่สุด"
 scope.widen_computer:
   en: Search this PC
-  zh-TW: 搜尋整台電腦
-  zh-CN: 搜索整台电脑
   de: Diesen PC durchsuchen
   es: Buscar en este equipo
   pt-BR: Pesquisar neste computador
@@ -513,8 +429,6 @@ scope.widen_computer:
   th: "ค้นหาพีซีเครื่องนี้"
 scope.search_here:
   en: Search this folder
-  zh-TW: 搜尋這個資料夾
-  zh-CN: 搜索当前文件夹
   de: Diesen Ordner durchsuchen
   es: Buscar en esta carpeta
   pt-BR: Pesquisar nesta pasta
@@ -525,8 +439,6 @@ scope.search_here:
   th: "ค้นหาโฟลเดอร์นี้"
 scope.contents_unavailable:
   en: Computer can't search inside files
-  zh-TW: 整台電腦無法搜尋檔案內容
-  zh-CN: 整台电脑无法搜索文件内容
   de: Dieser PC kann nicht in Dateien suchen
   es: Este equipo no puede buscar dentro de los archivos
   pt-BR: Este computador não pesquisa dentro de arquivos
@@ -537,8 +449,6 @@ scope.contents_unavailable:
   th: "พีซีเครื่องนี้ไม่สามารถค้นหาภายในไฟล์ได้"
 scope.contents_unavailable_hint:
   en: "The index only knows names. Search this folder or its subfolders to look inside files."
-  zh-TW: "索引只有檔名。要搜尋檔案內容，請改搜這個資料夾或含子資料夾。"
-  zh-CN: "索引只有文件名。要搜索文件内容，请改搜当前文件夹或含子文件夹。"
   de: Der Index kennt nur Namen. Durchsuchen Sie diesen Ordner oder seine Unterordner, um in Dateien zu suchen.
   es: El índice solo conoce los nombres. Busque en esta carpeta o en sus subcarpetas para buscar dentro de los archivos.
   pt-BR: O índice só conhece nomes. Pesquise nesta pasta ou nas subpastas para procurar dentro dos arquivos.
@@ -549,8 +459,6 @@ scope.contents_unavailable_hint:
   th: "ดัชนีรู้จักเฉพาะชื่อ ให้ค้นหาโฟลเดอร์นี้หรือโฟลเดอร์ย่อยเพื่อค้นหาภายในไฟล์"
 filter.type:
   en: Type
-  zh-TW: 類型
-  zh-CN: 类型
   de: Typ
   es: Tipo
   pt-BR: Tipo
@@ -561,8 +469,6 @@ filter.type:
   th: "ชนิด"
 filter.size:
   en: Size
-  zh-TW: 大小
-  zh-CN: 大小
   de: Größe
   es: Tamaño
   pt-BR: Tamanho
@@ -573,8 +479,6 @@ filter.size:
   th: "ขนาด"
 filter.date:
   en: Date modified
-  zh-TW: 修改日期
-  zh-CN: 修改日期
   de: Änderungsdatum
   es: Fecha de modificación
   pt-BR: Data de modificação
@@ -585,8 +489,6 @@ filter.date:
   th: "วันที่แก้ไข"
 filter.contents:
   en: Contents
-  zh-TW: 內容
-  zh-CN: 内容
   de: Inhalt
   es: Contenido
   pt-BR: Conteúdo
@@ -597,8 +499,6 @@ filter.contents:
   th: "เนื้อหา"
 filter.contents_tip:
   en: Search in file contents
-  zh-TW: 搜尋檔案內容
-  zh-CN: 搜索文件内容
   de: In Dateiinhalten suchen
   es: Buscar en el contenido de los archivos
   pt-BR: Pesquisar no conteúdo dos arquivos
@@ -609,8 +509,6 @@ filter.contents_tip:
   th: "ค้นหาในเนื้อหาของไฟล์"
 filter.contents_unavailable:
   en: "Not available for Computer: the index only knows names"
-  zh-TW: "整台電腦無法使用：索引只有檔名"
-  zh-CN: "整台电脑无法使用：索引只有文件名"
   de: "Für Dieser PC nicht verfügbar: Der Index kennt nur Namen"
   es: "No disponible en Este equipo: el índice solo conoce los nombres"
   pt-BR: "Indisponível em Este Computador: o índice só conhece nomes"
@@ -621,8 +519,6 @@ filter.contents_unavailable:
   th: "ใช้ไม่ได้กับพีซีเครื่องนี้: ดัชนีรู้จักเฉพาะชื่อ"
 filter.contents_remote:
   en: "Not available on servers: every file would be downloaded"
-  zh-TW: "伺服器上無法使用：每個檔案都得先下載"
-  zh-CN: "服务器上无法使用：每个文件都得先下载"
   de: "Auf Servern nicht verfügbar: Jede Datei müsste heruntergeladen werden"
   es: "No disponible en servidores: se descargaría cada archivo"
   pt-BR: "Indisponível em servidores: todos os arquivos seriam baixados"
@@ -633,8 +529,6 @@ filter.contents_remote:
   th: "ใช้ไม่ได้กับเซิร์ฟเวอร์: ต้องดาวน์โหลดทุกไฟล์"
 filter.remove:
   en: Remove filter
-  zh-TW: 移除篩選
-  zh-CN: 移除筛选
   de: Filter entfernen
   es: Quitar filtro
   pt-BR: Remover filtro
@@ -645,8 +539,6 @@ filter.remove:
   th: "เอาตัวกรองออก"
 filter.type_folder:
   en: Folders
-  zh-TW: 資料夾
-  zh-CN: 文件夹
   de: Ordner
   es: Carpetas
   pt-BR: Pastas
@@ -657,8 +549,6 @@ filter.type_folder:
   th: "โฟลเดอร์"
 filter.type_document:
   en: Documents
-  zh-TW: 文件
-  zh-CN: 文档
   de: Dokumente
   es: Documentos
   pt-BR: Documentos
@@ -669,8 +559,6 @@ filter.type_document:
   th: "เอกสาร"
 filter.type_image:
   en: Images
-  zh-TW: 圖片
-  zh-CN: 图片
   de: Bilder
   es: Imágenes
   pt-BR: Imagens
@@ -681,8 +569,6 @@ filter.type_image:
   th: "รูปภาพ"
 filter.type_audio:
   en: Audio
-  zh-TW: 音訊
-  zh-CN: 音频
   de: Audio
   es: Audio
   pt-BR: Áudio
@@ -693,8 +579,6 @@ filter.type_audio:
   th: "เสียง"
 filter.type_video:
   en: Video
-  zh-TW: 影片
-  zh-CN: 视频
   de: Video
   es: Vídeo
   pt-BR: Vídeo
@@ -705,8 +589,6 @@ filter.type_video:
   th: "วิดีโอ"
 filter.type_archive:
   en: Archives
-  zh-TW: 壓縮檔
-  zh-CN: 压缩包
   de: Archive
   es: Archivos comprimidos
   pt-BR: Arquivos compactados
@@ -717,8 +599,6 @@ filter.type_archive:
   th: "ไฟล์บีบอัด"
 filter.type_code:
   en: Code
-  zh-TW: 程式碼
-  zh-CN: 代码
   de: Code
   es: Código
   pt-BR: Código
@@ -729,8 +609,6 @@ filter.type_code:
   th: "โค้ด"
 filter.type_app:
   en: Apps
-  zh-TW: 應用程式
-  zh-CN: 应用程序
   de: Apps
   es: Aplicaciones
   pt-BR: Aplicativos
@@ -741,8 +619,6 @@ filter.type_app:
   th: "แอป"
 filter.size_over:
   en: "Over %{size}"
-  zh-TW: "大於 %{size}"
-  zh-CN: "大于 %{size}"
   de: Über %{size}
   es: Más de %{size}
   pt-BR: Acima de %{size}
@@ -753,8 +629,6 @@ filter.size_over:
   th: "มากกว่า %{size}"
 filter.size_empty:
   en: Empty
-  zh-TW: 空白
-  zh-CN: 空文件
   de: Leer
   es: Vacío
   pt-BR: Vazio
@@ -765,8 +639,6 @@ filter.size_empty:
   th: "ว่างเปล่า"
 filter.date_today:
   en: Today
-  zh-TW: 今天
-  zh-CN: 今天
   de: Heute
   es: Hoy
   pt-BR: Hoje
@@ -777,8 +649,6 @@ filter.date_today:
   th: "วันนี้"
 filter.date_week:
   en: This week
-  zh-TW: 本週
-  zh-CN: 本周
   de: Diese Woche
   es: Esta semana
   pt-BR: Esta semana
@@ -789,8 +659,6 @@ filter.date_week:
   th: "สัปดาห์นี้"
 filter.date_month:
   en: This month
-  zh-TW: 本月
-  zh-CN: 本月
   de: Diesen Monat
   es: Este mes
   pt-BR: Este mês
@@ -801,8 +669,6 @@ filter.date_month:
   th: "เดือนนี้"
 filter.date_year:
   en: This year
-  zh-TW: 今年
-  zh-CN: 今年
   de: Dieses Jahr
   es: Este año
   pt-BR: Este ano
@@ -813,8 +679,6 @@ filter.date_year:
   th: "ปีนี้"
 filter.section:
   en: Filters
-  zh-TW: 篩選條件
-  zh-CN: 筛选条件
   de: Filter
   es: Filtros
   pt-BR: Filtros
@@ -825,8 +689,6 @@ filter.section:
   th: "ตัวกรอง"
 filter.clear_all:
   en: Clear filters
-  zh-TW: 清除篩選
-  zh-CN: 清除筛选
   de: Filter löschen
   es: Borrar filtros
   pt-BR: Limpar filtros
@@ -837,8 +699,6 @@ filter.clear_all:
   th: "ล้างตัวกรอง"
 filter.any_type:
   en: Any type
-  zh-TW: 所有類型
-  zh-CN: 所有类型
   de: Beliebiger Typ
   es: Cualquier tipo
   pt-BR: Qualquer tipo
@@ -849,8 +709,6 @@ filter.any_type:
   th: "ทุกชนิด"
 filter.any_size:
   en: Any size
-  zh-TW: 不限大小
-  zh-CN: 不限大小
   de: Beliebige Größe
   es: Cualquier tamaño
   pt-BR: Qualquer tamanho
@@ -861,8 +719,6 @@ filter.any_size:
   th: "ทุกขนาด"
 filter.any_date:
   en: Any time
-  zh-TW: 不限時間
-  zh-CN: 不限时间
   de: Beliebige Zeit
   es: Cualquier fecha
   pt-BR: Qualquer data
@@ -873,8 +729,6 @@ filter.any_date:
   th: "ทุกเวลา"
 filter.custom:
   en: "Custom: %{term}"
-  zh-TW: "自訂：%{term}"
-  zh-CN: "自定义：%{term}"
   de: "Benutzerdefiniert: %{term}"
   es: "Personalizado: %{term}"
   pt-BR: "Personalizado: %{term}"
@@ -885,8 +739,6 @@ filter.custom:
   th: "กำหนดเอง: %{term}"
 filter.contents_desc:
   en: "Finds text inside files, PDFs and Office documents included, typed after content:"
-  zh-TW: "找出檔案裡的文字（含 PDF 和 Office 文件），打在 content: 後面"
-  zh-CN: "查找文件里的文字（含 PDF 和 Office 文档），输入在 content: 后面"
   de: "Findet Text in Dateien, auch in PDFs und Office-Dokumenten, wenn er nach content: eingegeben wird"
   es: "Busca texto dentro de los archivos, incluidos PDF y documentos de Office, si se escribe después de content:"
   pt-BR: "Encontra texto dentro de arquivos, inclusive PDFs e documentos do Office, digitado após content:"
@@ -897,8 +749,6 @@ filter.contents_desc:
   th: "ค้นหาข้อความภายในไฟล์ รวมถึง PDF และเอกสาร Office โดยพิมพ์หลัง content:"
 search.content_match:
   en: "Content match: %{line}"
-  zh-TW: "內容符合：%{line}"
-  zh-CN: "内容匹配：%{line}"
   de: "Inhaltstreffer: %{line}"
   es: "Coincidencia en contenido: %{line}"
   pt-BR: "Correspondência no conteúdo: %{line}"
@@ -909,8 +759,6 @@ search.content_match:
   th: "เนื้อหาที่ตรงกัน: %{line}"
 filter.remove_named:
   en: "Remove filter %{name}"
-  zh-TW: "移除篩選 %{name}"
-  zh-CN: "移除筛选 %{name}"
   de: Filter %{name} entfernen
   es: Quitar filtro %{name}
   pt-BR: Remover filtro %{name}
@@ -921,8 +769,6 @@ filter.remove_named:
   th: "เอาตัวกรอง %{name} ออก"
 filter.conditions_one:
   en: "1 filter"
-  zh-TW: "%{count} 個篩選"
-  zh-CN: "%{count} 个筛选"
   de: "1 Filter"
   es: "1 filtro"
   pt-BR: "1 filtro"
@@ -933,8 +779,6 @@ filter.conditions_one:
   th: "1 ตัวกรอง"
 filter.conditions_other:
   en: "%{count} filters"
-  zh-TW: "%{count} 個篩選"
-  zh-CN: "%{count} 个筛选"
   de: "%{count} Filter"
   es: "%{count} filtros"
   pt-BR: "%{count} filtros"
@@ -945,8 +789,6 @@ filter.conditions_other:
   th: "%{count} ตัวกรอง"
 view.options:
   en: View options
-  zh-TW: 檢視選項
-  zh-CN: 视图选项
   de: Anzeigeoptionen
   es: Opciones de vista
   pt-BR: Opções de exibição
@@ -957,8 +799,6 @@ view.options:
   th: "ตัวเลือกมุมมอง"
 view.sort:
   en: Sort
-  zh-TW: 排序
-  zh-CN: 排序
   de: Sortieren
   es: Ordenar
   pt-BR: Ordenar
@@ -969,8 +809,6 @@ view.sort:
   th: "เรียงลำดับ"
 view.layout:
   en: Layout
-  zh-TW: 版面配置
-  zh-CN: 布局
   de: Layout
   es: Diseño
   pt-BR: Layout
@@ -981,8 +819,6 @@ view.layout:
   th: "เค้าโครง"
 view.icons:
   en: Icons
-  zh-TW: 圖示
-  zh-CN: 图标
   de: Symbole
   es: Iconos
   pt-BR: Ícones
@@ -993,8 +829,6 @@ view.icons:
   th: "ไอคอน"
 view.icon_size:
   en: Icon size
-  zh-TW: 圖示大小
-  zh-CN: 图标大小
   de: Symbolgröße
   es: Tamaño de iconos
   pt-BR: Tamanho do ícone
@@ -1005,8 +839,6 @@ view.icon_size:
   th: "ขนาดไอคอน"
 view.icon_px:
   en: "%{px} px"
-  zh-TW: "%{px} px"
-  zh-CN: "%{px} px"
   de: "%{px} px"
   es: "%{px} px"
   pt-BR: "%{px} px"
@@ -1018,8 +850,6 @@ view.icon_px:
 # ─── Photo wall (#289)
 view.photos:
   en: "Photos"
-  zh-TW: "相片"
-  zh-CN: "照片"
   de: "Fotos"
   es: "Fotos"
   pt-BR: "Fotos"
@@ -1030,8 +860,6 @@ view.photos:
   th: "รูปภาพ"
 view.photo_size:
   en: "Picture size"
-  zh-TW: "相片大小"
-  zh-CN: "照片大小"
   de: "Bildgröße"
   es: "Tamaño de las fotos"
   pt-BR: "Tamanho das fotos"
@@ -1044,8 +872,6 @@ view.photo_size:
 # "List" (the view switcher, the View menu, Settings' default view).
 view.list:
   en: "List"
-  zh-TW: "清單"
-  zh-CN: "列表"
   de: "Liste"
   es: "Lista"
   pt-BR: "Lista"
@@ -1057,8 +883,6 @@ view.list:
 # A month on the photo wall's timeline: %{month} from photos.months.
 photos.month_year:
   en: "%{month} %{year}"
-  zh-TW: "%{year} 年 %{month}"
-  zh-CN: "%{year}年%{month}"
   de: "%{month} %{year}"
   es: "%{month} de %{year}"
   pt-BR: "%{month} de %{year}"
@@ -1070,8 +894,6 @@ photos.month_year:
 # A day on the timeline (few pictures): %{month} from photos.months_of.
 photos.day_month_year:
   en: "%{month} %{day}, %{year}"
-  zh-TW: "%{year} 年 %{month} %{day} 日"
-  zh-CN: "%{year}年%{month}%{day}日"
   de: "%{day}. %{month} %{year}"
   es: "%{day} de %{month} de %{year}"
   pt-BR: "%{day} de %{month} de %{year}"
@@ -1083,8 +905,6 @@ photos.day_month_year:
 # The twelve months, comma-separated, as named alone (with a year).
 photos.months:
   en: "January,February,March,April,May,June,July,August,September,October,November,December"
-  zh-TW: "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月"
-  zh-CN: "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
   de: "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember"
   es: "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre"
   pt-BR: "janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro"
@@ -1096,8 +916,6 @@ photos.months:
 # The twelve months, comma-separated, as named with a day (Russian takes the genitive).
 photos.months_of:
   en: "January,February,March,April,May,June,July,August,September,October,November,December"
-  zh-TW: "1 月,2 月,3 月,4 月,5 月,6 月,7 月,8 月,9 月,10 月,11 月,12 月"
-  zh-CN: "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
   de: "Januar,Februar,März,April,Mai,Juni,Juli,August,September,Oktober,November,Dezember"
   es: "enero,febrero,marzo,abril,mayo,junio,julio,agosto,septiembre,octubre,noviembre,diciembre"
   pt-BR: "janeiro,fevereiro,março,abril,maio,junho,julho,agosto,setembro,outubro,novembro,dezembro"
@@ -1109,8 +927,6 @@ photos.months_of:
 # The twelve months, short, comma-separated, for the timeline's jump list.
 photos.months_short:
   en: "Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec"
-  zh-TW: "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
-  zh-CN: "1月,2月,3月,4月,5月,6月,7月,8月,9月,10月,11月,12月"
   de: "Jan.,Feb.,März,Apr.,Mai,Juni,Juli,Aug.,Sept.,Okt.,Nov.,Dez."
   es: "ene,feb,mar,abr,may,jun,jul,ago,sept,oct,nov,dic"
   pt-BR: "jan,fev,mar,abr,mai,jun,jul,ago,set,out,nov,dez"
@@ -1121,8 +937,6 @@ photos.months_short:
   th: "ม.ค.,ก.พ.,มี.ค.,เม.ย.,พ.ค.,มิ.ย.,ก.ค.,ส.ค.,ก.ย.,ต.ค.,พ.ย.,ธ.ค."
 photos.undated:
   en: "No date"
-  zh-TW: "沒有日期"
-  zh-CN: "没有日期"
   de: "Ohne Datum"
   es: "Sin fecha"
   pt-BR: "Sem data"
@@ -1133,8 +947,6 @@ photos.undated:
   th: "ไม่มีวันที่"
 photos.jump:
   en: "Go to a month"
-  zh-TW: "跳到月份"
-  zh-CN: "跳到月份"
   de: "Zu einem Monat springen"
   es: "Ir a un mes"
   pt-BR: "Ir para um mês"
@@ -1145,8 +957,6 @@ photos.jump:
   th: "ไปยังเดือน"
 photos.timeline:
   en: "Timeline"
-  zh-TW: "時間軸"
-  zh-CN: "时间轴"
   de: "Zeitleiste"
   es: "Cronología"
   pt-BR: "Linha do tempo"
@@ -1157,8 +967,6 @@ photos.timeline:
   th: "ไทม์ไลน์"
 photos.sort_by_date:
   en: "Sort by date for the timeline"
-  zh-TW: "依日期排列以顯示時間軸"
-  zh-CN: "按日期排列以显示时间轴"
   de: "Nach Datum sortieren für die Zeitleiste"
   es: "Ordenar por fecha para ver la cronología"
   pt-BR: "Ordenar por data para ver a linha do tempo"
@@ -1169,8 +977,6 @@ photos.sort_by_date:
   th: "เรียงตามวันที่เพื่อใช้ไทม์ไลน์"
 view.density:
   en: Density
-  zh-TW: 清單密度
-  zh-CN: 列表密度
   de: Dichte
   es: Densidad
   pt-BR: Densidade
@@ -1181,8 +987,6 @@ view.density:
   th: "ความหนาแน่น"
 view.tree_desc:
   en: "Click the arrow next to a folder to see its contents here"
-  zh-TW: "點資料夾旁的箭頭，直接在下方看內容"
-  zh-CN: "点文件夹旁的箭头，直接在下方看内容"
   de: Klicken Sie auf den Pfeil neben einem Ordner, um seinen Inhalt hier zu sehen
   es: Haga clic en la flecha junto a una carpeta para ver su contenido aquí
   pt-BR: Clique na seta ao lado de uma pasta para ver o conteúdo aqui
@@ -1193,8 +997,6 @@ view.tree_desc:
   th: "คลิกลูกศรข้างโฟลเดอร์เพื่อดูเนื้อหาที่นี่"
 sel.count:
   en: "%{count} selected"
-  zh-TW: 已選取 %{count} 個
-  zh-CN: 已选择 %{count} 个
   de: "%{count} ausgewählt"
   es: "%{count} seleccionados"
   pt-BR: "%{count} selecionados"
@@ -1205,8 +1007,6 @@ sel.count:
   th: "เลือกแล้ว %{count} รายการ"
 sel.left_out_one:
   en: " (not counting 1 folder)"
-  zh-TW: （不含 1 個資料夾）
-  zh-CN: （不含 1 个文件夹）
   de: " (ohne 1 Ordner)"
   es: " (sin contar 1 carpeta)"
   pt-BR: " (sem contar 1 pasta)"
@@ -1217,8 +1017,6 @@ sel.left_out_one:
   th: " (ไม่รวม 1 โฟลเดอร์)"
 sel.left_out_other:
   en: " (not counting %{count} folders)"
-  zh-TW: （不含 %{count} 個資料夾）
-  zh-CN: （不含 %{count} 个文件夹）
   de: " (ohne %{count} Ordner)"
   es: " (sin contar %{count} carpetas)"
   pt-BR: " (sem contar %{count} pastas)"
@@ -1229,8 +1027,6 @@ sel.left_out_other:
   th: " (ไม่รวม %{count} โฟลเดอร์)"
 sel.calculate_size:
   en: Calculate size
-  zh-TW: 計算大小
-  zh-CN: 计算大小
   de: Größe berechnen
   es: Calcular tamaño
   pt-BR: Calcular tamanho
@@ -1241,8 +1037,6 @@ sel.calculate_size:
   th: "คำนวณขนาด"
 sel.calculate:
   en: Calculate
-  zh-TW: 計算
-  zh-CN: 计算
   de: Berechnen
   es: Calcular
   pt-BR: Calcular
@@ -1253,8 +1047,6 @@ sel.calculate:
   th: "คำนวณ"
 sel.modified:
   en: "Modified %{date}"
-  zh-TW: 修改於 %{date}
-  zh-CN: 修改于 %{date}
   de: "Geändert %{date}"
   es: "Modificado %{date}"
   pt-BR: "Modificado %{date}"
@@ -1265,8 +1057,6 @@ sel.modified:
   th: "แก้ไขเมื่อ %{date}"
 sel.created:
   en: "Created %{date}"
-  zh-TW: 建立於 %{date}
-  zh-CN: 创建于 %{date}
   de: "Erstellt %{date}"
   es: "Creado %{date}"
   pt-BR: "Criado %{date}"
@@ -1277,8 +1067,6 @@ sel.created:
   th: "สร้างเมื่อ %{date}"
 sel.copy_to:
   en: Copy to %{name}
-  zh-TW: 複製到 %{name}
-  zh-CN: 复制到 %{name}
   de: Nach %{name} kopieren
   es: Copiar a %{name}
   pt-BR: Copiar para %{name}
@@ -1289,8 +1077,6 @@ sel.copy_to:
   th: "คัดลอกไปที่ %{name}"
 sel.move_to:
   en: Move to %{name}
-  zh-TW: 移動到 %{name}
-  zh-CN: 移动到 %{name}
   de: Nach %{name} verschieben
   es: Mover a %{name}
   pt-BR: Mover para %{name}
@@ -1301,8 +1087,6 @@ sel.move_to:
   th: "ย้ายไปที่ %{name}"
 sel.open:
   en: Open
-  zh-TW: 開啟
-  zh-CN: 打开
   de: Öffnen
   es: Abrir
   pt-BR: Abrir
@@ -1313,8 +1097,6 @@ sel.open:
   th: "เปิด"
 sel.cut:
   en: Cut
-  zh-TW: 剪下
-  zh-CN: 剪切
   de: Ausschneiden
   es: Cortar
   pt-BR: Recortar
@@ -1325,8 +1107,6 @@ sel.cut:
   th: "ตัด"
 sel.copy:
   en: Copy
-  zh-TW: 複製
-  zh-CN: 复制
   de: Kopieren
   es: Copiar
   pt-BR: Copiar
@@ -1337,8 +1117,6 @@ sel.copy:
   th: "คัดลอก"
 sel.rename:
   en: Rename
-  zh-TW: 重新命名
-  zh-CN: 重命名
   de: Umbenennen
   es: Cambiar nombre
   pt-BR: Renomear
@@ -1349,8 +1127,6 @@ sel.rename:
   th: "เปลี่ยนชื่อ"
 sel.more:
   en: More actions
-  zh-TW: 更多動作
-  zh-CN: 更多操作
   de: Weitere Aktionen
   es: Más acciones
   pt-BR: Mais ações
@@ -1361,8 +1137,6 @@ sel.more:
   th: "การทำงานเพิ่มเติม"
 sel.delete:
   en: Delete
-  zh-TW: 刪除
-  zh-CN: 删除
   de: Löschen
   es: Eliminar
   pt-BR: Excluir
@@ -1373,8 +1147,6 @@ sel.delete:
   th: "ลบ"
 info.matched_one:
   en: "1 match"
-  zh-TW: "符合 %{count} 個"
-  zh-CN: "匹配 %{count} 个"
   de: 1 Treffer
   es: 1 coincidencia
   pt-BR: 1 resultado
@@ -1385,8 +1157,6 @@ info.matched_one:
   th: "ตรงกัน 1 รายการ"
 info.matched_other:
   en: "%{count} matches"
-  zh-TW: "符合 %{count} 個"
-  zh-CN: "匹配 %{count} 个"
   de: "%{count} Treffer"
   es: "%{count} coincidencias"
   pt-BR: "%{count} resultados"
@@ -1397,8 +1167,6 @@ info.matched_other:
   th: "ตรงกัน %{count} รายการ"
 info.showing_first:
   en: " (showing the first %{count})"
-  zh-TW: （顯示前 %{count} 個）
-  zh-CN: （显示前 %{count} 个）
   de: " (die ersten %{count} werden angezeigt)"
   es: " (se muestran las primeras %{count})"
   pt-BR: " (mostrando os primeiros %{count})"
@@ -1409,8 +1177,6 @@ info.showing_first:
   th: " (แสดง %{count} รายการแรก)"
 info.scanned:
   en: Scanned %{count} items
-  zh-TW: 已掃描 %{count} 個項目
-  zh-CN: 已扫描 %{count} 个项目
   de: "%{count} Elemente durchsucht"
   es: "%{count} elementos examinados"
   pt-BR: "%{count} itens verificados"
@@ -1421,8 +1187,6 @@ info.scanned:
   th: "สแกนแล้ว %{count} รายการ"
 info.content_read_one:
   en: "Read 1 file"
-  zh-TW: "已讀 %{count} 個檔案"
-  zh-CN: "已读 %{count} 个文件"
   de: 1 Datei gelesen
   es: 1 archivo leído
   pt-BR: 1 arquivo lido
@@ -1433,8 +1197,6 @@ info.content_read_one:
   th: "อ่านแล้ว 1 ไฟล์"
 info.content_read_other:
   en: "Read %{count} files"
-  zh-TW: "已讀 %{count} 個檔案"
-  zh-CN: "已读 %{count} 个文件"
   de: "%{count} Dateien gelesen"
   es: "%{count} archivos leídos"
   pt-BR: "%{count} arquivos lidos"
@@ -1445,8 +1207,6 @@ info.content_read_other:
   th: "อ่านแล้ว %{count} ไฟล์"
 info.content_reading:
   en: "Searching contents… %{read} of %{total} files"
-  zh-TW: "搜尋內容中… %{read} / %{total} 個檔案"
-  zh-CN: "正在搜索内容… %{read} / %{total} 个文件"
   de: Inhalte werden durchsucht… %{read} von %{total} Dateien
   es: Buscando en el contenido… %{read} de %{total} archivos
   pt-BR: Pesquisando conteúdo… %{read} de %{total} arquivos
@@ -1457,8 +1217,6 @@ info.content_reading:
   th: "กำลังค้นหาเนื้อหา… %{read} จาก %{total} ไฟล์"
 info.searching:
   en: Searching… %{scanned}
-  zh-TW: 搜尋中… %{scanned}
-  zh-CN: 正在搜索… %{scanned}
   de: Suche läuft… %{scanned}
   es: Buscando… %{scanned}
   pt-BR: Pesquisando… %{scanned}
@@ -1469,8 +1227,6 @@ info.searching:
   th: "กำลังค้นหา… %{scanned}"
 info.truncated:
   en: "Too many results; narrow the search"
-  zh-TW: "結果太多，請縮小範圍"
-  zh-CN: "结果太多，请缩小范围"
   de: Zu viele Ergebnisse; Suche eingrenzen
   es: Demasiados resultados; acote la búsqueda
   pt-BR: Resultados demais; refine a pesquisa
@@ -1481,8 +1237,6 @@ info.truncated:
   th: "ผลลัพธ์มากเกินไป โปรดจำกัดการค้นหาให้แคบลง"
 info.unreadable_one:
   en: "1 folder couldn't be read"
-  zh-TW: "%{count} 個資料夾無法讀取"
-  zh-CN: "%{count} 个文件夹无法读取"
   de: 1 Ordner konnte nicht gelesen werden
   es: No se pudo leer 1 carpeta
   pt-BR: 1 pasta não pôde ser lida
@@ -1493,8 +1247,6 @@ info.unreadable_one:
   th: "อ่านโฟลเดอร์ไม่ได้ 1 โฟลเดอร์"
 info.unreadable_other:
   en: "%{count} folders couldn't be read"
-  zh-TW: "%{count} 個資料夾無法讀取"
-  zh-CN: "%{count} 个文件夹无法读取"
   de: "%{count} Ordner konnten nicht gelesen werden"
   es: No se pudieron leer %{count} carpetas
   pt-BR: "%{count} pastas não puderam ser lidas"
@@ -1505,8 +1257,6 @@ info.unreadable_other:
   th: "อ่านโฟลเดอร์ไม่ได้ %{count} โฟลเดอร์"
 info.filtered:
   en: "%{shown} of %{total} items match"
-  zh-TW: 符合 %{shown} 個，共 %{total} 個項目
-  zh-CN: 匹配 %{shown} 个，共 %{total} 个项目
   de: "%{shown} von %{total} Elementen passen"
   es: "%{shown} de %{total} elementos coinciden"
   pt-BR: "%{shown} de %{total} itens correspondem"
@@ -1517,8 +1267,6 @@ info.filtered:
   th: "ตรงกัน %{shown} จาก %{total} รายการ"
 info.items_one:
   en: "1 item"
-  zh-TW: "%{count} 個項目"
-  zh-CN: "%{count} 个项目"
   de: 1 Element
   es: 1 elemento
   pt-BR: 1 item
@@ -1529,8 +1277,6 @@ info.items_one:
   th: "1 รายการ"
 info.items_other:
   en: "%{count} items"
-  zh-TW: "%{count} 個項目"
-  zh-CN: "%{count} 个项目"
   de: "%{count} Elemente"
   es: "%{count} elementos"
   pt-BR: "%{count} itens"
@@ -1541,8 +1287,6 @@ info.items_other:
   th: "%{count} รายการ"
 time.today:
   en: "Today %{time}"
-  zh-TW: 今天 %{time}
-  zh-CN: 今天 %{time}
   de: Heute %{time}
   es: Hoy %{time}
   pt-BR: Hoje %{time}
@@ -1553,8 +1297,6 @@ time.today:
   th: "วันนี้ %{time}"
 time.yesterday:
   en: "Yesterday %{time}"
-  zh-TW: 昨天 %{time}
-  zh-CN: 昨天 %{time}
   de: Gestern %{time}
   es: Ayer %{time}
   pt-BR: Ontem %{time}
@@ -1565,8 +1307,6 @@ time.yesterday:
   th: "เมื่อวาน %{time}"
 time.this_year:
   en: "%{month}/%{day}"
-  zh-TW: "%{month} 月 %{day} 日"
-  zh-CN: "%{month}月%{day}日"
   de: "%{day}.%{month}."
   es: "%{day}/%{month}"
   pt-BR: "%{day}/%{month}"
@@ -1577,8 +1317,6 @@ time.this_year:
   th: "%{day}/%{month}"
 time.date:
   en: "%{year}/%{month}/%{day}"
-  zh-TW: "%{year}/%{month}/%{day}"
-  zh-CN: "%{year}/%{month}/%{day}"
   de: "%{day}.%{month}.%{year}"
   es: "%{day}/%{month}/%{year}"
   pt-BR: "%{day}/%{month}/%{year}"
@@ -1589,8 +1327,6 @@ time.date:
   th: "%{day}/%{month}/%{year}"
 path.edit_tip:
   en: Click to type a path (Ctrl+L)
-  zh-TW: 按一下以輸入路徑（Ctrl+L）
-  zh-CN: 单击以输入路径（Ctrl+L）
   de: Klicken, um einen Pfad einzugeben (Strg+L)
   es: Haga clic para escribir una ruta (Ctrl+L)
   pt-BR: Clique para digitar um caminho (Ctrl+L)
@@ -1601,8 +1337,6 @@ path.edit_tip:
   th: "คลิกเพื่อพิมพ์พาธ (Ctrl+L)"
 path.no_folders:
   en: No folders
-  zh-TW: 沒有資料夾
-  zh-CN: 没有文件夹
   de: Keine Ordner
   es: Sin carpetas
   pt-BR: Nenhuma pasta
@@ -1613,8 +1347,6 @@ path.no_folders:
   th: "ไม่มีโฟลเดอร์"
 path.history:
   en: Recent locations
-  zh-TW: 最近的位置
-  zh-CN: 最近的位置
   de: Zuletzt besuchte Orte
   es: Ubicaciones recientes
   pt-BR: Locais recentes
@@ -1625,8 +1357,6 @@ path.history:
   th: "ตำแหน่งล่าสุด"
 path.no_history:
   en: No recent locations
-  zh-TW: 沒有最近的位置
-  zh-CN: 没有最近的位置
   de: Keine zuletzt besuchten Orte
   es: Sin ubicaciones recientes
   pt-BR: Nenhum local recente
@@ -1637,8 +1367,6 @@ path.no_history:
   th: "ไม่มีตำแหน่งล่าสุด"
 path.suggest_hint:
   en: "↑↓ choose · Tab complete · Enter go"
-  zh-TW: ↑↓ 選擇 · Tab 補完 · Enter 前往
-  zh-CN: ↑↓ 选择 · Tab 补全 · Enter 前往
   de: "↑↓ wählen · Tab vervollständigen · Eingabe öffnen"
   es: "↑↓ elegir · Tab completar · Intro ir"
   pt-BR: "↑↓ escolher · Tab completar · Enter ir"
@@ -1649,8 +1377,6 @@ path.suggest_hint:
   th: "↑↓ เลือก · Tab เติมให้ครบ · Enter ไป"
 group.today:
   en: Today
-  zh-TW: 今天
-  zh-CN: 今天
   de: Heute
   es: Hoy
   pt-BR: Hoje
@@ -1661,8 +1387,6 @@ group.today:
   th: "วันนี้"
 group.yesterday:
   en: Yesterday
-  zh-TW: 昨天
-  zh-CN: 昨天
   de: Gestern
   es: Ayer
   pt-BR: Ontem
@@ -1673,8 +1397,6 @@ group.yesterday:
   th: "เมื่อวาน"
 group.this_week:
   en: Earlier this week
-  zh-TW: 本週稍早
-  zh-CN: 本周早些时候
   de: Früher in dieser Woche
   es: Anteriores de esta semana
   pt-BR: Início desta semana
@@ -1685,8 +1407,6 @@ group.this_week:
   th: "ก่อนหน้านี้ในสัปดาห์นี้"
 group.last_week:
   en: Last week
-  zh-TW: 上週
-  zh-CN: 上周
   de: Letzte Woche
   es: La semana pasada
   pt-BR: Semana passada
@@ -1697,8 +1417,6 @@ group.last_week:
   th: "สัปดาห์ที่แล้ว"
 group.this_month:
   en: Earlier this month
-  zh-TW: 本月稍早
-  zh-CN: 本月早些时候
   de: Früher in diesem Monat
   es: Anteriores de este mes
   pt-BR: Início deste mês
@@ -1709,8 +1427,6 @@ group.this_month:
   th: "ก่อนหน้านี้ในเดือนนี้"
 group.last_month:
   en: Last month
-  zh-TW: 上個月
-  zh-CN: 上个月
   de: Letzter Monat
   es: El mes pasado
   pt-BR: Mês passado
@@ -1721,8 +1437,6 @@ group.last_month:
   th: "เดือนที่แล้ว"
 group.this_year:
   en: Earlier this year
-  zh-TW: 今年稍早
-  zh-CN: 今年早些时候
   de: Früher in diesem Jahr
   es: Anteriores de este año
   pt-BR: Início deste ano
@@ -1733,8 +1447,6 @@ group.this_year:
   th: "ก่อนหน้านี้ในปีนี้"
 group.year:
   en: "%{year}"
-  zh-TW: "%{year} 年"
-  zh-CN: "%{year}年"
   de: "%{year}"
   es: "%{year}"
   pt-BR: "%{year}"
@@ -1745,8 +1457,6 @@ group.year:
   th: "%{year}"
 group.future:
   en: In the future
-  zh-TW: 未來
-  zh-CN: 未来
   de: In der Zukunft
   es: En el futuro
   pt-BR: No futuro
@@ -1757,8 +1467,6 @@ group.future:
   th: "ในอนาคต"
 group.unknown:
   en: Unknown
-  zh-TW: 不明
-  zh-CN: 未知
   de: Unbekannt
   es: Desconocido
   pt-BR: Desconhecido
@@ -1769,8 +1477,6 @@ group.unknown:
   th: "ไม่ทราบ"
 group.other:
   en: Other
-  zh-TW: 其他
-  zh-CN: 其他
   de: Andere
   es: Otros
   pt-BR: Outros
@@ -1781,8 +1487,6 @@ group.other:
   th: "อื่นๆ"
 group.no_extension:
   en: No extension
-  zh-TW: 沒有副檔名
-  zh-CN: 无扩展名
   de: Keine Erweiterung
   es: Sin extensión
   pt-BR: Sem extensão
@@ -1793,8 +1497,6 @@ group.no_extension:
   th: "ไม่มีนามสกุล"
 group.no_attributes:
   en: No attributes
-  zh-TW: 沒有屬性
-  zh-CN: 无属性
   de: Keine Attribute
   es: Sin atributos
   pt-BR: Sem atributos
@@ -1805,8 +1507,6 @@ group.no_attributes:
   th: "ไม่มีแอตทริบิวต์"
 group.size_empty:
   en: Empty (0 KB)
-  zh-TW: 空的（0 KB）
-  zh-CN: 空（0 KB）
   de: Leer (0 KB)
   es: Vacío (0 KB)
   pt-BR: Vazio (0 KB)
@@ -1817,8 +1517,6 @@ group.size_empty:
   th: "ว่างเปล่า (0 KB)"
 group.size_tiny:
   en: Tiny (0 – 16 KB)
-  zh-TW: 極小（0 – 16 KB）
-  zh-CN: 微小（0 – 16 KB）
   de: Winzig (0 – 16 KB)
   es: Diminuto (0 – 16 KB)
   pt-BR: Minúsculo (0 – 16 KB)
@@ -1829,8 +1527,6 @@ group.size_tiny:
   th: "เล็กมาก (0 – 16 KB)"
 group.size_small:
   en: Small (16 KB – 1 MB)
-  zh-TW: 小（16 KB – 1 MB）
-  zh-CN: 小（16 KB – 1 MB）
   de: Klein (16 KB – 1 MB)
   es: Pequeño (16 KB – 1 MB)
   pt-BR: Pequeno (16 KB – 1 MB)
@@ -1841,8 +1537,6 @@ group.size_small:
   th: "เล็ก (16 KB – 1 MB)"
 group.size_medium:
   en: Medium (1 – 128 MB)
-  zh-TW: 中（1 – 128 MB）
-  zh-CN: 中（1 – 128 MB）
   de: Mittel (1 – 128 MB)
   es: Mediano (1 – 128 MB)
   pt-BR: Médio (1 – 128 MB)
@@ -1853,8 +1547,6 @@ group.size_medium:
   th: "กลาง (1 – 128 MB)"
 group.size_large:
   en: Large (128 MB – 1 GB)
-  zh-TW: 大（128 MB – 1 GB）
-  zh-CN: 大（128 MB – 1 GB）
   de: Groß (128 MB – 1 GB)
   es: Grande (128 MB – 1 GB)
   pt-BR: Grande (128 MB – 1 GB)
@@ -1865,8 +1557,6 @@ group.size_large:
   th: "ใหญ่ (128 MB – 1 GB)"
 group.size_huge:
   en: Huge (1 – 4 GB)
-  zh-TW: 非常大（1 – 4 GB）
-  zh-CN: 特大（1 – 4 GB）
   de: Riesig (1 – 4 GB)
   es: Enorme (1 – 4 GB)
   pt-BR: Enorme (1 – 4 GB)
@@ -1877,8 +1567,6 @@ group.size_huge:
   th: "ใหญ่มาก (1 – 4 GB)"
 group.size_gigantic:
   en: Gigantic (> 4 GB)
-  zh-TW: 巨大（超過 4 GB）
-  zh-CN: 巨大（超过 4 GB）
   de: Gigantisch (> 4 GB)
   es: Gigantesco (> 4 GB)
   pt-BR: Gigante (> 4 GB)
@@ -1889,8 +1577,6 @@ group.size_gigantic:
   th: "ใหญ่มหึมา (> 4 GB)"
 info.hidden:
   en: "%{count} hidden (Ctrl+H to show)"
-  zh-TW: 另有 %{count} 個隱藏（Ctrl+H 顯示）
-  zh-CN: 另有 %{count} 个隐藏项（Ctrl+H 显示）
   de: "%{count} ausgeblendet (Strg+H zum Anzeigen)"
   es: "%{count} ocultos (Ctrl+H para mostrar)"
   pt-BR: "%{count} ocultos (Ctrl+H para mostrar)"
@@ -1901,8 +1587,6 @@ info.hidden:
   th: "ซ่อนอยู่ %{count} รายการ (กด Ctrl+H เพื่อแสดง)"
 info.hidden_short:
   en: "%{count} hidden"
-  zh-TW: "%{count} 個隱藏"
-  zh-CN: "%{count} 个隐藏项"
   de: "%{count} ausgeblendet"
   es: "%{count} ocultos"
   pt-BR: "%{count} ocultos"
@@ -1913,8 +1597,6 @@ info.hidden_short:
   th: "ซ่อนอยู่ %{count} รายการ"
 info.size_files:
   en: "%{size} in files"
-  zh-TW: "檔案共 %{size}"
-  zh-CN: "文件共 %{size}"
   de: "%{size} in Dateien"
   es: "%{size} en archivos"
   pt-BR: "%{size} em arquivos"
@@ -1925,8 +1607,6 @@ info.size_files:
   th: "%{size} ในไฟล์"
 info.size_total:
   en: "%{size} with subfolders"
-  zh-TW: "含子資料夾共 %{size}"
-  zh-CN: "含子文件夹共 %{size}"
   de: "%{size} mit Unterordnern"
   es: "%{size} con subcarpetas"
   pt-BR: "%{size} com subpastas"
@@ -1937,8 +1617,6 @@ info.size_total:
   th: "%{size} รวมโฟลเดอร์ย่อย"
 info.size_show:
   en: Show the folder's size
-  zh-TW: 顯示資料夾大小
-  zh-CN: 显示文件夹大小
   de: Ordnergröße anzeigen
   es: Mostrar el tamaño de la carpeta
   pt-BR: Mostrar o tamanho da pasta
@@ -1949,8 +1627,6 @@ info.size_show:
   th: "แสดงขนาดของโฟลเดอร์"
 info.size_hide:
   en: Hide the folder's size
-  zh-TW: 隱藏資料夾大小
-  zh-CN: 隐藏文件夹大小
   de: Ordnergröße ausblenden
   es: Ocultar el tamaño de la carpeta
   pt-BR: Ocultar o tamanho da pasta
@@ -1961,8 +1637,6 @@ info.size_hide:
   th: "ซ่อนขนาดของโฟลเดอร์"
 info.loading:
   en: Loading…
-  zh-TW: 載入中…
-  zh-CN: 正在加载…
   de: Wird geladen…
   es: Cargando…
   pt-BR: Carregando…
@@ -1974,8 +1648,6 @@ info.loading:
 # ─── List
 col.name:
   en: Name
-  zh-TW: 名稱
-  zh-CN: 名称
   de: Name
   es: Nombre
   pt-BR: Nome
@@ -1986,8 +1658,6 @@ col.name:
   th: "ชื่อ"
 col.location:
   en: Location
-  zh-TW: 位置
-  zh-CN: 位置
   de: Ort
   es: Ubicación
   pt-BR: Local
@@ -1998,8 +1668,6 @@ col.location:
   th: "ตำแหน่งที่ตั้ง"
 col.created:
   en: Date created
-  zh-TW: 建立日期
-  zh-CN: 创建日期
   de: Erstellungsdatum
   es: Fecha de creación
   pt-BR: Data de criação
@@ -2010,8 +1678,6 @@ col.created:
   th: "วันที่สร้าง"
 col.modified:
   en: Date modified
-  zh-TW: 修改日期
-  zh-CN: 修改日期
   de: Änderungsdatum
   es: Fecha de modificación
   pt-BR: Data de modificação
@@ -2022,8 +1688,6 @@ col.modified:
   th: "วันที่แก้ไข"
 col.type:
   en: Type
-  zh-TW: 類型
-  zh-CN: 类型
   de: Typ
   es: Tipo
   pt-BR: Tipo
@@ -2034,8 +1698,6 @@ col.type:
   th: "ชนิด"
 col.size:
   en: Size
-  zh-TW: 大小
-  zh-CN: 大小
   de: Größe
   es: Tamaño
   pt-BR: Tamanho
@@ -2046,8 +1708,6 @@ col.size:
   th: "ขนาด"
 col.extension:
   en: Extension
-  zh-TW: 副檔名
-  zh-CN: 扩展名
   de: Erweiterung
   es: Extensión
   pt-BR: Extensão
@@ -2058,8 +1718,6 @@ col.extension:
   th: "นามสกุล"
 col.attributes:
   en: Attributes
-  zh-TW: 屬性
-  zh-CN: 属性
   de: Attribute
   es: Atributos
   pt-BR: Atributos
@@ -2071,8 +1729,6 @@ col.attributes:
 # The same column on Linux, where it shows the Unix permissions (rwxr-xr-x).
 col.permissions:
   en: Permissions
-  zh-TW: 權限
-  zh-CN: 权限
   de: Berechtigungen
   es: Permisos
   pt-BR: Permissões
@@ -2083,8 +1739,6 @@ col.permissions:
   th: "สิทธิ์"
 col.link_target:
   en: Link target
-  zh-TW: 連結目標
-  zh-CN: 链接目标
   de: Linkziel
   es: Destino del vínculo
   pt-BR: Destino do link
@@ -2095,8 +1749,6 @@ col.link_target:
   th: "เป้าหมายของลิงก์"
 col.dimensions:
   en: Dimensions
-  zh-TW: 影像尺寸
-  zh-CN: 图像尺寸
   de: Abmessungen
   es: Dimensiones
   pt-BR: Dimensões
@@ -2107,8 +1759,6 @@ col.dimensions:
   th: "ขนาดภาพ"
 col.sort_hint:
   en: "Shift+click to also sort by this"
-  zh-TW: "Shift+按一下：同時依此排序"
-  zh-CN: "Shift+单击：同时按此排序"
   de: Umschalt+Klick, um auch danach zu sortieren
   es: Mayús+clic para ordenar también por esta
   pt-BR: Shift+clique para ordenar também por esta
@@ -2119,8 +1769,6 @@ col.sort_hint:
   th: "กด Shift ค้างแล้วคลิกเพื่อเรียงลำดับตามคอลัมน์นี้ด้วย"
 list.here:
   en: (this folder)
-  zh-TW: "（這個資料夾）"
-  zh-CN: （当前文件夹）
   de: "(dieser Ordner)"
   es: "(esta carpeta)"
   pt-BR: "(esta pasta)"
@@ -2131,8 +1779,6 @@ list.here:
   th: "(โฟลเดอร์นี้)"
 list.search_prompt:
   en: "Type a name to search this folder and its subfolders"
-  zh-TW: "輸入名稱搜尋這個資料夾與子資料夾"
-  zh-CN: "输入名称搜索此文件夹及其子文件夹"
   de: Namen eingeben, um diesen Ordner und seine Unterordner zu durchsuchen
   es: Escriba un nombre para buscar en esta carpeta y sus subcarpetas
   pt-BR: Digite um nome para pesquisar nesta pasta e nas subpastas
@@ -2143,8 +1789,6 @@ list.search_prompt:
   th: "พิมพ์ชื่อเพื่อค้นหาในโฟลเดอร์นี้และโฟลเดอร์ย่อย"
 list.search_in_prompt:
   en: "Type a name to search %{name} and its subfolders"
-  zh-TW: "輸入名稱搜尋 %{name} 與子資料夾"
-  zh-CN: "输入名称搜索 %{name} 及其子文件夹"
   de: Namen eingeben, um %{name} und seine Unterordner zu durchsuchen
   es: Escriba un nombre para buscar en %{name} y sus subcarpetas
   pt-BR: Digite um nome para pesquisar em %{name} e nas subpastas
@@ -2155,8 +1799,6 @@ list.search_in_prompt:
   th: "พิมพ์ชื่อเพื่อค้นหาใน %{name} และโฟลเดอร์ย่อย"
 list.no_match:
   en: No matching items
-  zh-TW: 沒有符合的項目
-  zh-CN: 没有匹配的项目
   de: Keine passenden Elemente
   es: No hay elementos coincidentes
   pt-BR: Nenhum item correspondente
@@ -2167,8 +1809,6 @@ list.no_match:
   th: "ไม่มีรายการที่ตรงกัน"
 list.similar:
   en: Similar results
-  zh-TW: 相近結果
-  zh-CN: 相近结果
   de: Ähnliche Ergebnisse
   es: Resultados similares
   pt-BR: Resultados semelhantes
@@ -2179,8 +1819,6 @@ list.similar:
   th: "ผลลัพธ์ที่คล้ายกัน"
 list.similar_only:
   en: No exact matches; showing similar results
-  zh-TW: 沒有完全符合的項目，改為顯示相近結果
-  zh-CN: 没有完全匹配的项目，改为显示相近结果
   de: Keine genauen Treffer, ähnliche Ergebnisse werden angezeigt
   es: No hay coincidencias exactas; se muestran resultados similares
   pt-BR: Nenhuma correspondência exata; mostrando resultados semelhantes
@@ -2191,8 +1829,6 @@ list.similar_only:
   th: "ไม่มีรายการที่ตรงทั้งหมด แสดงผลลัพธ์ที่คล้ายกัน"
 list.searching:
   en: Searching…
-  zh-TW: 搜尋中…
-  zh-CN: 正在搜索…
   de: Suche läuft…
   es: Buscando…
   pt-BR: Pesquisando…
@@ -2203,8 +1839,6 @@ list.searching:
   th: "กำลังค้นหา…"
 list.searching_contents:
   en: Searching file contents…
-  zh-TW: 正在搜尋檔案內容…
-  zh-CN: 正在搜索文件内容…
   de: Dateiinhalte werden durchsucht…
   es: Buscando en el contenido de los archivos…
   pt-BR: Pesquisando no conteúdo dos arquivos…
@@ -2215,8 +1849,6 @@ list.searching_contents:
   th: "กำลังค้นหาเนื้อหาของไฟล์…"
 list.no_filter_match:
   en: No items match the filter
-  zh-TW: 沒有符合篩選的項目
-  zh-CN: 没有符合筛选条件的项目
   de: Keine Elemente entsprechen dem Filter
   es: Ningún elemento coincide con el filtro
   pt-BR: Nenhum item corresponde ao filtro
@@ -2227,8 +1859,6 @@ list.no_filter_match:
   th: "ไม่มีรายการที่ตรงกับตัวกรอง"
 list.no_filter_hint:
   en: Press Esc to clear the filter
-  zh-TW: 按 Esc 清除篩選
-  zh-CN: 按 Esc 清除筛选
   de: Esc drücken, um den Filter zu löschen
   es: Presione Esc para borrar el filtro
   pt-BR: Pressione Esc para limpar o filtro
@@ -2239,8 +1869,6 @@ list.no_filter_hint:
   th: "กด Esc เพื่อล้างตัวกรอง"
 list.empty:
   en: This folder is empty
-  zh-TW: 這個資料夾是空的
-  zh-CN: 此文件夹为空
   de: Dieser Ordner ist leer
   es: Esta carpeta está vacía
   pt-BR: Esta pasta está vazia
@@ -2251,8 +1879,6 @@ list.empty:
   th: "โฟลเดอร์นี้ว่างเปล่า"
 list.blank_disc:
   en: This disc is blank
-  zh-TW: 這張光碟是空白的
-  zh-CN: 这张光盘是空白的
   de: Diese Disc ist leer
   es: Este disco está en blanco
   pt-BR: Este disco está em branco
@@ -2263,8 +1889,6 @@ list.blank_disc:
   th: "ดิสก์นี้ว่างเปล่า"
 list.blank_disc_hint:
   en: omArke can't burn discs yet.
-  zh-TW: Arke 還不能燒錄光碟。
-  zh-CN: Arke 暂时还不能刻录光盘。
   de: Arke kann noch keine Discs brennen.
   es: Arke todavía no puede grabar discos.
   pt-BR: O Arke ainda não consegue gravar discos.
@@ -2275,8 +1899,6 @@ list.blank_disc_hint:
   th: "Arke ยังไม่สามารถเขียนดิสก์ได้"
 list.burn_in_explorer:
   en: Burn with File Explorer
-  zh-TW: 用檔案總管燒錄
-  zh-CN: 用文件资源管理器刻录
   de: Mit Datei-Explorer brennen
   es: Grabar con el Explorador de archivos
   pt-BR: Gravar com o Explorador de Arquivos
@@ -2287,8 +1909,6 @@ list.burn_in_explorer:
   th: "เขียนดิสก์ด้วย File Explorer"
 list.no_shares:
   en: No shared folders
-  zh-TW: 沒有共用資料夾
-  zh-CN: 没有共享文件夹
   de: Keine freigegebenen Ordner
   es: No hay carpetas compartidas
   pt-BR: Nenhuma pasta compartilhada
@@ -2299,8 +1919,6 @@ list.no_shares:
   th: "ไม่มีโฟลเดอร์ที่แชร์"
 list.empty_hint:
   en: Drag files here, or press Ctrl+Shift+N for a new folder
-  zh-TW: 把檔案拖進來，或按 Ctrl+Shift+N 新增資料夾
-  zh-CN: 将文件拖到这里，或按 Ctrl+Shift+N 新建文件夹
   de: Dateien hierher ziehen oder Strg+Umschalt+N für einen neuen Ordner drücken
   es: Arrastre archivos aquí o presione Ctrl+Shift+N para crear una carpeta
   pt-BR: Arraste arquivos para cá ou pressione Ctrl+Shift+N para uma nova pasta
@@ -2311,8 +1929,6 @@ list.empty_hint:
   th: "ลากไฟล์มาวางที่นี่ หรือกด Ctrl+Shift+N เพื่อสร้างโฟลเดอร์ใหม่"
 list.failed_title:
   en: "Couldn't open “%{name}”"
-  zh-TW: 無法開啟「%{name}」
-  zh-CN: 无法打开“%{name}”
   de: "„%{name}“ konnte nicht geöffnet werden"
   es: No se pudo abrir “%{name}”
   pt-BR: Não foi possível abrir “%{name}”
@@ -2323,8 +1939,6 @@ list.failed_title:
   th: "ไม่สามารถเปิด “%{name}”"
 list.failed_edit:
   en: Edit path (Ctrl+L)
-  zh-TW: 修改路徑（Ctrl+L）
-  zh-CN: 编辑路径（Ctrl+L）
   de: Pfad bearbeiten (Strg+L)
   es: Editar ruta (Ctrl+L)
   pt-BR: Editar caminho (Ctrl+L)
@@ -2337,8 +1951,6 @@ list.failed_edit:
 # permission prompt, as File Explorer's Continue does (#1085). Also the error toast's button.
 list.get_access:
   en: "Get access permanently…"
-  zh-TW: "永久取得存取權…"
-  zh-CN: "永久获取访问权限…"
   de: "Dauerhaft Zugriff erhalten…"
   es: "Obtener acceso permanente…"
   pt-BR: "Obter acesso permanente…"
@@ -2349,8 +1961,6 @@ list.get_access:
   th: "รับสิทธิ์เข้าถึงแบบถาวร…"
 list.access_title:
   en: "You need permission to open “%{name}”"
-  zh-TW: 需要權限才能開啟「%{name}」
-  zh-CN: 需要权限才能打开“%{name}”
   de: "Zum Öffnen von „%{name}“ ist eine Berechtigung nötig"
   es: "Necesitas permiso para abrir “%{name}”"
   pt-BR: "Você precisa de permissão para abrir “%{name}”"
@@ -2361,8 +1971,6 @@ list.access_title:
   th: "ต้องมีสิทธิ์จึงจะเปิด “%{name}” ได้"
 list.access_continue:
   en: Continue
-  zh-TW: 繼續
-  zh-CN: 继续
   de: Fortsetzen
   es: Continuar
   pt-BR: Continuar
@@ -2373,8 +1981,6 @@ list.access_continue:
   th: ดำเนินการต่อ
 list.access_body:
   en: "You don't have access to this folder yet. Continue to get access to it permanently; Windows asks for administrator approval first."
-  zh-TW: 你目前沒有這個資料夾的存取權限。按「繼續」可以永久取得存取權，Windows 會先要求系統管理員確認。
-  zh-CN: 你当前没有此文件夹的访问权限。点击“继续”可以永久获取访问权限，Windows 会先要求管理员确认。
   de: "Sie haben noch keinen Zugriff auf diesen Ordner. Mit „Fortsetzen“ erhalten Sie dauerhaft Zugriff; Windows fragt zuerst nach Administratorrechten."
   es: "Aún no tienes acceso a esta carpeta. Pulsa Continuar para obtener acceso permanente; Windows pedirá antes permiso de administrador."
   pt-BR: "Você ainda não tem acesso a esta pasta. Clique em Continuar para obter acesso permanente; o Windows pede permissão de administrador antes."
@@ -2385,8 +1991,6 @@ list.access_body:
   th: คุณยังไม่มีสิทธิ์เข้าถึงโฟลเดอร์นี้ กด “ดำเนินการต่อ” เพื่อรับสิทธิ์เข้าถึงแบบถาวร โดย Windows จะขอสิทธิ์ผู้ดูแลระบบก่อน
 list.cannot_show:
   en: This location can't be shown
-  zh-TW: 無法顯示這個位置
-  zh-CN: 无法显示此位置
   de: Dieser Ort kann nicht angezeigt werden
   es: No se puede mostrar esta ubicación
   pt-BR: Este local não pode ser exibido
@@ -2397,8 +2001,6 @@ list.cannot_show:
   th: "ไม่สามารถแสดงตำแหน่งนี้ได้"
 preview.encoding:
   en: Encoding
-  zh-TW: 編碼
-  zh-CN: 编码
   de: Codierung
   es: Codificación
   pt-BR: Codificação
@@ -2409,8 +2011,6 @@ preview.encoding:
   th: "การเข้ารหัส"
 preview.encoding_legacy:
   en: System default (ANSI)
-  zh-TW: 系統預設（Big5 等）
-  zh-CN: 系统默认（GBK 等）
   de: Systemstandard (ANSI)
   es: Predeterminada del sistema (ANSI)
   pt-BR: Padrão do sistema (ANSI)
@@ -2421,8 +2021,6 @@ preview.encoding_legacy:
   th: "ค่าเริ่มต้นของระบบ (ANSI)"
 preview.archive_summary:
   en: "%{files}, %{dirs} · %{size} unpacked"
-  zh-TW: "%{files}、%{dirs} · 解開後 %{size}"
-  zh-CN: "%{files}、%{dirs} · 解压后 %{size}"
   de: "%{files}, %{dirs} · %{size} entpackt"
   es: "%{files}, %{dirs} · %{size} descomprimido"
   pt-BR: "%{files}, %{dirs} · %{size} descompactados"
@@ -2433,8 +2031,6 @@ preview.archive_summary:
   th: "%{files}, %{dirs} · %{size} เมื่อแตกไฟล์"
 preview.archive_partial:
   en: " (first part only)"
-  zh-TW: "（只讀取了開頭部分）"
-  zh-CN: "（仅读取了开头部分）"
   de: " (nur der erste Teil)"
   es: " (solo la primera parte)"
   pt-BR: " (somente a primeira parte)"
@@ -2445,8 +2041,6 @@ preview.archive_partial:
   th: " (เฉพาะส่วนแรก)"
 preview.more_unknown:
   en: More items not shown
-  zh-TW: 還有更多項目沒有列出
-  zh-CN: 还有更多项目未列出
   de: Weitere Elemente werden nicht angezeigt
   es: No se muestran más elementos
   pt-BR: Mais itens não exibidos
@@ -2457,8 +2051,6 @@ preview.more_unknown:
   th: "ไม่ได้แสดงรายการเพิ่มเติม"
 preview.taken:
   en: Taken
-  zh-TW: 拍攝時間
-  zh-CN: 拍摄时间
   de: Aufgenommen
   es: Fecha de captura
   pt-BR: Tirada em
@@ -2469,8 +2061,6 @@ preview.taken:
   th: "ถ่ายเมื่อ"
 preview.camera:
   en: Camera
-  zh-TW: 相機
-  zh-CN: 相机
   de: Kamera
   es: Cámara
   pt-BR: Câmera
@@ -2481,8 +2071,6 @@ preview.camera:
   th: "กล้อง"
 preview.lens:
   en: Lens
-  zh-TW: 鏡頭
-  zh-CN: 镜头
   de: Objektiv
   es: Objetivo
   pt-BR: Lente
@@ -2493,8 +2081,6 @@ preview.lens:
   th: "เลนส์"
 preview.exposure:
   en: Exposure
-  zh-TW: 曝光
-  zh-CN: 曝光
   de: Belichtung
   es: Exposición
   pt-BR: Exposição
@@ -2505,8 +2091,6 @@ preview.exposure:
   th: "การรับแสง"
 preview.range:
   en: "%{from} – %{to}"
-  zh-TW: "%{from} ～ %{to}"
-  zh-CN: "%{from} 至 %{to}"
   de: "%{from} – %{to}"
   es: "%{from} – %{to}"
   pt-BR: "%{from} – %{to}"
@@ -2517,8 +2101,6 @@ preview.range:
   th: "%{from} – %{to}"
 preview.selected_one:
   en: "1 item selected"
-  zh-TW: "已選取 %{count} 項"
-  zh-CN: "已选择 %{count} 项"
   de: 1 Element ausgewählt
   es: 1 elemento seleccionado
   pt-BR: 1 item selecionado
@@ -2529,8 +2111,6 @@ preview.selected_one:
   th: "เลือก 1 รายการ"
 preview.selected_other:
   en: "%{count} items selected"
-  zh-TW: "已選取 %{count} 項"
-  zh-CN: "已选择 %{count} 项"
   de: "%{count} Elemente ausgewählt"
   es: "%{count} elementos seleccionados"
   pt-BR: "%{count} itens selecionados"
@@ -2541,8 +2121,6 @@ preview.selected_other:
   th: "เลือก %{count} รายการ"
 preview.selected_parts:
   en: "%{files}, %{dirs}"
-  zh-TW: "%{files}、%{dirs}"
-  zh-CN: "%{files}、%{dirs}"
   de: "%{files}, %{dirs}"
   es: "%{files}, %{dirs}"
   pt-BR: "%{files}, %{dirs}"
@@ -2553,8 +2131,6 @@ preview.selected_parts:
   th: "%{files}, %{dirs}"
 preview.files_only_one:
   en: "1 file"
-  zh-TW: "%{count} 個檔案"
-  zh-CN: "%{count} 个文件"
   de: 1 Datei
   es: 1 archivo
   pt-BR: 1 arquivo
@@ -2565,8 +2141,6 @@ preview.files_only_one:
   th: "1 ไฟล์"
 preview.files_only_other:
   en: "%{count} files"
-  zh-TW: "%{count} 個檔案"
-  zh-CN: "%{count} 个文件"
   de: "%{count} Dateien"
   es: "%{count} archivos"
   pt-BR: "%{count} arquivos"
@@ -2577,8 +2151,6 @@ preview.files_only_other:
   th: "%{count} ไฟล์"
 preview.dirs_only_one:
   en: "1 folder"
-  zh-TW: "%{count} 個資料夾"
-  zh-CN: "%{count} 个文件夹"
   de: 1 Ordner
   es: 1 carpeta
   pt-BR: 1 pasta
@@ -2589,8 +2161,6 @@ preview.dirs_only_one:
   th: "1 โฟลเดอร์"
 preview.dirs_only_other:
   en: "%{count} folders"
-  zh-TW: "%{count} 個資料夾"
-  zh-CN: "%{count} 个文件夹"
   de: "%{count} Ordner"
   es: "%{count} carpetas"
   pt-BR: "%{count} pastas"
@@ -2601,8 +2171,6 @@ preview.dirs_only_other:
   th: "%{count} โฟลเดอร์"
 preview.total_size:
   en: Total size
-  zh-TW: 總大小
-  zh-CN: 总大小
   de: Gesamtgröße
   es: Tamaño total
   pt-BR: Tamanho total
@@ -2613,8 +2181,6 @@ preview.total_size:
   th: "ขนาดรวม"
 preview.modified_range:
   en: Modified
-  zh-TW: 修改日期
-  zh-CN: 修改日期
   de: Geändert
   es: Modificado
   pt-BR: Modificado
@@ -2625,8 +2191,6 @@ preview.modified_range:
   th: "แก้ไขเมื่อ"
 preview.by_type:
   en: By type
-  zh-TW: 類型
-  zh-CN: 类型
   de: Nach Typ
   es: Por tipo
   pt-BR: Por tipo
@@ -2637,8 +2201,6 @@ preview.by_type:
   th: "ตามชนิด"
 preview.other_types:
   en: "Other types: %{count}"
-  zh-TW: 其他類型 %{count} 項
-  zh-CN: 其他类型 %{count} 项
   de: "Andere Typen: %{count}"
   es: "Otros tipos: %{count}"
   pt-BR: "Outros tipos: %{count}"
@@ -2649,8 +2211,6 @@ preview.other_types:
   th: "ชนิดอื่น: %{count}"
 preview.too_many:
   en: Too many to summarize
-  zh-TW: "項目太多，只顯示數量"
-  zh-CN: "项目太多，只显示数量"
   de: Zu viele für eine Zusammenfassung
   es: Demasiados para resumir
   pt-BR: Itens demais para resumir
@@ -2661,8 +2221,6 @@ preview.too_many:
   th: "มีมากเกินกว่าจะสรุปได้"
 preview.more_items:
   en: "%{count} more"
-  zh-TW: 還有 %{count} 項
-  zh-CN: 还有 %{count} 项
   de: "%{count} weitere"
   es: "%{count} más"
   pt-BR: mais %{count}
@@ -2673,8 +2231,6 @@ preview.more_items:
   th: "อีก %{count} รายการ"
 search.index_network_total_one:
   en: "Network: 1 item"
-  zh-TW: "網路位置 %{count} 項"
-  zh-CN: "网络位置 %{count} 项"
   de: "Netzwerk: 1 Element"
   es: "Red: 1 elemento"
   pt-BR: "Rede: 1 item"
@@ -2685,8 +2241,6 @@ search.index_network_total_one:
   th: "เครือข่าย: 1 รายการ"
 search.index_network_total_other:
   en: "Network: %{count} items"
-  zh-TW: "網路位置 %{count} 項"
-  zh-CN: "网络位置 %{count} 项"
   de: "Netzwerk: %{count} Elemente"
   es: "Red: %{count} elementos"
   pt-BR: "Rede: %{count} itens"
@@ -2697,8 +2251,6 @@ search.index_network_total_other:
   th: "เครือข่าย: %{count} รายการ"
 search.index_network_items_one:
   en: "1 item indexed"
-  zh-TW: "已建立索引 %{count} 項"
-  zh-CN: "已建立索引 %{count} 项"
   de: 1 Element indiziert
   es: 1 elemento indexado
   pt-BR: 1 item indexado
@@ -2709,8 +2261,6 @@ search.index_network_items_one:
   th: "จัดทำดัชนี 1 รายการแล้ว"
 search.index_network_items_other:
   en: "%{count} items indexed"
-  zh-TW: "已建立索引 %{count} 項"
-  zh-CN: "已建立索引 %{count} 项"
   de: "%{count} Elemente indiziert"
   es: "%{count} elementos indexados"
   pt-BR: "%{count} itens indexados"
@@ -2721,8 +2271,6 @@ search.index_network_items_other:
   th: "จัดทำดัชนี %{count} รายการแล้ว"
 search.index_network_building:
   en: Indexing…
-  zh-TW: 建立索引中…
-  zh-CN: 正在建立索引…
   de: Wird indiziert…
   es: Indexando…
   pt-BR: Indexando…
@@ -2733,8 +2281,6 @@ search.index_network_building:
   th: "กำลังจัดทำดัชนี…"
 search.index_network_offline:
   en: " (%{count} offline, showing the last results)"
-  zh-TW: "（%{count} 個無法連線，顯示上次的結果）"
-  zh-CN: "（%{count} 个无法连接，显示上次的结果）"
   de: " (%{count} offline, letzte Ergebnisse werden angezeigt)"
   es: " (%{count} sin conexión, se muestran los últimos resultados)"
   pt-BR: " (%{count} offline, mostrando os últimos resultados)"
@@ -2745,8 +2291,6 @@ search.index_network_offline:
   th: " (ออฟไลน์ %{count} รายการ แสดงผลล่าสุด)"
 search.index_network_unreachable:
   en: " (offline, showing the last results)"
-  zh-TW: "（無法連線，顯示上次的結果）"
-  zh-CN: "（无法连接，显示上次的结果）"
   de: " (offline, letzte Ergebnisse werden angezeigt)"
   es: " (sin conexión, se muestran los últimos resultados)"
   pt-BR: " (offline, mostrando os últimos resultados)"
@@ -2757,8 +2301,6 @@ search.index_network_unreachable:
   th: " (ออฟไลน์ แสดงผลล่าสุด)"
 search.index_waiting:
   en: " · Low on resources, updating later"
-  zh-TW: " · 系統資源不足，稍後再更新"
-  zh-CN: " · 系统资源不足，稍后再更新"
   de: " · Wenig Ressourcen, Aktualisierung später"
   es: " · Pocos recursos, se actualizará más tarde"
   pt-BR: " · Poucos recursos, atualizando mais tarde"
@@ -2769,8 +2311,6 @@ search.index_waiting:
   th: " · ทรัพยากรเหลือน้อย จะอัปเดตภายหลัง"
 search.index_partial:
   en: " · Too many folders to follow them all; the rest updates daily"
-  zh-TW: " · 資料夾太多，無法全部即時追蹤；其餘每天更新"
-  zh-CN: " · 文件夹太多，无法全部实时跟踪；其余每天更新"
   de: " · Zu viele Ordner, um alle zu verfolgen; der Rest wird täglich aktualisiert"
   es: " · Demasiadas carpetas para seguirlas todas; el resto se actualiza a diario"
   pt-BR: " · Pastas demais para acompanhar todas; o restante é atualizado diariamente"
@@ -2781,8 +2321,6 @@ search.index_partial:
   th: " · มีโฟลเดอร์มากเกินกว่าจะติดตามได้ทั้งหมด ส่วนที่เหลือจะอัปเดตทุกวัน"
 search.index_network_large:
   en: "Very large: consider adding only the folders you use"
-  zh-TW: "項目很多，建議只加入常用的資料夾"
-  zh-CN: "项目很多，建议只添加常用的文件夹"
   de: "Sehr groß: Fügen Sie besser nur die Ordner hinzu, die Sie nutzen"
   es: "Muy grande: considere agregar solo las carpetas que use"
   pt-BR: "Muito grande: considere adicionar apenas as pastas que você usa"
@@ -2793,8 +2331,6 @@ search.index_network_large:
   th: "ใหญ่มาก: ควรเพิ่มเฉพาะโฟลเดอร์ที่ใช้งาน"
 search.index_network_dormant:
   en: last results; updates after you open it
-  zh-TW: "上次的結果，開啟後才更新"
-  zh-CN: 上次的结果，打开后才更新
   de: Letzte Ergebnisse; wird nach dem Öffnen aktualisiert
   es: últimos resultados; se actualiza al abrirla
   pt-BR: últimos resultados; atualiza depois que você abrir
@@ -2805,8 +2341,6 @@ search.index_network_dormant:
   th: "ผลล่าสุด จะอัปเดตหลังจากที่คุณเปิด"
 search.index_network_waiting:
   en: "Indexed after you open it once"
-  zh-TW: "開啟過一次後才建立索引"
-  zh-CN: "打开过一次后才建立索引"
   de: Wird indiziert, nachdem Sie ihn einmal geöffnet haben
   es: Se indexa después de abrirla una vez
   pt-BR: Indexado depois que você abrir uma vez
@@ -2817,8 +2351,6 @@ search.index_network_waiting:
   th: "จะจัดทำดัชนีหลังจากที่คุณเปิดครั้งแรก"
 props.items_one:
   en: "%{count} item"
-  zh-TW: "%{count} 個項目"
-  zh-CN: "%{count} 个项目"
   de: "%{count} Element"
   es: "%{count} elemento"
   pt-BR: "%{count} item"
@@ -2829,8 +2361,6 @@ props.items_one:
   th: "%{count} รายการ"
 props.items_other:
   en: "%{count} items"
-  zh-TW: "%{count} 個項目"
-  zh-CN: "%{count} 个项目"
   de: "%{count} Elemente"
   es: "%{count} elementos"
   pt-BR: "%{count} itens"
@@ -2841,8 +2371,6 @@ props.items_other:
   th: "%{count} รายการ"
 props.n_files_one:
   en: "%{count} file"
-  zh-TW: "%{count} 個檔案"
-  zh-CN: "%{count} 个文件"
   de: "%{count} Datei"
   es: "%{count} archivo"
   pt-BR: "%{count} arquivo"
@@ -2853,8 +2381,6 @@ props.n_files_one:
   th: "%{count} ไฟล์"
 props.n_files_other:
   en: "%{count} files"
-  zh-TW: "%{count} 個檔案"
-  zh-CN: "%{count} 个文件"
   de: "%{count} Dateien"
   es: "%{count} archivos"
   pt-BR: "%{count} arquivos"
@@ -2865,8 +2391,6 @@ props.n_files_other:
   th: "%{count} ไฟล์"
 props.n_folders_one:
   en: "%{count} folder"
-  zh-TW: "%{count} 個資料夾"
-  zh-CN: "%{count} 个文件夹"
   de: "%{count} Ordner"
   es: "%{count} carpeta"
   pt-BR: "%{count} pasta"
@@ -2877,8 +2401,6 @@ props.n_folders_one:
   th: "%{count} โฟลเดอร์"
 props.n_folders_other:
   en: "%{count} folders"
-  zh-TW: "%{count} 個資料夾"
-  zh-CN: "%{count} 个文件夹"
   de: "%{count} Ordner"
   es: "%{count} carpetas"
   pt-BR: "%{count} pastas"
@@ -2889,8 +2411,6 @@ props.n_folders_other:
   th: "%{count} โฟลเดอร์"
 props.contains:
   en: "%{files}, %{folders}"
-  zh-TW: "%{files}、%{folders}"
-  zh-CN: "%{files}、%{folders}"
   de: "%{files}, %{folders}"
   es: "%{files}, %{folders}"
   pt-BR: "%{files}, %{folders}"
@@ -2901,8 +2421,6 @@ props.contains:
   th: "%{files}, %{folders}"
 props.contains_label:
   en: Contains
-  zh-TW: 內含
-  zh-CN: 包含
   de: Enthält
   es: Contiene
   pt-BR: Contém
@@ -2913,8 +2431,6 @@ props.contains_label:
   th: "ประกอบด้วย"
 props.unreadable_one:
   en: "%{count} item could not be read"
-  zh-TW: "無法讀取 %{count} 個項目"
-  zh-CN: "无法读取 %{count} 个项目"
   de: "%{count} Element konnte nicht gelesen werden"
   es: No se pudo leer %{count} elemento
   pt-BR: "%{count} item não pôde ser lido"
@@ -2925,8 +2441,6 @@ props.unreadable_one:
   th: "อ่าน %{count} รายการไม่ได้"
 props.unreadable_other:
   en: "%{count} items could not be read"
-  zh-TW: "無法讀取 %{count} 個項目"
-  zh-CN: "无法读取 %{count} 个项目"
   de: "%{count} Elemente konnten nicht gelesen werden"
   es: No se pudieron leer %{count} elementos
   pt-BR: "%{count} itens não puderam ser lidos"
@@ -2937,8 +2451,6 @@ props.unreadable_other:
   th: "อ่าน %{count} รายการไม่ได้"
 props.bytes:
   en: "%{size} (%{bytes} bytes)"
-  zh-TW: "%{size}（%{bytes} 位元組）"
-  zh-CN: "%{size}（%{bytes} 字节）"
   de: "%{size} (%{bytes} Bytes)"
   es: "%{size} (%{bytes} bytes)"
   pt-BR: "%{size} (%{bytes} bytes)"
@@ -2949,8 +2461,6 @@ props.bytes:
   th: "%{size} (%{bytes} ไบต์)"
 props.bytes_only:
   en: "%{bytes} bytes"
-  zh-TW: "%{bytes} 位元組"
-  zh-CN: "%{bytes} 字节"
   de: "%{bytes} Bytes"
   es: "%{bytes} bytes"
   pt-BR: "%{bytes} bytes"
@@ -2961,8 +2471,6 @@ props.bytes_only:
   th: "%{bytes} ไบต์"
 props.at_least:
   en: "%{size}, at least"
-  zh-TW: "%{size}，至少"
-  zh-CN: "%{size}，至少"
   de: Mindestens %{size}
   es: "%{size}, como mínimo"
   pt-BR: "%{size}, no mínimo"
@@ -2973,8 +2481,6 @@ props.at_least:
   th: "อย่างน้อย %{size}"
 props.size_on_disk:
   en: Size on disk
-  zh-TW: 磁碟大小
-  zh-CN: 磁盘大小
   de: Größe auf Datenträger
   es: Tamaño en disco
   pt-BR: Tamanho em disco
@@ -2985,8 +2491,6 @@ props.size_on_disk:
   th: "ขนาดบนดิสก์"
 props.accessed:
   en: Date accessed
-  zh-TW: 存取日期
-  zh-CN: 访问日期
   de: Zugriffsdatum
   es: Fecha de último acceso
   pt-BR: Data de acesso
@@ -2997,8 +2501,6 @@ props.accessed:
   th: "วันที่เข้าถึง"
 props.calculating:
   en: Calculating…
-  zh-TW: 計算中…
-  zh-CN: 正在计算…
   de: Wird berechnet…
   es: Calculando…
   pt-BR: Calculando…
@@ -3009,8 +2511,6 @@ props.calculating:
   th: "กำลังคำนวณ…"
 props.stop:
   en: Stop
-  zh-TW: 停止
-  zh-CN: 停止
   de: Beenden
   es: Detener
   pt-BR: Parar
@@ -3021,8 +2521,6 @@ props.stop:
   th: "หยุด"
 props.read_only:
   en: Read-only
-  zh-TW: 唯讀
-  zh-CN: 只读
   de: Schreibgeschützt
   es: Solo lectura
   pt-BR: Somente leitura
@@ -3033,8 +2531,6 @@ props.read_only:
   th: "อ่านอย่างเดียว"
 props.hidden:
   en: Hidden
-  zh-TW: 隱藏
-  zh-CN: 隐藏
   de: Ausgeblendet
   es: Oculto
   pt-BR: Oculto
@@ -3045,8 +2541,6 @@ props.hidden:
   th: "ซ่อน"
 props.attr_failed:
   en: "Could not change the attribute: %{error}"
-  zh-TW: "無法變更屬性：%{error}"
-  zh-CN: "无法更改属性：%{error}"
   de: "Das Attribut konnte nicht geändert werden: %{error}"
   es: "No se pudo cambiar el atributo: %{error}"
   pt-BR: "Não foi possível alterar o atributo: %{error}"
@@ -3057,8 +2551,6 @@ props.attr_failed:
   th: "เปลี่ยนแอตทริบิวต์ไม่สำเร็จ: %{error}"
 props.rename_failed:
   en: "Could not rename: %{error}"
-  zh-TW: "無法重新命名：%{error}"
-  zh-CN: "无法重命名：%{error}"
   de: "Umbenennen nicht möglich: %{error}"
   es: "No se pudo cambiar el nombre: %{error}"
   pt-BR: "Não foi possível renomear: %{error}"
@@ -3069,8 +2561,6 @@ props.rename_failed:
   th: "เปลี่ยนชื่อไม่สำเร็จ: %{error}"
 props.opens_with:
   en: Opens with
-  zh-TW: 開啟方式
-  zh-CN: 打开方式
   de: Öffnet mit
   es: Se abre con
   pt-BR: Abre com
@@ -3081,8 +2571,6 @@ props.opens_with:
   th: "เปิดด้วย"
 props.no_app:
   en: No program
-  zh-TW: 沒有程式
-  zh-CN: 没有程序
   de: Kein Programm
   es: Ningún programa
   pt-BR: Nenhum programa
@@ -3093,8 +2581,6 @@ props.no_app:
   th: "ไม่มีโปรแกรม"
 props.change:
   en: Change…
-  zh-TW: 變更…
-  zh-CN: 更改…
   de: Ändern…
   es: Cambiar…
   pt-BR: Alterar…
@@ -3105,8 +2591,6 @@ props.change:
   th: "เปลี่ยน…"
 props.shortcut_target:
   en: Target
-  zh-TW: 目標
-  zh-CN: 目标
   de: Ziel
   es: Destino
   pt-BR: Destino
@@ -3117,8 +2601,6 @@ props.shortcut_target:
   th: "เป้าหมาย"
 props.used:
   en: Used
-  zh-TW: 已使用
-  zh-CN: 已用
   de: Belegt
   es: Usado
   pt-BR: Usado
@@ -3129,8 +2611,6 @@ props.used:
   th: "ใช้แล้ว"
 props.free:
   en: Free
-  zh-TW: 可用
-  zh-CN: 可用
   de: Frei
   es: Libre
   pt-BR: Livre
@@ -3141,8 +2621,6 @@ props.free:
   th: "ว่าง"
 props.capacity:
   en: Capacity
-  zh-TW: 容量
-  zh-CN: 容量
   de: Kapazität
   es: Capacidad
   pt-BR: Capacidade
@@ -3153,8 +2631,6 @@ props.capacity:
   th: "ความจุ"
 props.file_system:
   en: File system
-  zh-TW: 檔案系統
-  zh-CN: 文件系统
   de: Dateisystem
   es: Sistema de archivos
   pt-BR: Sistema de arquivos
@@ -3165,8 +2641,6 @@ props.file_system:
   th: "ระบบไฟล์"
 props.windows_properties:
   en: Windows properties…
-  zh-TW: Windows 內容…
-  zh-CN: Windows 属性…
   de: Windows-Eigenschaften…
   es: Propiedades de Windows…
   pt-BR: Propriedades do Windows…
@@ -3177,8 +2651,6 @@ props.windows_properties:
   th: "คุณสมบัติของ Windows…"
 props.used_of:
   en: "%{used} used of %{total}"
-  zh-TW: "已使用 %{used}，共 %{total}"
-  zh-CN: "已用 %{used}，共 %{total}"
   de: "%{used} von %{total} belegt"
   es: "%{used} usados de %{total}"
   pt-BR: "%{used} usados de %{total}"
@@ -3189,8 +2661,6 @@ props.used_of:
   th: "ใช้แล้ว %{used} จากทั้งหมด %{total}"
 props.taken:
   en: Date taken
-  zh-TW: 拍攝日期
-  zh-CN: 拍摄日期
   de: Aufnahmedatum
   es: Fecha de captura
   pt-BR: Data da captura
@@ -3201,8 +2671,6 @@ props.taken:
   th: "วันที่ถ่าย"
 props.act_open:
   en: Open
-  zh-TW: 開啟
-  zh-CN: 打开
   de: Öffnen
   es: Abrir
   pt-BR: Abrir
@@ -3213,8 +2681,6 @@ props.act_open:
   th: "เปิด"
 props.act_open_with:
   en: Open with…
-  zh-TW: 開啟方式…
-  zh-CN: 打开方式…
   de: Öffnen mit…
   es: Abrir con…
   pt-BR: Abrir com…
@@ -3225,8 +2691,6 @@ props.act_open_with:
   th: "เปิดด้วย…"
 props.act_favorite:
   en: Add to favorites
-  zh-TW: 加入最愛
-  zh-CN: 添加到收藏夹
   de: Zu Favoriten hinzufügen
   es: Agregar a favoritos
   pt-BR: Adicionar aos favoritos
@@ -3237,8 +2701,6 @@ props.act_favorite:
   th: "เพิ่มในรายการโปรด"
 props.act_unfavorite:
   en: Remove from favorites
-  zh-TW: 從最愛移除
-  zh-CN: 从收藏夹移除
   de: Aus Favoriten entfernen
   es: Quitar de favoritos
   pt-BR: Remover dos favoritos
@@ -3249,8 +2711,6 @@ props.act_unfavorite:
   th: "นำออกจากรายการโปรด"
 props.act_show:
   en: Show in folder
-  zh-TW: 在資料夾中顯示
-  zh-CN: 在文件夹中显示
   de: Im Ordner anzeigen
   es: Mostrar en carpeta
   pt-BR: Mostrar na pasta
@@ -3261,8 +2721,6 @@ props.act_show:
   th: "แสดงในโฟลเดอร์"
 props.general:
   en: General
-  zh-TW: 一般
-  zh-CN: 常规
   de: Allgemein
   es: General
   pt-BR: Geral
@@ -3273,8 +2731,6 @@ props.general:
   th: "ทั่วไป"
 props.times:
   en: Time
-  zh-TW: 時間
-  zh-CN: 时间
   de: Zeit
   es: Fechas
   pt-BR: Datas
@@ -3285,8 +2741,6 @@ props.times:
   th: "เวลา"
 props.attributes:
   en: Attributes and security
-  zh-TW: 屬性與安全性
-  zh-CN: 属性与安全
   de: Attribute und Sicherheit
   es: Atributos y seguridad
   pt-BR: Atributos e segurança
@@ -3297,8 +2751,6 @@ props.attributes:
   th: "แอตทริบิวต์และความปลอดภัย"
 props.apply_inside:
   en: Apply to items inside
-  zh-TW: 套用到內含項目
-  zh-CN: 应用到包含的项目
   de: Auf enthaltene Elemente anwenden
   es: Aplicar a los elementos contenidos
   pt-BR: Aplicar aos itens dentro
@@ -3309,8 +2761,6 @@ props.apply_inside:
   th: "ใช้กับรายการภายใน"
 props.downloaded:
   en: Downloaded from the internet
-  zh-TW: 來自網際網路
-  zh-CN: 来自互联网
   de: Aus dem Internet heruntergeladen
   es: Descargado de Internet
   pt-BR: Baixado da internet
@@ -3321,8 +2771,6 @@ props.downloaded:
   th: "ดาวน์โหลดจากอินเทอร์เน็ต"
 props.unblock:
   en: Unblock
-  zh-TW: 解除封鎖
-  zh-CN: 解除锁定
   de: Blockierung aufheben
   es: Desbloquear
   pt-BR: Desbloquear
@@ -3333,8 +2781,6 @@ props.unblock:
   th: "เลิกบล็อก"
 props.hash_calculate:
   en: Calculate
-  zh-TW: 計算
-  zh-CN: 计算
   de: Berechnen
   es: Calcular
   pt-BR: Calcular
@@ -3345,8 +2791,6 @@ props.hash_calculate:
   th: "คำนวณ"
 props.hash_copy:
   en: Copy
-  zh-TW: 複製
-  zh-CN: 复制
   de: Kopieren
   es: Copiar
   pt-BR: Copiar
@@ -3357,8 +2801,6 @@ props.hash_copy:
   th: "คัดลอก"
 props.cancel:
   en: Cancel
-  zh-TW: 取消
-  zh-CN: 取消
   de: Abbrechen
   es: Cancelar
   pt-BR: Cancelar
@@ -3369,8 +2811,6 @@ props.cancel:
   th: "ยกเลิก"
 props.space:
   en: Where the space goes
-  zh-TW: 空間用在哪裡
-  zh-CN: 空间用在哪里
   de: Wohin der Speicher geht
   es: Dónde se va el espacio
   pt-BR: Para onde vai o espaço
@@ -3381,8 +2821,6 @@ props.space:
   th: "พื้นที่ถูกใช้ไปกับอะไร"
 props.cat_code:
   en: Code and build
-  zh-TW: 程式碼與建置
-  zh-CN: 代码与构建
   de: Code und Build
   es: Código y compilación
   pt-BR: Código e build
@@ -3393,8 +2831,6 @@ props.cat_code:
   th: "โค้ดและการบิลด์"
 props.cat_video:
   en: Video
-  zh-TW: 影片
-  zh-CN: 视频
   de: Video
   es: Vídeo
   pt-BR: Vídeo
@@ -3405,8 +2841,6 @@ props.cat_video:
   th: "วิดีโอ"
 props.cat_images:
   en: Images
-  zh-TW: 圖片
-  zh-CN: 图片
   de: Bilder
   es: Imágenes
   pt-BR: Imagens
@@ -3417,8 +2851,6 @@ props.cat_images:
   th: "รูปภาพ"
 props.cat_documents:
   en: Documents
-  zh-TW: 文件
-  zh-CN: 文档
   de: Dokumente
   es: Documentos
   pt-BR: Documentos
@@ -3429,8 +2861,6 @@ props.cat_documents:
   th: "เอกสาร"
 props.cat_audio:
   en: Audio
-  zh-TW: 音訊
-  zh-CN: 音频
   de: Audio
   es: Audio
   pt-BR: Áudio
@@ -3441,8 +2871,6 @@ props.cat_audio:
   th: "เสียง"
 props.cat_archives:
   en: Archives
-  zh-TW: 壓縮檔
-  zh-CN: 压缩包
   de: Archive
   es: Archivos comprimidos
   pt-BR: Arquivos compactados
@@ -3453,8 +2881,6 @@ props.cat_archives:
   th: "ไฟล์บีบอัด"
 props.cat_other:
   en: Other
-  zh-TW: 其他
-  zh-CN: 其他
   de: Andere
   es: Otros
   pt-BR: Outros
@@ -3465,8 +2891,6 @@ props.cat_other:
   th: "อื่น ๆ"
 props.close:
   en: Close
-  zh-TW: 關閉
-  zh-CN: 关闭
   de: Schließen
   es: Cerrar
   pt-BR: Fechar
@@ -3478,8 +2902,6 @@ props.close:
 # ─── Tab dragging
 split.drop_here:
   en: Drop to open “%{name}” side by side
-  zh-TW: "放開即可並排開啟「%{name}」"
-  zh-CN: "松开即可并排打开“%{name}”"
   de: Loslassen, um „%{name}“ nebeneinander zu öffnen
   es: Suelte para abrir “%{name}” en paralelo
   pt-BR: Solte para abrir “%{name}” lado a lado
@@ -3490,8 +2912,6 @@ split.drop_here:
   th: "วางเพื่อเปิด “%{name}” เคียงข้างกัน"
 preview.dimensions:
   en: Dimensions
-  zh-TW: 尺寸
-  zh-CN: 尺寸
   de: Abmessungen
   es: Dimensiones
   pt-BR: Dimensões
@@ -3502,8 +2922,6 @@ preview.dimensions:
   th: "ขนาดภาพ"
 preview.duration:
   en: Length
-  zh-TW: 長度
-  zh-CN: 时长
   de: Länge
   es: Duración
   pt-BR: Duração
@@ -3514,8 +2932,6 @@ preview.duration:
   th: "ความยาว"
 preview.bitrate:
   en: Bit rate
-  zh-TW: 位元速率
-  zh-CN: 比特率
   de: Bitrate
   es: Velocidad de bits
   pt-BR: Taxa de bits
@@ -3526,8 +2942,6 @@ preview.bitrate:
   th: "บิตเรต"
 preview.frame_rate:
   en: Frame rate
-  zh-TW: 畫面播放速率
-  zh-CN: 帧速率
   de: Bildrate
   es: Velocidad de fotogramas
   pt-BR: Taxa de quadros
@@ -3538,8 +2952,6 @@ preview.frame_rate:
   th: "อัตราเฟรม"
 preview.nothing_selected:
   en: Select an item to preview it
-  zh-TW: "選取要預覽的項目"
-  zh-CN: "选择要预览的项目"
   de: Element auswählen, um es anzuzeigen
   es: Seleccione un elemento para ver su vista previa
   pt-BR: Selecione um item para visualizá-lo
@@ -3550,8 +2962,6 @@ preview.nothing_selected:
   th: "เลือกรายการเพื่อแสดงตัวอย่าง"
 preview.info:
   en: Info
-  zh-TW: 資訊
-  zh-CN: 信息
   de: Info
   es: Información
   pt-BR: Informações
@@ -3562,8 +2972,6 @@ preview.info:
   th: "ข้อมูล"
 preview.hide_info:
   en: Hide details
-  zh-TW: 隱藏詳細資料
-  zh-CN: 隐藏详细信息
   de: Details ausblenden
   es: Ocultar detalles
   pt-BR: Ocultar detalhes
@@ -3574,8 +2982,6 @@ preview.hide_info:
   th: "ซ่อนรายละเอียด"
 preview.show_info:
   en: Show details
-  zh-TW: 顯示詳細資料
-  zh-CN: 显示详细信息
   de: Details einblenden
   es: Mostrar detalles
   pt-BR: Mostrar detalhes
@@ -3586,8 +2992,6 @@ preview.show_info:
   th: "แสดงรายละเอียด"
 preview.md_link_tip:
   en: "%{url}\nCtrl+click to open"
-  zh-TW: "%{url}\nCtrl+點擊開啟"
-  zh-CN: "%{url}\nCtrl+点击打开"
   de: "%{url}\nStrg+Klick zum Öffnen"
   es: "%{url}\nCtrl+clic para abrir"
   pt-BR: "%{url}\nCtrl+clique para abrir"
@@ -3598,8 +3002,6 @@ preview.md_link_tip:
   th: "%{url}\nCtrl+คลิกเพื่อเปิด"
 preview.md_image:
   en: "[image]"
-  zh-TW: "[圖片]"
-  zh-CN: "[图片]"
   de: "[Bild]"
   es: "[imagen]"
   pt-BR: "[imagem]"
@@ -3610,8 +3012,6 @@ preview.md_image:
   th: "[รูปภาพ]"
 preview.in_last_column:
   en: Previewed in the last column
-  zh-TW: "預覽顯示在最後一欄"
-  zh-CN: "预览显示在最后一列"
   de: Vorschau in der letzten Spalte
   es: Vista previa en la última columna
   pt-BR: Visualizado na última coluna
@@ -3622,8 +3022,6 @@ preview.in_last_column:
   th: "แสดงตัวอย่างในคอลัมน์สุดท้าย"
 preview.cloud:
   en: "Online-only file; it downloads when opened"
-  zh-TW: "這個檔案只在雲端，開啟時會下載"
-  zh-CN: "此文件仅在云端，打开时会下载"
   de: Nur online verfügbare Datei; wird beim Öffnen heruntergeladen
   es: Archivo solo en línea; se descarga al abrirlo
   pt-BR: Arquivo somente online; é baixado ao abrir
@@ -3635,8 +3033,6 @@ preview.cloud:
 # ─── Whole-computer search (search box scope)
 search.index_enable_tip:
   en: "Index file names on local drives"
-  zh-TW: "為本機磁碟的檔名建立索引"
-  zh-CN: "为本地磁盘的文件名建立索引"
   de: Dateinamen auf lokalen Laufwerken indizieren
   es: Indexar nombres de archivo de las unidades locales
   pt-BR: Indexar nomes de arquivos em unidades locais
@@ -3647,8 +3043,6 @@ search.index_enable_tip:
   th: "จัดทำดัชนีชื่อไฟล์บนไดรฟ์ในเครื่อง"
 search.index_building:
   en: Indexing… %{count} found
-  zh-TW: 建立索引中… 已找到 %{count} 項
-  zh-CN: 正在建立索引… 已找到 %{count} 项
   de: Wird indiziert… %{count} gefunden
   es: Indexando… %{count} encontrados
   pt-BR: Indexando… %{count} encontrados
@@ -3659,8 +3053,6 @@ search.index_building:
   th: "กำลังจัดทำดัชนี… พบ %{count} รายการ"
 search.index_updating:
   en: "Computer: %{count} items · updating"
-  zh-TW: 整台電腦 %{count} 項 · 更新中
-  zh-CN: 整台电脑 %{count} 项 · 正在更新
   de: "Dieser PC: %{count} Elemente · wird aktualisiert"
   es: "Este equipo: %{count} elementos · actualizando"
   pt-BR: "Este Computador: %{count} itens · atualizando"
@@ -3671,8 +3063,6 @@ search.index_updating:
   th: "พีซีเครื่องนี้: %{count} รายการ · กำลังอัปเดต"
 search.index_ready:
   en: "Computer: %{count} items"
-  zh-TW: 整台電腦 %{count} 項
-  zh-CN: 整台电脑 %{count} 项
   de: "Dieser PC: %{count} Elemente"
   es: "Este equipo: %{count} elementos"
   pt-BR: "Este Computador: %{count} itens"
@@ -3683,8 +3073,6 @@ search.index_ready:
   th: "พีซีเครื่องนี้: %{count} รายการ"
 search.syntax:
   en: "ext:pdf  size:>10mb  dm:today"
-  zh-TW: "ext:pdf  size:>10mb  dm:今天"
-  zh-CN: "ext:pdf  size:>10mb  dm:今天"
   de: ext:pdf  size:>10mb  dm:today
   es: ext:pdf  size:>10mb  dm:today
   pt-BR: ext:pdf  size:>10mb  dm:today
@@ -3695,8 +3083,6 @@ search.syntax:
   th: "ext:pdf  size:>10mb  dm:today"
 search.index_rebuild:
   en: "Rebuild the index now"
-  zh-TW: "重新建立索引"
-  zh-CN: "重新建立索引"
   de: Index jetzt neu erstellen
   es: Reconstruir el índice ahora
   pt-BR: Recriar o índice agora
@@ -3707,8 +3093,6 @@ search.index_rebuild:
   th: "สร้างดัชนีใหม่ทันที"
 search.index_rebuild_live:
   en: Rescan now
-  zh-TW: "立即重新掃描"
-  zh-CN: "立即重新扫描"
   de: Jetzt neu durchsuchen
   es: Volver a examinar ahora
   pt-BR: Verificar novamente agora
@@ -3719,8 +3103,6 @@ search.index_rebuild_live:
   th: "สแกนใหม่ทันที"
 search.index_live:
   en: "Computer: %{count} items · live"
-  zh-TW: 整台電腦 %{count} 項 · 即時更新
-  zh-CN: 整台电脑 %{count} 项 · 实时更新
   de: "Dieser PC: %{count} Elemente · live"
   es: "Este equipo: %{count} elementos · en vivo"
   pt-BR: "Este Computador: %{count} itens · em tempo real"
@@ -3731,8 +3113,6 @@ search.index_live:
   th: "พีซีเครื่องนี้: %{count} รายการ · แบบเรียลไทม์"
 search.service_install:
   en: "Live updates: install a background service so changes made while omArke is closed are picked up too (needs administrator approval)"
-  zh-TW: "即時更新：安裝背景服務，Arke 關閉期間的變更也能補上（需要系統管理員同意）"
-  zh-CN: "实时更新：安装后台服务，Arke 关闭期间的更改也能补上（需要管理员批准）"
   de: "Live-Updates: Installieren Sie einen Hintergrunddienst, damit auch Änderungen bei geschlossenem Arke erfasst werden (erfordert Administratorgenehmigung)"
   es: "Actualizaciones en vivo: instale un servicio en segundo plano para detectar también los cambios hechos con Arke cerrado (requiere aprobación de administrador)"
   pt-BR: "Atualizações em tempo real: instale um serviço em segundo plano para captar também as alterações feitas com o Arke fechado (requer aprovação de administrador)"
@@ -3743,8 +3123,6 @@ search.service_install:
   th: "อัปเดตแบบเรียลไทม์: ติดตั้งบริการเบื้องหลังเพื่อให้รับการเปลี่ยนแปลงที่เกิดขึ้นขณะปิด Arke ด้วย (ต้องได้รับอนุมัติจากผู้ดูแลระบบ)"
 search.service_live:
   en: "Updating live. Click to remove the background service."
-  zh-TW: "即時更新中。按一下移除背景服務。"
-  zh-CN: "正在实时更新。单击可卸载后台服务。"
   de: Live-Aktualisierung aktiv. Klicken, um den Hintergrunddienst zu entfernen.
   es: Actualizando en vivo. Haga clic para quitar el servicio en segundo plano.
   pt-BR: Atualizando em tempo real. Clique para remover o serviço em segundo plano.
@@ -3755,8 +3133,6 @@ search.service_live:
   th: "กำลังอัปเดตแบบเรียลไทม์ คลิกเพื่อลบบริการเบื้องหลัง"
 search.service_building:
   en: Building the index; live updates start when it's done. Click to remove the background service.
-  zh-TW: 正在建立索引，建好後開始即時更新。按一下移除背景服務。
-  zh-CN: 正在建立索引，完成后开始实时更新。单击可卸载后台服务。
   de: Der Index wird erstellt; Live-Updates starten danach. Klicken, um den Hintergrunddienst zu entfernen.
   es: Creando el índice; las actualizaciones en vivo empiezan al terminar. Haga clic para quitar el servicio en segundo plano.
   pt-BR: Criando o índice; as atualizações em tempo real começam quando terminar. Clique para remover o serviço em segundo plano.
@@ -3767,8 +3143,6 @@ search.service_building:
   th: "กำลังสร้างดัชนี การอัปเดตแบบเรียลไทม์จะเริ่มเมื่อเสร็จสิ้น คลิกเพื่อลบบริการเบื้องหลัง"
 search.service_offline:
   en: "The background service isn't connected; using normal updates for now. Click to remove it."
-  zh-TW: "背景服務沒有連上，暫時用一般方式更新。按一下移除。"
-  zh-CN: "后台服务未连接，暂时使用普通方式更新。单击可卸载。"
   de: Der Hintergrunddienst ist nicht verbunden; vorerst normale Updates. Klicken, um ihn zu entfernen.
   es: El servicio en segundo plano no está conectado; se usan actualizaciones normales por ahora. Haga clic para quitarlo.
   pt-BR: O serviço em segundo plano não está conectado; usando atualizações normais por enquanto. Clique para removê-lo.
@@ -3779,8 +3153,6 @@ search.service_offline:
   th: "บริการเบื้องหลังไม่ได้เชื่อมต่อ ตอนนี้ใช้การอัปเดตตามปกติ คลิกเพื่อลบ"
 search.service_busy:
   en: Waiting for administrator approval…
-  zh-TW: 等待系統管理員同意…
-  zh-CN: 正在等待管理员批准…
   de: Warten auf Administratorgenehmigung…
   es: Esperando la aprobación de administrador…
   pt-BR: Aguardando aprovação do administrador…
@@ -3791,8 +3163,6 @@ search.service_busy:
   th: "กำลังรอการอนุมัติจากผู้ดูแลระบบ…"
 info.cached_refreshing:
   en: Showing last contents, refreshing…
-  zh-TW: 先顯示上次的內容，更新中…
-  zh-CN: 先显示上次的内容，正在更新…
   de: Letzter Inhalt wird angezeigt, Aktualisierung läuft…
   es: Mostrando el último contenido, actualizando…
   pt-BR: Mostrando o último conteúdo, atualizando…
@@ -3803,8 +3173,6 @@ info.cached_refreshing:
   th: "แสดงเนื้อหาล่าสุด กำลังรีเฟรช…"
 info.cached_offline:
   en: Showing last contents (server unreachable)
-  zh-TW: "顯示的是上次的內容（無法連線到伺服器）"
-  zh-CN: 显示的是上次的内容（无法连接服务器）
   de: Letzter Inhalt wird angezeigt (Server nicht erreichbar)
   es: Mostrando el último contenido (servidor inaccesible)
   pt-BR: Mostrando o último conteúdo (servidor inacessível)
@@ -3815,8 +3183,6 @@ info.cached_offline:
   th: "แสดงเนื้อหาล่าสุด (เชื่อมต่อเซิร์ฟเวอร์ไม่ได้)"
 compare.sync_tip:
   en: Synchronized browsing
-  zh-TW: 同步瀏覽
-  zh-CN: 同步浏览
   de: Synchronisiertes Navigieren
   es: Exploración sincronizada
   pt-BR: Navegação sincronizada
@@ -3827,8 +3193,6 @@ compare.sync_tip:
   th: "การเรียกดูแบบซิงค์"
 compare.compare_tip:
   en: Compare folders
-  zh-TW: 比較資料夾
-  zh-CN: 比较文件夹
   de: Ordner vergleichen
   es: Comparar carpetas
   pt-BR: Comparar pastas
@@ -3839,8 +3203,6 @@ compare.compare_tip:
   th: "เปรียบเทียบโฟลเดอร์"
 compare.working:
   en: Comparing…
-  zh-TW: 比較中…
-  zh-CN: 比较中…
   de: Vergleich läuft…
   es: Comparando…
   pt-BR: Comparando…
@@ -3851,8 +3213,6 @@ compare.working:
   th: "กำลังเปรียบเทียบ…"
 compare.same:
   en: Same items
-  zh-TW: 內容相同
-  zh-CN: 内容相同
   de: Gleiche Elemente
   es: Elementos iguales
   pt-BR: Itens iguais
@@ -3863,8 +3223,6 @@ compare.same:
   th: "รายการที่เหมือนกัน"
 compare.differ_one:
   en: 1 differs
-  zh-TW: "%{count} 項不同"
-  zh-CN: "%{count} 项不同"
   de: 1 abweichend
   es: 1 difiere
   pt-BR: 1 diferente
@@ -3875,8 +3233,6 @@ compare.differ_one:
   th: "ต่างกัน 1 รายการ"
 compare.differ_other:
   en: "%{count} differ"
-  zh-TW: "%{count} 項不同"
-  zh-CN: "%{count} 项不同"
   de: "%{count} abweichend"
   es: "%{count} difieren"
   pt-BR: "%{count} diferentes"
@@ -3887,8 +3243,6 @@ compare.differ_other:
   th: "ต่างกัน %{count} รายการ"
 compare.select:
   en: Select
-  zh-TW: 選取
-  zh-CN: 选择
   de: Auswählen
   es: Seleccionar
   pt-BR: Selecionar
@@ -3899,8 +3253,6 @@ compare.select:
   th: "เลือก"
 compare.select_tip:
   en: Select the differences in both panes
-  zh-TW: 在兩個窗格選取不同的項目
-  zh-CN: 在两个窗格选择不同的项目
   de: Unterschiede in beiden Bereichen auswählen
   es: Seleccionar las diferencias en ambos paneles
   pt-BR: Seleciona as diferenças nos dois painéis
@@ -3911,8 +3263,6 @@ compare.select_tip:
   th: "เลือกรายการที่แตกต่างในทั้งสองบานหน้าต่าง"
 compare.only_here:
   en: Only here
-  zh-TW: 僅此側
-  zh-CN: 仅此侧
   de: Nur hier
   es: Solo aquí
   pt-BR: Só aqui
@@ -3923,8 +3273,6 @@ compare.only_here:
   th: "มีเฉพาะที่นี่"
 compare.newer:
   en: Newer
-  zh-TW: 較新
-  zh-CN: 较新
   de: Neuer
   es: Más reciente
   pt-BR: Mais recente
@@ -3935,8 +3283,6 @@ compare.newer:
   th: "ใหม่กว่า"
 compare.older:
   en: Older
-  zh-TW: 較舊
-  zh-CN: 较旧
   de: Älter
   es: Más antiguo
   pt-BR: Mais antigo
@@ -3947,8 +3293,6 @@ compare.older:
   th: "เก่ากว่า"
 compare.differs:
   en: Differs
-  zh-TW: 不同
-  zh-CN: 不同
   de: Abweichend
   es: Difiere
   pt-BR: Diferente
@@ -3960,8 +3304,6 @@ compare.differs:
 # ─── PDF preview
 preview.pdf_unreadable:
   en: "This PDF can't be previewed (it may be protected or damaged)"
-  zh-TW: "無法預覽這個 PDF（可能受密碼保護或已損毀）"
-  zh-CN: "无法预览此 PDF（可能受密码保护或已损坏）"
   de: Von diesem PDF ist keine Vorschau möglich (es ist möglicherweise geschützt oder beschädigt)
   es: No se puede mostrar la vista previa de este PDF (puede estar protegido o dañado)
   pt-BR: Este PDF não pode ser visualizado (pode estar protegido ou danificado)
@@ -3972,8 +3314,6 @@ preview.pdf_unreadable:
   th: "ไม่สามารถแสดงตัวอย่าง PDF นี้ได้ (อาจถูกป้องกันหรือเสียหาย)"
 preview.pages:
   en: Pages
-  zh-TW: 頁數
-  zh-CN: 页数
   de: Seiten
   es: Páginas
   pt-BR: Páginas
@@ -3984,8 +3324,6 @@ preview.pages:
   th: "หน้า"
 preview.gzip_name:
   en: Contains
-  zh-TW: 內含檔案
-  zh-CN: 内含文件
   de: Enthält
   es: Contiene
   pt-BR: Contém
@@ -3996,8 +3334,6 @@ preview.gzip_name:
   th: "ประกอบด้วย"
 preview.gzip_size:
   en: Original size
-  zh-TW: 原始大小
-  zh-CN: 原始大小
   de: Originalgröße
   es: Tamaño original
   pt-BR: Tamanho original
@@ -4008,8 +3344,6 @@ preview.gzip_size:
   th: "ขนาดเดิม"
 preview.page_of:
   en: "Page %{page} of %{pages}"
-  zh-TW: "第 %{page} 頁，共 %{pages} 頁"
-  zh-CN: "第 %{page} 页，共 %{pages} 页"
   de: Seite %{page} von %{pages}
   es: Página %{page} de %{pages}
   pt-BR: Página %{page} de %{pages}
@@ -4020,8 +3354,6 @@ preview.page_of:
   th: "หน้า %{page} จาก %{pages}"
 preview.prev_page:
   en: Previous page
-  zh-TW: 上一頁
-  zh-CN: 上一页
   de: Vorherige Seite
   es: Página anterior
   pt-BR: Página anterior
@@ -4032,8 +3364,6 @@ preview.prev_page:
   th: "หน้าก่อนหน้า"
 preview.next_page:
   en: Next page
-  zh-TW: 下一頁
-  zh-CN: 下一页
   de: Nächste Seite
   es: Página siguiente
   pt-BR: Próxima página
@@ -4045,8 +3375,6 @@ preview.next_page:
 # ─── Office preview (.docx, .xlsx, .pptx)
 preview.office_unreadable:
   en: "Can't preview this file"
-  zh-TW: 無法預覽這個檔案
-  zh-CN: 无法预览这个文件
   de: Von dieser Datei ist keine Vorschau möglich
   es: No se puede mostrar la vista previa de este archivo
   pt-BR: Não é possível visualizar este arquivo
@@ -4057,8 +3385,6 @@ preview.office_unreadable:
   th: "ไม่สามารถแสดงตัวอย่างไฟล์นี้ได้"
 preview.office_protected:
   en: This file is password-protected
-  zh-TW: 這個檔案受密碼保護
-  zh-CN: 这个文件受密码保护
   de: Diese Datei ist kennwortgeschützt
   es: Este archivo está protegido con contraseña
   pt-BR: Este arquivo é protegido por senha
@@ -4069,8 +3395,6 @@ preview.office_protected:
   th: "ไฟล์นี้มีการป้องกันด้วยรหัสผ่าน"
 preview.office_too_large:
   en: Too large to preview
-  zh-TW: 檔案太大，無法預覽
-  zh-CN: 文件太大，无法预览
   de: Zu groß für eine Vorschau
   es: Demasiado grande para la vista previa
   pt-BR: Grande demais para visualizar
@@ -4081,8 +3405,6 @@ preview.office_too_large:
   th: "ใหญ่เกินกว่าจะแสดงตัวอย่าง"
 preview.office_truncated:
   en: Preview truncated
-  zh-TW: 預覽內容已截斷
-  zh-CN: 预览内容已截断
   de: Vorschau gekürzt
   es: Vista previa truncada
   pt-BR: Visualização truncada
@@ -4093,8 +3415,6 @@ preview.office_truncated:
   th: "แสดงตัวอย่างเพียงบางส่วน"
 preview.office_image:
   en: Image
-  zh-TW: 圖片
-  zh-CN: 图片
   de: Bild
   es: Imagen
   pt-BR: Imagem
@@ -4105,8 +3425,6 @@ preview.office_image:
   th: "รูปภาพ"
 preview.sheet_partial:
   en: "Showing the first %{rows} rows and %{cols} columns"
-  zh-TW: "只顯示前 %{rows} 列、%{cols} 欄"
-  zh-CN: "只显示前 %{rows} 行、%{cols} 列"
   de: Die ersten %{rows} Zeilen und %{cols} Spalten werden angezeigt
   es: Se muestran las primeras %{rows} filas y %{cols} columnas
   pt-BR: Mostrando as primeiras %{rows} linhas e %{cols} colunas
@@ -4117,8 +3435,6 @@ preview.sheet_partial:
   th: "แสดง %{rows} แถวแรกและ %{cols} คอลัมน์แรก"
 preview.sheet_more_rows:
   en: "Showing the first %{rows} rows"
-  zh-TW: "只顯示前 %{rows} 列"
-  zh-CN: "只显示前 %{rows} 行"
   de: Die ersten %{rows} Zeilen werden angezeigt
   es: Se muestran las primeras %{rows} filas
   pt-BR: Mostrando as primeiras %{rows} linhas
@@ -4129,8 +3445,6 @@ preview.sheet_more_rows:
   th: "แสดง %{rows} แถวแรก"
 preview.sheet_more_cols:
   en: "Showing the first %{cols} columns"
-  zh-TW: "只顯示前 %{cols} 欄"
-  zh-CN: "只显示前 %{cols} 列"
   de: Die ersten %{cols} Spalten werden angezeigt
   es: Se muestran las primeras %{cols} columnas
   pt-BR: Mostrando as primeiras %{cols} colunas
@@ -4141,8 +3455,6 @@ preview.sheet_more_cols:
   th: "แสดง %{cols} คอลัมน์แรก"
 preview.sheet_empty:
   en: This sheet is empty
-  zh-TW: 這個工作表是空的
-  zh-CN: 这个工作表是空的
   de: Dieses Blatt ist leer
   es: Esta hoja está vacía
   pt-BR: Esta planilha está vazia
@@ -4153,8 +3465,6 @@ preview.sheet_empty:
   th: "ชีตนี้ว่างเปล่า"
 preview.sheets:
   en: Sheets
-  zh-TW: 工作表
-  zh-CN: 工作表
   de: Blätter
   es: Hojas
   pt-BR: Planilhas
@@ -4165,8 +3475,6 @@ preview.sheets:
   th: "ชีต"
 preview.slides:
   en: Slides
-  zh-TW: 投影片
-  zh-CN: 幻灯片
   de: Folien
   es: Diapositivas
   pt-BR: Slides
@@ -4177,8 +3485,6 @@ preview.slides:
   th: "สไลด์"
 preview.slide_of:
   en: "Slide %{page} of %{pages}"
-  zh-TW: "第 %{page} 張投影片，共 %{pages} 張"
-  zh-CN: "第 %{page} 张幻灯片，共 %{pages} 张"
   de: Folie %{page} von %{pages}
   es: Diapositiva %{page} de %{pages}
   pt-BR: Slide %{page} de %{pages}
@@ -4189,8 +3495,6 @@ preview.slide_of:
   th: "สไลด์ %{page} จาก %{pages}"
 preview.prev_slide:
   en: Previous slide
-  zh-TW: 上一張投影片
-  zh-CN: 上一张幻灯片
   de: Vorherige Folie
   es: Diapositiva anterior
   pt-BR: Slide anterior
@@ -4201,8 +3505,6 @@ preview.prev_slide:
   th: "สไลด์ก่อนหน้า"
 preview.next_slide:
   en: Next slide
-  zh-TW: 下一張投影片
-  zh-CN: 下一张幻灯片
   de: Nächste Folie
   es: Diapositiva siguiente
   pt-BR: Próximo slide
@@ -4213,8 +3515,6 @@ preview.next_slide:
   th: "สไลด์ถัดไป"
 preview.slide_n:
   en: "Slide %{n}"
-  zh-TW: "第 %{n} 張投影片"
-  zh-CN: "第 %{n} 张幻灯片"
   de: Folie %{n}
   es: Diapositiva %{n}
   pt-BR: Slide %{n}
@@ -4225,8 +3525,6 @@ preview.slide_n:
   th: "สไลด์ %{n}"
 preview.slide_no_text:
   en: No text on this slide
-  zh-TW: 這張投影片沒有文字
-  zh-CN: 这张幻灯片没有文字
   de: Kein Text auf dieser Folie
   es: No hay texto en esta diapositiva
   pt-BR: Sem texto neste slide
@@ -4237,8 +3535,6 @@ preview.slide_no_text:
   th: "สไลด์นี้ไม่มีข้อความ"
 preview.ql_key_move:
   en: Previous / next
-  zh-TW: 上一個／下一個
-  zh-CN: 上一个/下一个
   de: Vorheriges / nächstes
   es: Anterior / siguiente
   pt-BR: Anterior / próximo
@@ -4249,8 +3545,6 @@ preview.ql_key_move:
   th: "ก่อนหน้า / ถัดไป"
 preview.ql_key_pages:
   en: Pages
-  zh-TW: 翻頁
-  zh-CN: 翻页
   de: Seiten
   es: Páginas
   pt-BR: Páginas
@@ -4261,8 +3555,6 @@ preview.ql_key_pages:
   th: "หน้า"
 preview.ql_key_play:
   en: Play / pause
-  zh-TW: 播放／暫停
-  zh-CN: 播放/暂停
   de: Wiedergabe / Pause
   es: Reproducir / pausar
   pt-BR: Reproduzir / pausar
@@ -4273,8 +3565,6 @@ preview.ql_key_play:
   th: "เล่น / หยุดชั่วคราว"
 preview.ql_key_seek:
   en: Back / forward 5 s
-  zh-TW: 倒轉／快轉 5 秒
-  zh-CN: 后退/前进 5 秒
   de: 5 s zurück / vor
   es: Retroceder / avanzar 5 s
   pt-BR: Voltar / avançar 5 s
@@ -4285,8 +3575,6 @@ preview.ql_key_seek:
   th: "ย้อนกลับ / ไปข้างหน้า 5 วินาที"
 preview.ql_key_fullscreen:
   en: Full screen
-  zh-TW: 全螢幕
-  zh-CN: 全屏
   de: Vollbild
   es: Pantalla completa
   pt-BR: Tela cheia
@@ -4297,8 +3585,6 @@ preview.ql_key_fullscreen:
   th: "เต็มหน้าจอ"
 preview.video_fullscreen:
   en: Full screen
-  zh-TW: 全螢幕
-  zh-CN: 全屏
   de: Vollbild
   es: Pantalla completa
   pt-BR: Tela cheia
@@ -4309,8 +3595,6 @@ preview.video_fullscreen:
   th: "เต็มหน้าจอ"
 preview.video_exit_fullscreen:
   en: Exit full screen
-  zh-TW: 結束全螢幕
-  zh-CN: 退出全屏
   de: Vollbild beenden
   es: Salir de pantalla completa
   pt-BR: Sair da tela cheia
@@ -4321,8 +3605,6 @@ preview.video_exit_fullscreen:
   th: "ออกจากโหมดเต็มหน้าจอ"
 preview.video_play:
   en: Play
-  zh-TW: 播放
-  zh-CN: 播放
   de: Wiedergabe
   es: Reproducir
   pt-BR: Reproduzir
@@ -4333,8 +3615,6 @@ preview.video_play:
   th: "เล่น"
 preview.video_pause:
   en: Pause
-  zh-TW: 暫停
-  zh-CN: 暂停
   de: Pause
   es: Pausar
   pt-BR: Pausar
@@ -4345,8 +3625,6 @@ preview.video_pause:
   th: "หยุดชั่วคราว"
 preview.video_mute:
   en: Mute
-  zh-TW: 靜音
-  zh-CN: 静音
   de: Stummschalten
   es: Silenciar
   pt-BR: Silenciar
@@ -4357,8 +3635,6 @@ preview.video_mute:
   th: "ปิดเสียง"
 preview.video_unmute:
   en: Unmute
-  zh-TW: 取消靜音
-  zh-CN: 取消静音
   de: Ton einschalten
   es: Activar sonido
   pt-BR: Ativar som
@@ -4369,8 +3645,6 @@ preview.video_unmute:
   th: "เปิดเสียง"
 preview.video_cant_play:
   en: This video can't be played here.
-  zh-TW: 這部影片無法在這裡播放。
-  zh-CN: 无法在此播放该视频。
   de: Dieses Video kann hier nicht abgespielt werden.
   es: Este video no se puede reproducir aquí.
   pt-BR: Este vídeo não pode ser reproduzido aqui.
@@ -4381,8 +3655,6 @@ preview.video_cant_play:
   th: "ไม่สามารถเล่นวิดีโอนี้ที่นี่ได้"
 preview.no_preview:
   en: No preview available
-  zh-TW: 無法預覽
-  zh-CN: 无法预览
   de: Keine Vorschau verfügbar
   es: No hay vista previa disponible
   pt-BR: Nenhuma visualização disponível
@@ -4393,8 +3665,6 @@ preview.no_preview:
   th: "ไม่มีตัวอย่าง"
 preview.position:
   en: "%{index} of %{total}"
-  zh-TW: "%{index} / %{total}"
-  zh-CN: "%{index} / %{total}"
   de: "%{index} von %{total}"
   es: "%{index} de %{total}"
   pt-BR: "%{index} de %{total}"
@@ -4405,8 +3675,6 @@ preview.position:
   th: "%{index} จาก %{total}"
 preview.prev_item:
   en: Previous item
-  zh-TW: 上一個項目
-  zh-CN: 上一个项目
   de: Vorheriges Element
   es: Elemento anterior
   pt-BR: Item anterior
@@ -4417,8 +3685,6 @@ preview.prev_item:
   th: "รายการก่อนหน้า"
 preview.next_item:
   en: Next item
-  zh-TW: 下一個項目
-  zh-CN: 下一个项目
   de: Nächstes Element
   es: Elemento siguiente
   pt-BR: Próximo item
@@ -4429,8 +3695,6 @@ preview.next_item:
   th: "รายการถัดไป"
 preview.zoom_fit:
   en: Fit
-  zh-TW: 符合視窗
-  zh-CN: 适应窗口
   de: Anpassen
   es: Ajustar
   pt-BR: Ajustar
@@ -4441,8 +3705,6 @@ preview.zoom_fit:
   th: "พอดี"
 preview.zoom_tip:
   en: Switch between fit and actual size (the wheel zooms too)
-  zh-TW: 在符合視窗與實際大小間切換（也可用滾輪縮放）
-  zh-CN: 在适应窗口与实际大小间切换（也可用滚轮缩放）
   de: Zwischen Anpassen und Originalgröße wechseln (das Mausrad zoomt ebenfalls)
   es: Alternar entre ajustar y tamaño real (la rueda también aplica zoom)
   pt-BR: Alternar entre ajustar e tamanho real (a roda também dá zoom)
@@ -4453,8 +3715,6 @@ preview.zoom_tip:
   th: "สลับระหว่างพอดีกับขนาดจริง (ล้อเมาส์ก็ซูมได้)"
 preview.doc_zoom_tip:
   en: Back to 100% (Ctrl+wheel or Ctrl+= and Ctrl+- zoom)
-  zh-TW: 回到 100%（以 Ctrl+滾輪或 Ctrl+= 與 Ctrl+- 縮放）
-  zh-CN: 回到 100%（以 Ctrl+滚轮或 Ctrl+= 与 Ctrl+- 缩放）
   de: Zurück zu 100 % (Strg+Mausrad oder Strg+= und Strg+- zoomen)
   es: Volver al 100% (Ctrl+rueda o Ctrl+= y Ctrl+- para el zoom)
   pt-BR: Voltar a 100% (Ctrl+roda ou Ctrl+= e Ctrl+- dão zoom)
@@ -4465,8 +3725,6 @@ preview.doc_zoom_tip:
   th: "กลับไปที่ 100% (Ctrl+ล้อเมาส์ หรือ Ctrl+= และ Ctrl+- เพื่อซูม)"
 preview.pages_n_one:
   en: "1 page"
-  zh-TW: "%{count} 頁"
-  zh-CN: "%{count} 页"
   de: 1 Seite
   es: 1 página
   pt-BR: 1 página
@@ -4477,8 +3735,6 @@ preview.pages_n_one:
   th: "1 หน้า"
 preview.pages_n_other:
   en: "%{count} pages"
-  zh-TW: "%{count} 頁"
-  zh-CN: "%{count} 页"
   de: "%{count} Seiten"
   es: "%{count} páginas"
   pt-BR: "%{count} páginas"
@@ -4489,8 +3745,6 @@ preview.pages_n_other:
   th: "%{count} หน้า"
 preview.slides_n_one:
   en: "1 slide"
-  zh-TW: "%{count} 張投影片"
-  zh-CN: "%{count} 张幻灯片"
   de: 1 Folie
   es: 1 diapositiva
   pt-BR: 1 slide
@@ -4501,8 +3755,6 @@ preview.slides_n_one:
   th: "1 สไลด์"
 preview.slides_n_other:
   en: "%{count} slides"
-  zh-TW: "%{count} 張投影片"
-  zh-CN: "%{count} 张幻灯片"
   de: "%{count} Folien"
   es: "%{count} diapositivas"
   pt-BR: "%{count} slides"
@@ -4513,8 +3765,6 @@ preview.slides_n_other:
   th: "%{count} สไลด์"
 preview.sheets_n_one:
   en: "1 sheet"
-  zh-TW: "%{count} 個工作表"
-  zh-CN: "%{count} 个工作表"
   de: 1 Blatt
   es: 1 hoja
   pt-BR: 1 planilha
@@ -4525,8 +3775,6 @@ preview.sheets_n_one:
   th: "1 ชีต"
 preview.sheets_n_other:
   en: "%{count} sheets"
-  zh-TW: "%{count} 個工作表"
-  zh-CN: "%{count} 个工作表"
   de: "%{count} Blätter"
   es: "%{count} hojas"
   pt-BR: "%{count} planilhas"
@@ -4537,8 +3785,6 @@ preview.sheets_n_other:
   th: "%{count} ชีต"
 tabs.drop_new_window:
   en: Release to open in a new window
-  zh-TW: 放開以在新視窗開啟
-  zh-CN: 松开以在新窗口打开
   de: Loslassen, um in neuem Fenster zu öffnen
   es: Suelte para abrir en una ventana nueva
   pt-BR: Solte para abrir em uma nova janela
@@ -4549,8 +3795,6 @@ tabs.drop_new_window:
   th: "ปล่อยเพื่อเปิดในหน้าต่างใหม่"
 tabs.drop_into_window:
   en: Release to move to this window
-  zh-TW: 放開以移到這個視窗
-  zh-CN: 松开以移到这个窗口
   de: Loslassen, um in dieses Fenster zu verschieben
   es: Suelte para mover a esta ventana
   pt-BR: Solte para mover para esta janela
@@ -4561,8 +3805,6 @@ tabs.drop_into_window:
   th: "ปล่อยเพื่อย้ายมายังหน้าต่างนี้"
 tabs.all:
   en: All tabs
-  zh-TW: 所有分頁
-  zh-CN: 所有标签页
   de: Alle Registerkarten
   es: Todas las pestañas
   pt-BR: Todas as guias

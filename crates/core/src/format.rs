@@ -384,7 +384,7 @@ mod tests {
             before,
             "same language: nothing changes"
         );
-        rust_i18n::set_locale("zh-TW");
+        rust_i18n::set_locale("de");
         language_changed();
         assert_ne!(type_names_version(), before);
         rust_i18n::set_locale("en");
@@ -431,12 +431,12 @@ mod tests {
         set_type_name("iso", Some("Disc Image File"));
         set_windows_language(Some("en"));
         assert_eq!(type_label(&file("a.iso")), "Disc Image File");
-        set_windows_language(Some("zh-TW"));
+        set_windows_language(Some("de"));
         assert_eq!(type_label(&file("a.iso")), "Disc Image", "other language");
         set_windows_language(None);
         assert_eq!(type_label(&file("a.iso")), "Disc Image", "unknown language");
         assert!(names_apply("en", Some("en")));
-        assert!(!names_apply("zh-TW", Some("en")));
+        assert!(!names_apply("de", Some("en")));
         assert!(!names_apply("en", None));
     }
 
@@ -449,7 +449,7 @@ mod tests {
             locale: "en".into(),
             ..SystemNames::default()
         };
-        state.ask_known_to(&tx, Some("zh-TW"));
+        state.ask_known_to(&tx, Some("de"));
         assert_eq!(rx.try_iter().count(), 0, "languages differ: nothing asked");
         state.ask_known_to(&tx, Some("en"));
         assert_eq!(rx.try_iter().count(), KNOWN_EXTENSIONS.len());

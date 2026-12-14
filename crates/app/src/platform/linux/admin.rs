@@ -72,7 +72,7 @@ fn program() -> Option<PathBuf> {
 pub(super) fn print_policy() -> ExitCode {
     let mut words: Vec<admin::PolicyWords> = crate::texts::locales()
         .map(|locale| admin::PolicyWords {
-            // polkit names languages the POSIX way, `zh_TW`; English is the default.
+            // polkit names languages the POSIX way, `pt_BR`; English is the default.
             locale: if locale == "en" {
                 String::new()
             } else {

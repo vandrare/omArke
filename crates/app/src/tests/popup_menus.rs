@@ -1055,7 +1055,7 @@ fn icon_buttons_show_their_key_beside_the_icon_only_with_the_underlines(cx: &mut
     let shell = Arc::new(FakeShell::default());
     let (view, cx) = setup(cx, fs, Arc::clone(&shell), r"C:\m");
     wait_until(cx, &view, "load", loaded(r"C:\m"));
-    rust_i18n::set_locale("zh-TW");
+    rust_i18n::set_locale("ja");
     let labels: Vec<String> = ["menu.cut", "menu.copy", "menu.rename", "menu.delete"]
         .iter()
         .map(|key| t!(*key).to_string())

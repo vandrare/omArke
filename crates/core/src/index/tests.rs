@@ -20,17 +20,9 @@ fn q(text: &str) -> Query {
     Query::parse(text, Clock::default())
 }
 
-/// Bytes `name` takes in the pool: char mask, length prefix, name, its pinyin spellings (count,
-/// char mask, each with a length prefix) when it has Han characters, padding to 4.
 fn entry_bytes(name: &str) -> usize {
     let prefixed = |s: &str| (if s.len() < 127 { 1 } else { 3 }) + s.len();
-    let spellings = crate::pinyin::spellings(name);
-    let spelled = if spellings.is_empty() {
-        0
-    } else {
-        1 + MASK_BYTES + spellings.iter().map(|s| prefixed(s)).sum::<usize>()
-    };
-    (MASK_BYTES + prefixed(name) + spelled).div_ceil(4) * 4
+    (MASK_BYTES + prefixed(name)).div_ceil(4) * 4
 }
 
 /// Test helper: parse the query, then search.

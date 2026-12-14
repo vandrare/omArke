@@ -3,13 +3,11 @@ _version: 2
 # Trash (GNOME's and KDE's own word in each language), so on Linux `texts.rs` shows `<key>_trash`
 # in place of `<key>` when this file has one; Windows never reads these. A key here holds the same
 # text as its base key with the bin's name changed, and the same %{placeholders}; languages that
-# already use the desktops' word (de, fr, ko, pt-BR, ru, zh-CN) repeat the text so every key has
+# already use the desktops' word (de, fr, ko, pt-BR, ru) repeat the text so every key has
 # every language. Not here, on purpose: fail.bad_name*, fail.why_bad_name (Windows file name
 # rules) and settings.show_protected_desc ($Recycle.Bin is a folder name).
 confirm.recycle_title_trash:
   en: "Move to Trash?"
-  zh-TW: "移到垃圾桶？"
-  zh-CN: "移到回收站？"
   de: In den Papierkorb verschieben?
   es: "¿Mover a la Papelera?"
   pt-BR: Mover para a Lixeira?
@@ -20,8 +18,6 @@ confirm.recycle_title_trash:
   th: "ย้ายไปยังถังขยะหรือไม่?"
 confirm.recycle_one_trash:
   en: "“%{name}” will be moved to the Trash."
-  zh-TW: "「%{name}」會移到垃圾桶。"
-  zh-CN: "“%{name}”将移到回收站。"
   de: "„%{name}“ wird in den Papierkorb verschoben."
   es: "“%{name}” se moverá a la Papelera."
   pt-BR: "“%{name}” será movido para a Lixeira."
@@ -32,8 +28,6 @@ confirm.recycle_one_trash:
   th: "“%{name}” จะถูกย้ายไปยังถังขยะ"
 confirm.recycle_many_trash:
   en: "%{count} items will be moved to the Trash."
-  zh-TW: "%{count} 個項目會移到垃圾桶。"
-  zh-CN: "%{count} 个项目将移到回收站。"
   de: "%{count} Elemente werden in den Papierkorb verschoben."
   es: "%{count} elementos se moverán a la Papelera."
   pt-BR: "%{count} itens serão movidos para a Lixeira."
@@ -44,8 +38,6 @@ confirm.recycle_many_trash:
   th: "%{count} รายการจะถูกย้ายไปยังถังขยะ"
 confirm.recycle_ok_trash:
   en: "Move to Trash"
-  zh-TW: "移到垃圾桶"
-  zh-CN: "移到回收站"
   de: In den Papierkorb verschieben
   es: Mover a la Papelera
   pt-BR: Mover para a Lixeira
@@ -56,8 +48,6 @@ confirm.recycle_ok_trash:
   th: "ย้ายไปยังถังขยะ"
 fail.no_recycle_bin_trash:
   en: "“%{name}” can't go to the Trash"
-  zh-TW: "「%{name}」無法移到垃圾桶"
-  zh-CN: "“%{name}”无法移到回收站"
   de: "„%{name}“ kann nicht in den Papierkorb verschoben werden"
   es: "“%{name}” no se puede enviar a la Papelera"
   pt-BR: "“%{name}” não pode ir para a Lixeira"
@@ -68,8 +58,6 @@ fail.no_recycle_bin_trash:
   th: "“%{name}” ไม่สามารถย้ายไปยังถังขยะได้"
 fail.too_big_for_bin_trash:
   en: "“%{name}” is too big for the Trash"
-  zh-TW: "「%{name}」太大，無法放進垃圾桶"
-  zh-CN: "“%{name}”太大，无法放入回收站"
   de: "„%{name}“ ist zu groß für den Papierkorb"
   es: "“%{name}” es demasiado grande para la Papelera"
   pt-BR: "“%{name}” é grande demais para a Lixeira"
@@ -80,8 +68,6 @@ fail.too_big_for_bin_trash:
   th: "“%{name}” ใหญ่เกินกว่าจะใส่ในถังขยะ"
 fail.partly_deleted_trash:
   en: "“%{name}” was only partly deleted; what's left of it is still in the Trash"
-  zh-TW: "「%{name}」只刪了一部分，剩下的仍在垃圾桶中"
-  zh-CN: "“%{name}”只删除了一部分，剩下的仍在回收站中"
   de: "„%{name}“ wurde nur teilweise gelöscht; der Rest befindet sich noch im Papierkorb"
   es: "“%{name}” solo se eliminó en parte; lo que queda sigue en la Papelera"
   pt-BR: "“%{name}” foi excluído só em parte; o que sobrou ainda está na Lixeira"
@@ -92,8 +78,6 @@ fail.partly_deleted_trash:
   th: "“%{name}” ถูกลบไปเพียงบางส่วน ส่วนที่เหลือยังอยู่ในถังขยะ"
 fail.why_no_bin_trash:
   en: can't go to the Trash
-  zh-TW: 無法移到垃圾桶
-  zh-CN: 无法移到回收站
   de: kann nicht in den Papierkorb verschoben werden
   es: no se puede enviar a la Papelera
   pt-BR: não pode ir para a Lixeira
@@ -104,8 +88,6 @@ fail.why_no_bin_trash:
   th: "ย้ายไปยังถังขยะไม่ได้"
 confirm.no_bin_one_trash:
   en: "“%{name}” is on a drive without Trash, so it will be permanently deleted. This can't be undone."
-  zh-TW: "「%{name}」所在的磁碟沒有垃圾桶，會永久刪除，無法復原。"
-  zh-CN: "“%{name}”所在的磁盘没有回收站，将永久删除，无法恢复。"
   de: "„%{name}“ befindet sich auf einem Laufwerk ohne Papierkorb und wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
   es: "“%{name}” está en una unidad sin Papelera, por lo que se eliminará permanentemente. Esta acción no se puede deshacer."
   pt-BR: "“%{name}” está em uma unidade sem Lixeira, então será excluído permanentemente. Isso não pode ser desfeito."
@@ -116,8 +98,6 @@ confirm.no_bin_one_trash:
   th: "“%{name}” อยู่บนไดรฟ์ที่ไม่มีถังขยะ จึงจะถูกลบถาวร ไม่สามารถเลิกทำได้"
 confirm.no_bin_many_trash:
   en: "%{count} items are on a drive without Trash, so they will be permanently deleted. This can't be undone."
-  zh-TW: "有 %{count} 個項目所在的磁碟沒有垃圾桶，會永久刪除，無法復原。"
-  zh-CN: "有 %{count} 个项目所在的磁盘没有回收站，将永久删除，无法恢复。"
   de: "%{count} Elemente befinden sich auf einem Laufwerk ohne Papierkorb und werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
   es: "%{count} elementos están en una unidad sin Papelera, por lo que se eliminarán permanentemente. Esta acción no se puede deshacer."
   pt-BR: "%{count} itens estão em uma unidade sem Lixeira, então serão excluídos permanentemente. Isso não pode ser desfeito."
@@ -128,8 +108,6 @@ confirm.no_bin_many_trash:
   th: "%{count} รายการอยู่บนไดรฟ์ที่ไม่มีถังขยะ จึงจะถูกลบถาวร ไม่สามารถเลิกทำได้"
 confirm.too_big_one_trash:
   en: "“%{name}” is too big for the Trash, so it can only be deleted permanently. This can't be undone."
-  zh-TW: "「%{name}」太大，無法放進垃圾桶，只能永久刪除，無法復原。"
-  zh-CN: "“%{name}”太大，无法放入回收站，只能永久删除，无法恢复。"
   de: "„%{name}“ ist zu groß für den Papierkorb und kann nur endgültig gelöscht werden. Dies kann nicht rückgängig gemacht werden."
   es: "“%{name}” es demasiado grande para la Papelera, por lo que solo se puede eliminar permanentemente. Esta acción no se puede deshacer."
   pt-BR: "“%{name}” é grande demais para a Lixeira, então só pode ser excluído permanentemente. Isso não pode ser desfeito."
@@ -140,8 +118,6 @@ confirm.too_big_one_trash:
   th: "“%{name}” ใหญ่เกินกว่าจะใส่ในถังขยะ จึงลบได้แบบถาวรเท่านั้น ไม่สามารถเลิกทำได้"
 confirm.too_big_many_trash:
   en: "%{count} items are too big for the Trash, so they can only be deleted permanently. This can't be undone."
-  zh-TW: "有 %{count} 個項目太大，無法放進垃圾桶，只能永久刪除，無法復原。"
-  zh-CN: "有 %{count} 个项目太大，无法放入回收站，只能永久删除，无法恢复。"
   de: "%{count} Elemente sind zu groß für den Papierkorb und können nur endgültig gelöscht werden. Dies kann nicht rückgängig gemacht werden."
   es: "%{count} elementos son demasiado grandes para la Papelera, por lo que solo se pueden eliminar permanentemente. Esta acción no se puede deshacer."
   pt-BR: "%{count} itens são grandes demais para a Lixeira, então só podem ser excluídos permanentemente. Isso não pode ser desfeito."
@@ -152,8 +128,6 @@ confirm.too_big_many_trash:
   th: "%{count} รายการใหญ่เกินกว่าจะใส่ในถังขยะ จึงลบได้แบบถาวรเท่านั้น ไม่สามารถเลิกทำได้"
 confirm.no_bin_others_one_trash:
   en: "The other item goes to the Trash."
-  zh-TW: "另外 %{count} 個項目會移到垃圾桶。"
-  zh-CN: "另外 %{count} 个项目将移到回收站。"
   de: Das andere Element kommt in den Papierkorb.
   es: El otro elemento va a la Papelera.
   pt-BR: O outro item vai para a Lixeira.
@@ -164,8 +138,6 @@ confirm.no_bin_others_one_trash:
   th: "อีกรายการหนึ่งจะถูกย้ายไปยังถังขยะ"
 confirm.no_bin_others_other_trash:
   en: "The other %{count} items go to the Trash."
-  zh-TW: "另外 %{count} 個項目會移到垃圾桶。"
-  zh-CN: "另外 %{count} 个项目将移到回收站。"
   de: Die anderen %{count} Elemente kommen in den Papierkorb.
   es: Los otros %{count} elementos van a la Papelera.
   pt-BR: Os outros %{count} itens vão para a Lixeira.
@@ -176,8 +148,6 @@ confirm.no_bin_others_other_trash:
   th: "อีก %{count} รายการจะถูกย้ายไปยังถังขยะ"
 notice.recycled_one_trash:
   en: "Moved to Trash"
-  zh-TW: "已移到垃圾桶"
-  zh-CN: "已移到回收站"
   de: In den Papierkorb verschoben
   es: Movido a la Papelera
   pt-BR: Movido para a Lixeira
@@ -188,8 +158,6 @@ notice.recycled_one_trash:
   th: "ย้ายไปยังถังขยะแล้ว"
 notice.recycled_other_trash:
   en: "Moved %{count} items to Trash"
-  zh-TW: "已將 %{count} 個項目移到垃圾桶"
-  zh-CN: "已将 %{count} 个项目移到回收站"
   de: "%{count} Elemente in den Papierkorb verschoben"
   es: "%{count} elementos movidos a la Papelera"
   pt-BR: "%{count} itens movidos para a Lixeira"
@@ -200,8 +168,6 @@ notice.recycled_other_trash:
   th: "ย้าย %{count} รายการไปยังถังขยะแล้ว"
 op.recycle_trash:
   en: "Move to Trash"
-  zh-TW: "移到垃圾桶"
-  zh-CN: "移到回收站"
   de: In den Papierkorb verschieben
   es: Mover a la Papelera
   pt-BR: Mover para a Lixeira
@@ -212,8 +178,6 @@ op.recycle_trash:
   th: "ย้ายไปยังถังขยะ"
 recycle.title_trash:
   en: "Trash"
-  zh-TW: "垃圾桶"
-  zh-CN: "回收站"
   de: Papierkorb
   es: Papelera
   pt-BR: Lixeira
@@ -224,8 +188,6 @@ recycle.title_trash:
   th: "ถังขยะ"
 recycle.search_placeholder_trash:
   en: "Search Trash (Ctrl+F)"
-  zh-TW: "搜尋垃圾桶（Ctrl+F）"
-  zh-CN: "搜索回收站（Ctrl+F）"
   de: "Papierkorb durchsuchen (Strg+F)"
   es: "Buscar en la Papelera (Ctrl+F)"
   pt-BR: "Pesquisar na Lixeira (Ctrl+F)"
@@ -236,8 +198,6 @@ recycle.search_placeholder_trash:
   th: "ค้นหาในถังขยะ (Ctrl+F)"
 recycle.empty_trash:
   en: "The Trash is empty"
-  zh-TW: "垃圾桶是空的"
-  zh-CN: "回收站为空"
   de: Der Papierkorb ist leer
   es: La Papelera está vacía
   pt-BR: A Lixeira está vazia
@@ -248,8 +208,6 @@ recycle.empty_trash:
   th: "ถังขยะว่างเปล่า"
 recycle.empty_bin_trash:
   en: "Empty Trash"
-  zh-TW: "清空垃圾桶"
-  zh-CN: "清空回收站"
   de: Papierkorb leeren
   es: Vaciar la Papelera
   pt-BR: Esvaziar Lixeira
@@ -260,8 +218,6 @@ recycle.empty_bin_trash:
   th: "ล้างถังขยะ"
 recycle.confirm_empty_title_trash:
   en: "Empty the Trash?"
-  zh-TW: "清空垃圾桶？"
-  zh-CN: "清空回收站？"
   de: Papierkorb leeren?
   es: "¿Vaciar la Papelera?"
   pt-BR: Esvaziar a Lixeira?
@@ -272,8 +228,6 @@ recycle.confirm_empty_title_trash:
   th: "ล้างถังขยะหรือไม่"
 ops.recycle_one_trash:
   en: "Move “%{name}” to Trash"
-  zh-TW: "將「%{name}」移到垃圾桶"
-  zh-CN: "将“%{name}”移到回收站"
   de: "„%{name}“ in den Papierkorb verschieben"
   es: Mover “%{name}” a la Papelera
   pt-BR: Mover “%{name}” para a Lixeira
@@ -284,8 +238,6 @@ ops.recycle_one_trash:
   th: "ย้าย “%{name}” ไปยังถังขยะ"
 ops.recycle_many_trash:
   en: "Move “%{name}” and others to Trash (%{count} items)"
-  zh-TW: "將「%{name}」等 %{count} 項移到垃圾桶"
-  zh-CN: "将“%{name}”等 %{count} 项移到回收站"
   de: "„%{name}“ und weitere in den Papierkorb verschieben (%{count} Elemente)"
   es: Mover “%{name}” y otros a la Papelera (%{count} elementos)
   pt-BR: Mover “%{name}” e outros para a Lixeira (%{count} itens)
@@ -296,8 +248,6 @@ ops.recycle_many_trash:
   th: "ย้าย “%{name}” และอื่นๆ ไปยังถังขยะ (%{count} รายการ)"
 settings.fast_recycle_trash:
   en: "Fast Trash"
-  zh-TW: "快速丟垃圾桶"
-  zh-CN: "快速丢回收站"
   de: Schneller Papierkorb
   es: Papelera rápida
   pt-BR: Lixeira rápida
@@ -308,8 +258,6 @@ settings.fast_recycle_trash:
   th: "ถังขยะแบบเร็ว"
 settings.confirm_recycle_trash:
   en: "Ask before moving to the Trash"
-  zh-TW: "移到垃圾桶前先確認"
-  zh-CN: "移到回收站前先确认"
   de: Vor dem Verschieben in den Papierkorb fragen
   es: Preguntar antes de mover a la Papelera
   pt-BR: Perguntar antes de mover para a Lixeira
@@ -320,8 +268,6 @@ settings.confirm_recycle_trash:
   th: "ถามก่อนย้ายไปยังถังขยะ"
 settings.recycle_pinned_trash:
   en: "Trash in favorites"
-  zh-TW: "垃圾桶放在最愛"
-  zh-CN: "回收站放在收藏夹"
   de: "Papierkorb in den Favoriten"
   es: "Papelera en favoritos"
   pt-BR: "Lixeira nos favoritos"
@@ -332,8 +278,6 @@ settings.recycle_pinned_trash:
   th: "ถังขยะในแถบด้านข้าง"
 sidebar.recycle_on_home_trash:
   en: "The Trash is on the Home page now, next to the drives."
-  zh-TW: "垃圾桶現在在首頁，就在磁碟旁邊。"
-  zh-CN: "回收站现在在主页上，就在驱动器旁边。"
   de: Der Papierkorb befindet sich jetzt auf der Startseite, neben den Laufwerken.
   es: La Papelera ahora está en la página Inicio, junto a las unidades.
   pt-BR: A Lixeira agora fica na Página Inicial, ao lado das unidades.

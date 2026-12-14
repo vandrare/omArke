@@ -6,7 +6,7 @@
 //!
 //! ```text
 //! cargo xtask i18n status                      keys per language, per locale file
-//! cargo xtask i18n missing <lang> [--out F] [--with zh-TW]
+//! cargo xtask i18n missing <lang> [--out F] [--with fr]
 //!                                              the keys that lack <lang>, one per line:
 //!                                              key TAB English [TAB --with text]
 //! cargo xtask i18n merge <lang> <file>         insert the translations (key TAB text) under
@@ -399,13 +399,13 @@ mod tests {
 # a comment
 a.one:
   en: One
-  zh-TW: 一
+  fr: Un
 
 # another
 a.two:
   en: \"Hi %{name}\\n\"
-  zh-TW: '你好 %{name}'
-  zh-CN: 你好 %{name}
+  fr: 'Bonjour %{name}'
+  de: Hallo %{name}
 ";
 
     fn temp_root(name: &str) -> PathBuf {
@@ -475,14 +475,14 @@ a.two:
     #[test]
     fn lists_missing_keys_and_merges_them_in_place() {
         let root = temp_root("merge");
-        let flat_file = missing(&root, "ja", Some("zh-TW")).unwrap();
-        assert!(flat_file.contains("a.one\tOne\t一\n"));
-        assert!(flat_file.contains("a.two\tHi %{name}⏎\t你好 %{name}\n"));
+        let flat_file = missing(&root, "ja", Some("fr")).unwrap();
+        assert!(flat_file.contains("a.one\tOne\tUn\n"));
+        assert!(flat_file.contains("a.two\tHi %{name}⏎\tBonjour %{name}\n"));
         let translations = read_translations("a.one\t一つ\na.two\t%{name} さん⏎\n").unwrap();
         assert_eq!(merge(&root, "ja", &translations).unwrap(), 2);
         let after = std::fs::read_to_string(root.join("crates/x/locales/x.yml")).unwrap();
-        assert!(after.contains("  zh-TW: 一\n  ja: 一つ\n\n# another"));
-        assert!(after.contains("  zh-CN: 你好 %{name}\n  ja: \"%{name} さん\\n\"\n"));
+        assert!(after.contains("  fr: Un\n  ja: 一つ\n\n# another"));
+        assert!(after.contains("  de: Hallo %{name}\n  ja: \"%{name} さん\\n\"\n"));
         assert_eq!(missing(&root, "ja", None).unwrap().lines().count(), 1);
         // A second merge replaces the line instead of adding another.
         let again = read_translations("a.one\t壱\n").unwrap();
@@ -502,10 +502,10 @@ a.two:
 a.one:
   en: One
   # note
-  zh-TW: 一
+  fr: Un
 
   ja: 古い
-  zh-CN: 一
+  de: 一
 ";
         std::fs::write(dir.join("x.yml"), file).unwrap();
         let translations = read_translations(
@@ -521,10 +521,10 @@ a.one:
 a.one:
   en: One
   # note
-  zh-TW: 一
+  fr: Un
 
   ja: 新しい
-  zh-CN: 一
+  de: 一
 "
         );
         std::fs::remove_dir_all(root).unwrap();

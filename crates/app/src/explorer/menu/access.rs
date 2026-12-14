@@ -9,7 +9,7 @@ use crate::shell::Access;
 
 /// Whether `locale` writes the key after the text, as `(C)`, not under a letter of it.
 pub(super) fn writes_key_after(locale: &str) -> bool {
-    ["zh", "ja", "ko", "th"]
+    ["ja", "ko", "th"]
         .iter()
         .any(|prefix| locale.starts_with(prefix))
 }
@@ -234,9 +234,7 @@ mod access_tests {
     use super::super::{MenuItem, action, decorate, item};
     use super::*;
 
-    const LOCALES: [&str; 11] = [
-        "en", "zh-TW", "zh-CN", "de", "es", "pt-BR", "ja", "ru", "fr", "ko", "th",
-    ];
+    const LOCALES: [&str; 9] = ["en", "de", "es", "pt-BR", "ja", "ru", "fr", "ko", "th"];
 
     /// No key for these: every letter of their words was taken by something they share a menu
     /// with.
@@ -553,7 +551,7 @@ mod access_tests {
 
     /// The letters File Explorer's menu has for the same commands (#702, M-1): Open with H, Copy
     /// path A, Pin to Quick access Q, New › Folder F and Shortcut S; Arke's own ones made way
-    /// (the shelf L), File Explorer itself is X everywhere, and More options keeps I. Chinese uses
+    /// (the shelf L), File Explorer itself is X everywhere, and More options keeps I. Japanese uses
     /// the same letters, written as `(H)` after the text.
     #[test]
     fn the_letters_follow_file_explorer() {
@@ -570,7 +568,7 @@ mod access_tests {
             ("new_shortcut", 'S'),
             ("more", 'I'),
         ];
-        for locale in ["en", "zh-TW", "zh-CN"] {
+        for locale in ["en", "ja"] {
             for (name, letter_wanted) in want {
                 // On Linux the row naming the desktop's file manager takes a letter of that
                 // (`access_key`).
@@ -587,8 +585,8 @@ mod access_tests {
     }
 
     #[test]
-    fn chinese_japanese_korean_and_thai_write_the_key_after_the_text() {
-        for locale in ["zh-TW", "zh-CN", "ja", "ko", "th"] {
+    fn japanese_korean_and_thai_write_the_key_after_the_text() {
+        for locale in ["ja", "ko", "th"] {
             for pair in LABELS.split_whitespace() {
                 let (name, label_key) = pair.split_once('=').expect("name=key");
                 let label_key = label_of(name, label_key);

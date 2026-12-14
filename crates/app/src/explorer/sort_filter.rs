@@ -78,8 +78,7 @@ impl Explorer {
             return spec;
         }
         // By name, the sort's own column: the letter groups still lead, then the names within
-        // each. A Chinese name files under its pinyin initial (#1403), which the name order
-        // (Windows' sort keys) doesn't put beside the Latin names of that letter.
+        // each.
         if self.sort.column == arke_core::SortColumn::Name {
             spec.group = Some(GroupKey {
                 column: arke_core::SortColumn::Name,

@@ -153,8 +153,7 @@ enum GroupRank {
 
 /// The group a name falls in when grouped by name (#402): 0 for a digit, 1 to 26 for the letters
 /// A to Z (either case), 27 for anything else. The app names them. Full-width digits and letters
-/// count as theirs, and a Chinese name goes by its first character's pinyin initial, the letter
-/// its initials search for (报告 under B, #1403): without, every Chinese name fell in "Other".
+/// count as their ASCII equivalents.
 #[must_use]
 pub fn name_bucket(name: &str) -> u8 {
     const OTHER: u8 = 27;
@@ -168,14 +167,7 @@ pub fn name_bucket(name: &str) -> u8 {
         }
         _ => first,
     };
-    let letter = if c.is_ascii() {
-        c
-    } else {
-        match crate::pinyin::initial(c) {
-            Some(initial) => initial,
-            None => return OTHER,
-        }
-    };
+    let letter = c;
     if letter.is_ascii_digit() {
         0
     } else if letter.is_ascii_alphabetic() {
@@ -1483,11 +1475,7 @@ mod tests {
         assert_eq!(name_bucket("7up"), 0);
         assert_eq!(name_bucket("apple"), 1);
         assert_eq!(name_bucket("Zebra"), 26);
-        // Chinese by the first character's pinyin initial, Simplified and Traditional alike
-        // (#1403); full-width letters and digits as theirs.
-        assert_eq!(name_bucket("報告"), 2);
-        assert_eq!(name_bucket("报告.docx"), 2);
-        assert_eq!(name_bucket("中文"), 26);
+        assert_eq!(name_bucket("報告"), 27);
         assert_eq!(name_bucket("Ａ計畫"), 1);
         assert_eq!(name_bucket("１月"), 0);
         // Other scripts and symbols stay in Other.
@@ -1836,7 +1824,7 @@ mod tests {
         rust_i18n::set_locale("en");
         spec.sort(&mut v);
         assert_eq!(names(&v), ["b.txt", "a.zzz"], "Text Document, ZZZ File");
-        rust_i18n::set_locale("zh-TW");
+        rust_i18n::set_locale("ja");
         spec.sort(&mut v);
         assert_eq!(names(&v), ["a.zzz", "b.txt"], "Latin text before CJK");
         rust_i18n::set_locale("en");

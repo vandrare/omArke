@@ -287,11 +287,10 @@ impl Index {
                 let Some(entry) = node_entry(names, node.name) else {
                     continue;
                 };
-                // Char mask: a name (and its spellings) missing a letter the query needs can't
+                // Char mask: a name missing a letter the query needs can't
                 // match.
-                if m.needle.is_some_and(|needle| {
-                    !needle.may_match(entry.mask) && !entry.spelled.may_match(Some(needle))
-                }) || !accepts(entry.name)
+                if m.needle.is_some_and(|needle| !needle.may_match(entry.mask))
+                    || !accepts(entry.name)
                 {
                     continue;
                 }
@@ -375,7 +374,7 @@ impl Index {
                     break;
                 };
                 sampled += 1;
-                if needle.may_match(entry.mask) || entry.spelled.may_match(Some(needle)) {
+                if needle.may_match(entry.mask) {
                     passed += 1;
                 }
                 at = entry.next;
@@ -495,8 +494,7 @@ impl Index {
             let name = self.name(node);
             indices.clear();
             if let Some(pattern) = pattern {
-                // A name that matched by its pinyin highlights the characters spelled.
-                crate::pinyin::name_indices(pattern, name, &mut matcher, &mut buf, &mut indices);
+                crate::filter::name_indices(pattern, name, &mut matcher, &mut buf, &mut indices);
             }
             hits.push(IndexHit {
                 highlights: crate::filter::char_ranges_to_bytes(name, &mut indices),
@@ -536,9 +534,6 @@ struct NameHit {
     excluded: bool,
 }
 
-/// `pattern`'s score on a pooled name or, when the name doesn't match, on its pinyin spellings
-/// (lower, [`crate::pinyin::spelled_score`]). The char masks skip what can't match first: a
-/// name without Han characters costs what it did before.
 fn entry_score(
     needle: Option<Needle>,
     pattern: &Pattern,
@@ -551,15 +546,7 @@ fn entry_score(
     {
         return Some(score);
     }
-    if !entry.spelled.may_match(needle) {
-        return None;
-    }
-    crate::pinyin::best_spelled(
-        pattern,
-        entry.spelled.texts(),
-        &mut work.matcher,
-        &mut work.buf,
-    )
+    None
 }
 
 /// One piece of the name pool for a query's first pass: entries from `from` up to `end`.
@@ -806,9 +793,8 @@ impl ExactMatch {
         })
     }
 
-    /// Whether the name has every term as typed, itself or in its pinyin.
     fn name_matches(&self, name: &str, matcher: &mut Matcher, buf: &mut Vec<char>) -> bool {
-        crate::pinyin::name_score(&self.name, name, matcher, buf).is_some()
+        crate::filter::name_score(&self.name, name, matcher, buf).is_some()
     }
 
     /// Whether the containing folder's path has the folder part as typed (always, without one).
@@ -876,7 +862,7 @@ impl PathMatcher {
     pub(crate) fn matches(&mut self, path: &Path) -> Option<(u32, Vec<std::ops::Range<usize>>)> {
         let name = path.file_name()?.to_string_lossy();
         self.indices.clear();
-        let score = crate::pinyin::name_indices(
+        let score = crate::filter::name_indices(
             &self.name,
             &name,
             &mut self.matcher,

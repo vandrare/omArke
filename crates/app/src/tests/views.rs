@@ -1631,10 +1631,8 @@ fn sections_follow_a_rename(cx: &mut TestAppContext) {
     assert_eq!(headers(cx), names(&[("A", 1), ("B", 2)]));
 }
 
-/// #1403: grouped by name, Chinese names go under their pinyin initial, Simplified and
-/// Traditional alike, in the same section as the Latin names of that letter, each section once.
 #[gpui::test]
-fn chinese_names_group_by_pinyin_initial(cx: &mut TestAppContext) {
+fn non_latin_names_group_together(cx: &mut TestAppContext) {
     use crate::explorer::groups::Row;
     let fs = FakeFs::new();
     fs.insert_dir(
@@ -1669,12 +1667,7 @@ fn chinese_names_group_by_pinyin_initial(cx: &mut TestAppContext) {
     let other = t!("group.other").into_owned();
     assert_eq!(
         headers,
-        [
-            ("A".to_owned(), 1),
-            ("B".to_owned(), 2),
-            ("Z".to_owned(), 2),
-            (other, 1)
-        ],
+        [("A".to_owned(), 1), ("Z".to_owned(), 1), (other, 4)],
         "{labels:?}"
     );
 }

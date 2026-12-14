@@ -10,9 +10,7 @@
 //! - **Storage**: each node holds its parent with the flags in its top bits and a name offset in
 //!   a string pool (8 bytes); size and mtime live in separate columns (8 bytes; the few sizes
 //!   of 4 GiB and more in a small table of their own). The pool is one big string holding each
-//!   distinct name once, with its char mask and length, and for a name with Han characters its
-//!   pinyin spellings (#217, `crate::pinyin`), so `bg` finds 报告.docx without spelling names
-//!   on every keystroke.
+//!   distinct name once, with its char mask and length.
 //! - **Query** (syntax in [`crate::index_query`]): a first pass goes over the distinct names
 //!   (a name shared by many items is matched once), rejecting impossible ones with the char
 //!   mask (a single AND) and handing the rest to nucleo. Then threads take small chunks of

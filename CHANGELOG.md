@@ -10,6 +10,7 @@
 
 ### Features
 
+- **0.13.0-8** English is now the default language for new profiles and the sole language for release notes. Removed Simplified and Traditional Chinese translations and Pinyin matching. Unicode filenames remain searchable by their original text.
 - **0.13.0-7** Updated the built-in release notes to cover all seven package revisions.
 - **0.13.0-6** Name servers and restore collapsed groups across sessions. View mount status and free space. Enable silent automatic reconnect for individual saved shares. Connection attempts now have time limits.
 - **0.13.0-5** Replaced Windows drive mapping with Connect to Server. Browse existing GVFS and system mounts, save and forget addresses, and unmount GVFS shares. SMB share names match regardless of case.

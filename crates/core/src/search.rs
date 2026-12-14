@@ -15,8 +15,6 @@
 //! - The name text matches as [`Query::names`] says (#396): exact searches use substring terms;
 //!   [`NameMatch::Similar`] matches fuzzily and lists the exact matches first, the others after
 //!   them ([`SearchResults::similar`]). Switching between them only reparses, no rewalk.
-//! - Chinese names also match by their pinyin (#217): a name with Han characters goes to nucleo
-//!   once more per spelling (`push_hit`), and a hit matched several ways is listed once.
 //! - Where an index covers the root and is current ([`TreeSource`]), it stands in for the walk
 //!   (#563): it goes over just the root's subtree and its items stream to nucleo as they are
 //!   found; only the folders it doesn't enter are walked. Its items know which files are cloud
@@ -292,8 +290,6 @@ struct Progress {
     errors: AtomicU32,
     done: AtomicBool,
     truncated: AtomicBool,
-    /// Items given to nucleo for pinyin spellings, besides each hit's own ([`push_hit`]).
-    spelled: AtomicU64,
 }
 
 struct Active {
@@ -535,8 +531,7 @@ fn exact_first(hits: Vec<Arc<SearchHit>>, text: &str) -> (Vec<Arc<SearchHit>>, u
                 .score(nucleo::Utf32Str::new(&hit.rel, &mut buf), &mut matcher)
                 .is_some()
         } else {
-            // A name with every term in its pinyin is an exact match too (#217).
-            crate::pinyin::name_score(&pattern, &hit.entry.name, &mut matcher, &mut buf).is_some()
+            crate::filter::name_score(&pattern, &hit.entry.name, &mut matcher, &mut buf).is_some()
         }
     });
     let count = similar.len();
@@ -574,29 +569,8 @@ fn snapshot(nucleo: &Nucleo<Arc<SearchHit>>, a: &Active, searching: bool) -> Sea
     let (hits, matched) = if a.query.is_empty() {
         (Vec::new(), 0)
     } else {
-        let mut matched = snap.matched_item_count();
-        let spelled = a.walk.progress.spelled.load(Ordering::Relaxed);
-        let mut hits: Vec<Arc<SearchHit>> = if spelled > 0 {
-            // A hit can match through its own item and its spellings' (`push_hit`): the best
-            // one stays, in the same order. A window twice as wide leaves room for those.
-            let take = matched.min(2 * MAX_HITS as u32);
-            let mut seen: std::collections::HashSet<*const SearchHit> =
-                std::collections::HashSet::new();
-            let mut hits = Vec::new();
-            for item in snap.matched_items(0..take) {
-                if seen.insert(Arc::as_ptr(item.data)) && hits.len() < MAX_HITS {
-                    hits.push(Arc::clone(item.data));
-                }
-            }
-            matched = if a.query.text.trim().is_empty() {
-                // No name text: every item matches, each spelling's with its hit's.
-                matched.saturating_sub(u32::try_from(spelled).unwrap_or(u32::MAX))
-            } else {
-                // The items seen twice don't count again (an estimate past the window).
-                matched - (take - u32::try_from(seen.len()).unwrap_or(take))
-            };
-            hits
-        } else {
+        let matched = snap.matched_item_count();
+        let mut hits: Vec<Arc<SearchHit>> = {
             let take = matched.min(MAX_HITS as u32);
             snap.matched_items(0..take)
                 .map(|item| Arc::clone(item.data))
@@ -688,23 +662,8 @@ fn spawn_walk(
     walk
 }
 
-/// Hands a hit to nucleo. A name with Han characters goes in once more per pinyin spelling
-/// (#217), each such item with the spelling as its name and no path (a path query matches the
-/// hit's own item), all sharing the hit: [`snapshot`] keeps one per hit. Counted in
-/// [`Progress::spelled`]; other names cost one check of their bytes.
-fn push_hit(injector: &Injector<Arc<SearchHit>>, progress: &Progress, hit: SearchHit) {
-    let spellings = crate::pinyin::spellings(&hit.entry.name);
+fn push_hit(injector: &Injector<Arc<SearchHit>>, hit: SearchHit) {
     let hit = Arc::new(hit);
-    let extra = spellings.len() as u64;
-    for text in spellings {
-        injector.push(Arc::clone(&hit), move |_, cols| {
-            cols[COL_NAME] = text.as_str().into();
-        });
-    }
-    if extra > 0 {
-        // After the items are in, so the count never runs ahead of them.
-        progress.spelled.fetch_add(extra, Ordering::Relaxed);
-    }
     injector.push(hit, |hit, cols| {
         cols[COL_NAME] = hit.entry.name.as_ref().into();
         cols[COL_PATH] = hit.rel.as_ref().into();
@@ -743,7 +702,7 @@ fn walk_tree(
             list_threads,
             cancel,
             progress,
-            &mut |hit| push_hit(injector, progress, hit),
+            &mut |hit| push_hit(injector, hit),
         );
         return;
     };
@@ -772,7 +731,7 @@ fn walk_tree(
                     progress.read.fetch_add(1, Ordering::Relaxed);
                     if let Some(line) = found {
                         hit.snippet = Some(Arc::from(line));
-                        push_hit(injector, progress, hit);
+                        push_hit(injector, hit);
                     }
                 }
             });
@@ -790,7 +749,7 @@ fn walk_tree(
                     return;
                 }
                 if let Some(p) = &name_pattern
-                    && crate::pinyin::name_score(p, &hit.entry.name, &mut name_matcher, &mut buf)
+                    && crate::filter::name_score(p, &hit.entry.name, &mut name_matcher, &mut buf)
                         .is_none()
                 {
                     return;
@@ -1290,11 +1249,9 @@ mod tests {
         );
     }
 
-    /// #217: Chinese names are found by their pinyin, full or initials, Simplified and
-    /// Traditional; a hit matched through several spellings is listed and counted once.
     #[test]
     #[cfg_attr(not(windows), ignore = "written with Windows paths")]
-    fn chinese_names_are_found_by_pinyin() {
+    fn unicode_names_match_without_transliteration() {
         let fs = FakeFs::new();
         fs.insert_dir(
             r"C:\p",
@@ -1305,19 +1262,9 @@ mod tests {
         let svc = SearchService::new(fs, sink);
         let g = svc.start(PathBuf::from(r"C:\p"), false, "bg", Clock::default());
         let r = settle(&rx, g);
-        assert_eq!(sorted(&r), ["bg.png", r"文档\報告.pdf", r"文档\报告.docx"]);
-        assert_eq!(r.matched, 3, "each hit once");
-        let g = svc.set_query("yinhang", Clock::default());
-        assert_eq!(rels(&settle(&rx, g)), ["银行流水.xlsx"]);
-        let g = svc.set_query("wendang", Clock::default());
-        assert_eq!(rels(&settle(&rx, g)), ["文档"]);
+        assert_eq!(sorted(&r), ["bg.png"]);
         let g = svc.set_query("报告", Clock::default());
         assert_eq!(rels(&settle(&rx, g)), [r"文档\报告.docx"]);
-        // Filters alone match every item, spellings' too: still counted once.
-        let g = svc.set_query("ext:pdf", Clock::default());
-        let r = settle(&rx, g);
-        assert_eq!(rels(&r), [r"文档\報告.pdf"]);
-        assert_eq!(r.matched, 1);
     }
 
     /// #396: an exact search lists the names as typed; a similar one lists them first and the

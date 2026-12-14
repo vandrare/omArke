@@ -13,14 +13,12 @@ use crate::assets::Icon;
 use crate::settings::Language;
 use crate::theme;
 
-/// The languages, the system's first. Language names are written in their own language, so every
+/// The languages, English first. Language names are written in their own language, so every
 /// locale uses the same strings.
-pub(super) fn language_options() -> [(Language, Cow<'static, str>); 12] {
+pub(super) fn language_options() -> [(Language, Cow<'static, str>); 10] {
     [
-        (Language::System, t!("settings.language_system")),
-        (Language::ZhTw, t!("settings.language_zh")),
-        (Language::ZhCn, t!("settings.language_zh_cn")),
         (Language::En, t!("settings.language_en")),
+        (Language::System, t!("settings.language_system")),
         (Language::Ja, t!("settings.language_ja")),
         (Language::De, t!("settings.language_de")),
         (Language::Es, t!("settings.language_es")),
