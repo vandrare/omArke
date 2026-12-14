@@ -37,6 +37,25 @@ pub(crate) fn reopen_path_after_sign_in(asked: PathBuf, signed_in: &Path) -> Pat
 }
 
 impl Workspace {
+    pub(super) fn connect_server(
+        &mut self,
+        address: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_net_dialog(
+            crate::net_dialog::NetDialogKind::Map { letters: vec![] },
+            None,
+            window,
+            cx,
+        );
+        if let Some(slot) = self.dialogs.net() {
+            slot.update(cx, |dialog, cx| {
+                dialog.connect_address(address.to_owned(), cx)
+            });
+        }
+    }
+
     /// A remote folder needs a login: asks for it, with the key file saved for that server.
     fn remote_login(
         &mut self,
@@ -237,17 +256,7 @@ impl Workspace {
             }
             ExplorerEvent::OpenHome => self.open_home(false, window, cx),
             ExplorerEvent::UpToHome(drive) => self.open_home_from_drive(drive, window, cx),
-            ExplorerEvent::ConnectServer(address) => {
-                self.open_net_dialog(
-                    crate::net_dialog::NetDialogKind::Map { letters: vec![] },
-                    None,
-                    window,
-                    cx,
-                );
-                if let Some(slot) = self.dialogs.net() {
-                    slot.update(cx, |dialog, cx| dialog.connect_address(address.clone(), cx));
-                }
-            }
+            ExplorerEvent::ConnectServer(address) => self.connect_server(address, window, cx),
             ExplorerEvent::PathFromHome(path) => self.path_from_home(source, path, window, cx),
             ExplorerEvent::Navigated {
                 path,

@@ -1,6 +1,8 @@
 #!/usr/bin/python
 """GIO bridge for the native omArke server dialog. JSON output, address on stdin."""
 import json
+import fcntl
+import hashlib
 import os
 import re
 import sys
@@ -79,9 +81,10 @@ def resolve(uri, live):
             return os.path.join(live[root], *target[len(prefix):])
 
 
-def update_saved(uri=None, forget=False):
+def update_saved(uri=None, forget=False, *, automatic=False):
+    target = store.with_name("auto-shares.json") if automatic else store
     try:
-        entries = json.loads(store.read_text())
+        entries = json.loads(target.read_text())
     except FileNotFoundError:
         entries = []
     if not isinstance(entries, list):
@@ -101,15 +104,14 @@ def update_saved(uri=None, forget=False):
         store.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with tempfile.NamedTemporaryFile(mode="w", dir=store.parent, delete=False) as tmp:
             json.dump(list(saved.values()), tmp, indent=2)
-        os.replace(tmp.name, store)
+        os.replace(tmp.name, target)
     return saved
 
 
-def operation(target, unmount=False):
-    gi.require_version("Gtk", "4.0")
-    from gi.repository import Gtk
-    Gtk.init()
-    prompt = Gtk.MountOperation.new(None)
+def operation(target, unmount=False, silent=False):
+    prompt = None
+    if not silent:
+        prompt = mount_prompt()
     loop = GLib.MainLoop()
     errors = []
 
@@ -134,7 +136,41 @@ def operation(target, unmount=False):
         raise errors[0]
 
 
+def mount_prompt():
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+    Gtk.init()
+    return Gtk.MountOperation.new(None)
+
+
+def restore(uri):
+    # Coordinate multiple windows and limit each address to one attempt per minute.
+    address = key(uri)
+    if address not in update_saved() or address not in update_saved(automatic=True):
+        return
+    cache = Path(GLib.get_user_runtime_dir()) / "omarke-retry"
+    cache.mkdir(mode=0o700, exist_ok=True)
+    token = hashlib.sha256(repr(address).encode()).hexdigest()
+    with (cache / token).open("a+") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return
+        lock.seek(0)
+        last = lock.read()
+        if last and 0 <= monotonic() - float(last) < 60:
+            return
+        if resolve(uri, volumes()):
+            return
+        lock.truncate(0)
+        lock.write(str(monotonic()))
+        lock.flush()
+        operation(Gio.File.new_for_uri(uri), silent=True)
+
+
 def main(action, value):
+    if action == "restore":
+        return restore(normalize(value))
     if action == "uri":
         for root, folder in sorted(volumes().items(), key=lambda pair: -len(pair[1])):
             if Path(value).is_relative_to(folder):
@@ -145,7 +181,12 @@ def main(action, value):
             root = mount.get_root()
             if root.get_path() == value and not root.is_native() and mount.can_unmount():
                 normalize(root.get_uri())
+                live = volumes()
+                affected = [u for u in update_saved(automatic=True).values()
+                            if (path := resolve(u, live)) and Path(path).is_relative_to(value)]
                 operation(mount, True)
+                for uri in affected:
+                    update_saved(uri, forget=True, automatic=True)
                 return
         raise ValueError("This mount is managed by the system.")
     uri = normalize(value) if action != "list" else None
@@ -163,17 +204,22 @@ def main(action, value):
         if action == "save":
             update_saved(uri)
         return path
-    if action not in ("list", "forget", "bookmark"):
+    if action not in ("list", "forget", "bookmark", "auto", "manual"):
         raise ValueError("Unknown share action")
-    saved = update_saved(uri, forget=action == "forget")
+    saved = update_saved(uri if action in ("forget", "bookmark") else None, forget=action == "forget")
+    if action == "auto" and key(uri) not in saved:
+        raise ValueError("Save this address before enabling automatic reconnect.")
+    automatic = update_saved(uri if action in ("auto", "manual", "forget") else None,
+                             forget=action != "auto", automatic=True)
     # Don't let a sleeping server delay other bookmarks or the connection form.
     results = Queue()
 
     def capacity(index, path):
         try:
-            info = Gio.File.new_for_path(path).query_filesystem_info("filesystem::free")
+            info = Gio.File.new_for_path(path).query_filesystem_info("filesystem::free,filesystem::size")
             if info.has_attribute("filesystem::free"):
-                results.put((index, GLib.format_size(info.get_attribute_uint64("filesystem::free"))))
+                results.put((index, [info.get_attribute_uint64("filesystem::free"),
+                                     info.get_attribute_uint64("filesystem::size")]))
                 return
         except GLib.Error:
             pass
@@ -187,7 +233,9 @@ def main(action, value):
         if path and pending < 16:
             threading.Thread(target=capacity, args=(len(rows), path), daemon=True).start()
             pending += 1
-        rows.append([address, "Mounted" if path else "Offline", k in saved])
+        rows.append(dict(uri=address, server=urlsplit(address).hostname, path=path,
+                         saved=k in saved, auto=k in saved and k in automatic,
+                         state="Mounted" if path else "Offline", space=None))
     deadline = monotonic() + 0.8
     for _ in range(pending):
         try:
@@ -195,12 +243,17 @@ def main(action, value):
         except Empty:
             break
         if free:
-            rows[index][1] += f" · {free} free"
+            rows[index]["space"] = free
+            rows[index]["state"] += f" · {GLib.format_size(free[0])} free"
     return rows
 
 
 if __name__ == "__main__":
     try:
-        print(json.dumps(main(sys.argv[1], sys.stdin.read())))
+        result = main(sys.argv[1], sys.stdin.read())
+        # A resident pre-upgrade window still expects the original three-column list.
+        if isinstance(result, list) and "--details" not in sys.argv[2:]:
+            result = [[row["uri"], row["state"], row["saved"]] for row in result]
+        print(json.dumps(result))
     except (GLib.Error, OSError, ValueError) as error:
         sys.exit(str(error))

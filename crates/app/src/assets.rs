@@ -98,11 +98,33 @@ pub(crate) fn cypher(path: &'static str, size: Pixels) -> gpui::Div {
         .child(svg().path(path).size(size).text_color(theme::signal()))
 }
 
+#[derive(Clone, Debug, serde::Deserialize, PartialEq)]
+pub(crate) struct Share {
+    pub uri: String,
+    pub server: String,
+    pub path: Option<std::path::PathBuf>,
+    pub saved: bool,
+    pub auto: bool,
+    pub state: String,
+    pub space: Option<(u64, u64)>,
+}
+
+pub(crate) static SHARE_REVISION: std::sync::atomic::AtomicU64 =
+    std::sync::atomic::AtomicU64::new(0);
+
 pub(crate) fn share_request(action: &str, value: &str) -> std::io::Result<Vec<u8>> {
     use std::io::Write as _;
     use std::process::{Command, Stdio};
-    let mut child = Command::new(std::env::current_exe()?.with_file_name("omarke-shares"))
+    let limit = match action {
+        "connect" | "save" | "unmount" => "90s",
+        "restore" => "12s",
+        _ => "6s",
+    };
+    let mut child = Command::new("/usr/bin/timeout")
+        .args(["--kill-after=2s", limit])
+        .arg(std::env::current_exe()?.with_file_name("omarke-shares"))
         .arg(action)
+        .arg("--details")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -111,10 +133,19 @@ pub(crate) fn share_request(action: &str, value: &str) -> std::io::Result<Vec<u8
         input.write_all(value.as_bytes())?;
     }
     let output = child.wait_with_output()?;
+    if matches!(output.status.code(), Some(124 | 137)) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::TimedOut,
+            "The server did not respond in time. Check the connection and try again.",
+        ));
+    }
     if !output.status.success() {
         return Err(std::io::Error::other(
             String::from_utf8_lossy(&output.stderr).trim().to_owned(),
         ));
+    }
+    if !matches!(action, "list" | "uri") {
+        SHARE_REVISION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
     Ok(output.stdout)
 }

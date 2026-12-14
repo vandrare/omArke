@@ -822,8 +822,33 @@ impl Sidebar {
                 self.render_device(place, current, out, cx);
             }
         }
+        for row in &self.network {
+            if row.saved && row.path.is_none() {
+                groups.entry(row.server.as_str()).or_default();
+            }
+        }
         for (server, mut shares) in groups {
-            let closed = self.collapsed_servers.contains(server);
+            let settings = &SettingsStore::global(cx).read(cx).settings;
+            let closed = settings.collapsed_servers.contains(server);
+            let title = settings
+                .server_names
+                .get(server)
+                .map_or(server, String::as_str);
+            let offline: Vec<_> = self
+                .network
+                .iter()
+                .filter(|row| row.saved && row.path.is_none() && row.server == server)
+                .collect();
+            let retry = offline.iter().any(|row| self.retrying.contains(&row.uri));
+            let (status, color) = if retry {
+                ("Reconnecting…", theme::signal())
+            } else if shares.is_empty() {
+                ("Offline", theme::text_muted())
+            } else if offline.is_empty() {
+                ("●", theme::signal())
+            } else {
+                ("Partial", theme::text_muted())
+            };
             let key = server.to_string();
             out.push(
                 div()
@@ -832,11 +857,32 @@ impl Sidebar {
                     .px_3()
                     .py_1()
                     .text_color(theme::text_muted())
-                    .child(format!("{}  {server}", if closed { "▸" } else { "▾" }))
-                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
-                        if !this.collapsed_servers.remove(&key) {
-                            this.collapsed_servers.insert(key.clone());
-                        }
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .child(
+                        div()
+                            .flex_1()
+                            .overflow_hidden()
+                            .child(format!("{}  {title}", if closed { "▸" } else { "▾" })),
+                    )
+                    .child(
+                        div()
+                            .text_size(theme::fs_12())
+                            .text_color(color)
+                            .child(status),
+                    )
+                    .on_click(cx.listener(move |_, _: &ClickEvent, _, cx| {
+                        SettingsStore::global(cx).update(cx, |store, cx| {
+                            store.update(
+                                |settings| {
+                                    if !settings.collapsed_servers.remove(&key) {
+                                        settings.collapsed_servers.insert(key.clone());
+                                    }
+                                },
+                                cx,
+                            )
+                        });
                         cx.notify();
                     }))
                     .into_any_element(),
@@ -847,13 +893,50 @@ impl Sidebar {
                     let place = Place {
                         label: name.to_string(),
                         path: p.path.clone(),
-                        kind: p.kind,
+                        kind: PlaceKind::Drive {
+                            remote: true,
+                            space: self
+                                .network
+                                .iter()
+                                .find(|r| r.path.as_ref() == Some(&p.path))
+                                .and_then(|r| r.space)
+                                .or_else(|| match p.kind {
+                                    PlaceKind::Drive { space, .. } => space,
+                                    _ => None,
+                                }),
+                        },
                     };
                     let mut rows = Vec::new();
                     self.render_device(&place, current, &mut rows, cx);
                     out.extend(
                         rows.into_iter()
                             .map(|row| div().pl_3().child(row).into_any_element()),
+                    );
+                }
+                for row in offline {
+                    let address = row.uri.clone();
+                    let label = row
+                        .uri
+                        .split_once("://")
+                        .and_then(|(_, s)| s.split_once('/'))
+                        .map_or(row.uri.as_str(), |(_, path)| path);
+                    out.push(
+                        div()
+                            .id(SharedString::from(format!("offline-{}", row.uri)))
+                            .pl_6()
+                            .py_1()
+                            .cursor_pointer()
+                            .text_color(theme::text_muted())
+                            .child(format!(
+                                "○  {}",
+                                percent_encoding::percent_decode_str(label).decode_utf8_lossy()
+                            ))
+                            .on_click(cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                let _ = this
+                                    .workspace
+                                    .update(cx, |ws, cx| ws.connect_server(&address, window, cx));
+                            }))
+                            .into_any_element(),
                     );
                 }
             }

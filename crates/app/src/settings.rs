@@ -976,6 +976,9 @@ pub(crate) struct Settings {
     /// By location (origin, as [`Self::insecure_http`]), the other servers (`https://host:port`)
     /// the user allowed its requests to be sent on to, without the sign-in (#381, #1404).
     pub(crate) dav_redirects: std::collections::BTreeMap<String, Vec<String>>,
+    /// Linux network group preferences keyed by server address.
+    pub(crate) server_names: std::collections::BTreeMap<String, String>,
+    pub(crate) collapsed_servers: std::collections::BTreeSet<String>,
     /// Names the user gave mapped drives, network places and saved remote locations, shown
     /// instead of the default ones (`place_names.rs`). Windows' own labels are never changed.
     pub(crate) place_names: crate::place_names::Names,
@@ -1313,6 +1316,8 @@ impl Default for Settings {
             remote_places: Vec::new(),
             insecure_http: Vec::new(),
             dav_redirects: std::collections::BTreeMap::new(),
+            server_names: Default::default(),
+            collapsed_servers: Default::default(),
             place_names: crate::place_names::Names::new(),
             favorite_names: crate::place_names::Names::new(),
             favorite_files: Vec::new(),

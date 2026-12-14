@@ -94,7 +94,8 @@ struct PendingKey {
     reason = "independent switches of one dialog: key or password, remember, busy, leaving"
 )]
 pub(crate) struct NetDialog {
-    shares: Vec<(String, String, bool)>,
+    shares: Vec<crate::assets::Share>,
+    naming: Option<String>,
     kind: NetDialogKind,
     shell: Arc<dyn Shell>,
     remotes: Arc<Remotes>,
@@ -148,7 +149,17 @@ impl NetDialog {
             )
             .key_stop()
         });
-        let host = cx.new(|cx| TextInput::new(t!("net.host_hint").to_string(), cx).key_stop());
+        let host = cx.new(|cx| {
+            TextInput::new(
+                if cfg!(target_os = "linux") && matches!(kind, NetDialogKind::Map { .. }) {
+                    "Server name".to_owned()
+                } else {
+                    t!("net.host_hint").to_string()
+                },
+                cx,
+            )
+            .key_stop()
+        });
         let port = cx.new(|cx| TextInput::new("22", cx).key_stop());
         let path = cx.new(|cx| TextInput::new("/", cx).key_stop());
         let key_file = cx.new(|cx| TextInput::new(r"C:\Users\me\.ssh\id_ed25519", cx).key_stop());
@@ -203,6 +214,7 @@ impl NetDialog {
         window.focus(&first, cx);
         let mut dialog = Self {
             shares: vec![],
+            naming: None,
             kind,
             shell,
             remotes,
@@ -242,6 +254,9 @@ impl NetDialog {
         cx: &mut Context<Self>,
     ) {
         match event {
+            InputEvent::Confirm if self.naming.is_some() && input == &self.host => {
+                self.apply_name(cx)
+            }
             InputEvent::Confirm => self.submit(cx),
             InputEvent::Cancel => self.cancel(cx),
             InputEvent::Changed => {
@@ -258,6 +273,10 @@ impl NetDialog {
     }
 
     fn cancel(&mut self, cx: &mut Context<Self>) {
+        if self.naming.take().is_some() {
+            cx.notify();
+            return;
+        }
         if self.leaving {
             return;
         }
@@ -431,21 +450,51 @@ impl NetDialog {
         .detach();
     }
 
+    fn apply_name(&mut self, cx: &mut Context<Self>) {
+        let Some(server) = self.naming.take() else {
+            return;
+        };
+        let name = self.host.read(cx).committed_text().trim().to_owned();
+        crate::settings::SettingsStore::global(cx).update(cx, |store, cx| {
+            store.update(
+                |settings| {
+                    if name.is_empty() {
+                        settings.server_names.remove(&server);
+                    } else {
+                        settings.server_names.insert(server, name);
+                    }
+                },
+                cx,
+            )
+        });
+        cx.notify();
+    }
+
     fn share_rows(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         use crate::components::Link;
         div()
             .id("network-shares")
-            .max_h_48()
+            .max_h_56()
             .overflow_y_scroll()
             .children(
                 self.shares
                     .iter()
                     .enumerate()
-                    .map(|(i, (uri, state, saved))| {
+                    .map(|(i, row)| {
+                        let uri = &row.uri;
+                        let state = row.space.map_or_else(
+                            || row.state.clone(),
+                            |(free, _)| {
+                                format!("Mounted · {} free", arke_core::format::format_size(free))
+                            },
+                        );
+                        let server = row.server.clone();
+                        let auto = row.auto;
+                        let retry = uri.clone();
                         let address = uri.clone();
                         let bookmark = uri.clone();
-                        let saved = *saved;
-                        let button = if state == "Offline" {
+                        let saved = row.saved;
+                        let button = if row.path.is_none() {
                             "Reconnect"
                         } else {
                             "Open"
@@ -463,9 +512,67 @@ impl NetDialog {
                                     .child(uri.clone())
                                     .child(
                                         div()
+                                            .flex()
+                                            .gap_2()
+                                            .child(
+                                                Link::new(("rename-server", i), "Name server")
+                                                    .key_stop()
+                                                    .on_click(cx.listener(
+                                                        move |this, _: &ClickEvent, window, cx| {
+                                                            let name =
+                                                            crate::settings::SettingsStore::global(
+                                                                cx,
+                                                            )
+                                                            .read(cx)
+                                                            .settings
+                                                            .server_names
+                                                            .get(&server)
+                                                            .cloned()
+                                                            .unwrap_or_default();
+                                                            this.naming = Some(server.clone());
+                                                            this.host.update(cx, |input, cx| {
+                                                                input.set_text(name, cx)
+                                                            });
+                                                            window.focus(
+                                                                &this.host.focus_handle(cx),
+                                                                cx,
+                                                            );
+                                                            cx.notify();
+                                                        },
+                                                    )),
+                                            )
+                                            .when(saved, |d| {
+                                                d.child(
+                                                    Link::new(
+                                                        ("auto-share", i),
+                                                        if auto {
+                                                            "Auto reconnect on"
+                                                        } else {
+                                                            "Auto reconnect off"
+                                                        },
+                                                    )
+                                                    .key_stop()
+                                                    .on_click(cx.listener(
+                                                        move |this, _: &ClickEvent, _, cx| {
+                                                            this.share_action(
+                                                                if auto {
+                                                                    "manual"
+                                                                } else {
+                                                                    "auto"
+                                                                },
+                                                                retry.clone(),
+                                                                cx,
+                                                            );
+                                                        },
+                                                    )),
+                                                )
+                                            }),
+                                    )
+                                    .child(
+                                        div()
                                             .text_color(theme::text_muted())
                                             .text_size(theme::fs_12())
-                                            .child(state.clone()),
+                                            .child(state),
                                     ),
                             )
                             .child(
@@ -497,6 +604,10 @@ impl NetDialog {
     }
 
     fn submit(&mut self, cx: &mut Context<Self>) {
+        if self.naming.is_some() {
+            self.apply_name(cx);
+            return;
+        }
         if self.linux_map() {
             let uri = self.folder.read(cx).committed_text().trim().to_owned();
             self.share_action(if self.remember { "save" } else { "connect" }, uri, cx);
@@ -1252,7 +1363,13 @@ impl Render for NetDialog {
             Button, Checkbox, Dialog, DialogButtons, DialogWidth, Link, error_line,
         };
         let linux = self.linux_map();
-        let (title, intro, ok) = if linux {
+        let (title, intro, ok) = if let Some(server) = &self.naming {
+            (
+                "Name server".to_owned(),
+                format!("Sidebar name for {server}. Leave blank to restore the address."),
+                "Apply".to_owned(),
+            )
+        } else if linux {
             (
                 "Connect to Server".to_string(),
                 "Enter an SMB, SFTP, NFS or DAVS address. Use the system prompt to sign in."
@@ -1310,13 +1427,14 @@ impl Render for NetDialog {
             .on_dismiss(cx.listener(|this, _: &gpui::MouseDownEvent, _, cx| this.cancel(cx)))
             .when(is_map && !linux, |d| d.child(self.render_protocols(cx)))
             .child(div().text_color(theme::text_muted()).child(intro))
-            .when(linux,|d|d.child(field(&self.folder,window,cx)).child(self.share_rows(cx)))
+            .when(self.naming.is_some(),|d|d.child(field(&self.host,window,cx)))
+            .when(linux && self.naming.is_none(),|d|d.child(field(&self.folder,window,cx)).child(self.share_rows(cx)))
             .when(!remote && !linux, |d| d.child(self.render_smb_fields(window, cx)))
             .when(remote, |d| d.child(self.render_remote_fields(window, cx)))
             .when(crate::a11y::active(), |d| {
                 d.child(crate::a11y::end_label_scope())
             })
-            .child(
+            .when(self.naming.is_none(),|d|d.child(
                 Checkbox::new(
                     "net-remember",
                     if linux{"Save this address".to_string()}else{t!("net.remember").into_owned()},
@@ -1329,7 +1447,7 @@ impl Render for NetDialog {
                         cx.notify();
                     });
                 }),
-            )
+            ))
             .children(self.render_host_key())
             .children(self.render_insecure())
             .children(self.render_redirect())

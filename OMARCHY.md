@@ -16,6 +16,11 @@ Open **Network → +** or **Settings → Network shares → Manage** to connect 
 
 Mounted shares appear under their server in the sidebar. The dialog shows free space when available. **Save** keeps addresses in `$XDG_CONFIG_HOME/omarke/shares.json` (normally `~/.config/omarke/shares.json`). Use the desktop authentication prompt for passwords and keyring options. **Forget** removes the bookmark and leaves the mount alone. Right-click a GVFS share to unmount it. System-managed mounts remain under system control.
 
+Use **Name server** to customize the sidebar heading. Apply a blank name to restore the address. Click the heading to collapse or expand the group. omArke remembers both choices. A filled dot indicates a mounted server. Offline bookmarks have hollow circles. Click one to reconnect. Space bars use the same units as the file list. Mount status does not guarantee a server is responding.
+
+After saving a share, click **Auto reconnect off** to enable silent retries. omArke checks saved mounts when a window opens and periodically while it remains open. It retries missing opted-in shares at most once a minute, without prompting for credentials. If a login or host key needs confirmation, use **Reconnect**. Auto reconnect preferences live in `auto-shares.json` alongside the bookmarks. Forgetting a bookmark or unmounting it through omArke disables its retries. Disable retries first if you plan to unmount elsewhere.
+
+## Sessions
 
 Enable session restoration to reopen tabs and splits. Keep folder memory enabled for scroll positions. The default file manager switch is optional. Installing alone leaves existing folder associations and Hyprland shortcuts intact.
 

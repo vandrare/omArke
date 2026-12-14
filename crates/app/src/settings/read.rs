@@ -121,7 +121,7 @@ settings! {
         search_history remember_folders remember_commands home_recent_files search_network
         search_network_auto search_network_excluded
         search_skipped_drives search_excluded net_places net_places_removed remote_places
-        insecure_http dav_redirects place_names favorite_names favorite_files hidden_places sidebar_collapsed
+        insecure_http dav_redirects server_names collapsed_servers place_names favorite_names favorite_files hidden_places sidebar_collapsed
         sidebar_peek sidebar_follow
         layout_tip_seen font background_image transparency background_opacity ui_scale sidebar_width follow_rounding semantic_icons toolbar_pct preview_pct terminal_app codex_menu folder_colors scroll_positions
         sidebar_split show_hidden show_extensions show_thumbnails network_thumbnails

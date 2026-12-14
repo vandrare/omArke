@@ -374,7 +374,8 @@ impl PartialEq for TabsSnapshot {
 /// [`SidebarProps`], and what it asks of the window comes as [`SidebarEvent`]s or runs on the
 /// window ([`Sidebar::on_window`]).
 pub(crate) struct Sidebar {
-    collapsed_servers: std::collections::HashSet<String>,
+    network: Vec<crate::assets::Share>,
+    retrying: HashSet<String>,
     /// The window this sidebar is in: drops and the rows' keyboard actions go to it.
     pub(super) workspace: gpui::WeakEntity<Workspace>,
     /// What the sidebar draws from the window's state, kept current by the window.
@@ -498,10 +499,90 @@ pub(crate) struct Sidebar {
 }
 
 impl Sidebar {
+    #[cfg(all(target_os = "linux", not(test)))]
+    fn watch_network(cx: &mut Context<Self>) {
+        use crate::assets::{SHARE_REVISION, Share, share_request};
+        use std::sync::atomic::Ordering;
+        use std::time::Duration;
+        cx.spawn(async move |this, cx| {
+            let mut last_retry = std::time::Instant::now().checked_sub(Duration::from_secs(65));
+            loop {
+                if this.upgrade().is_none() {
+                    break;
+                }
+                let revision = SHARE_REVISION.load(Ordering::Relaxed);
+                let (tx, rx) = flume::bounded(1);
+                crate::explorer::spawn_thread("share-status", move || {
+                    let result = share_request("list", "")
+                        .ok()
+                        .and_then(|bytes| serde_json::from_slice::<Vec<Share>>(&bytes).ok());
+                    let _ = tx.send(result);
+                });
+                if let Ok(Some(rows)) = rx.recv_async().await {
+                    let retry = last_retry.is_none_or(|t| t.elapsed() >= Duration::from_secs(60));
+                    let pending: Vec<_> = rows
+                        .iter()
+                        .filter(|r| retry && r.auto && r.saved && r.path.is_none())
+                        .map(|r| r.uri.clone())
+                        .collect();
+                    if this
+                        .update(cx, |sidebar, cx| {
+                            if sidebar.network != rows {
+                                sidebar.network = rows;
+                                cx.notify();
+                            }
+                        })
+                        .is_err()
+                    {
+                        break;
+                    }
+                    if !pending.is_empty() {
+                        last_retry = Some(std::time::Instant::now());
+                        for uri in pending {
+                            if this
+                                .update(cx, |sidebar, cx| {
+                                    sidebar.retrying.insert(uri.clone());
+                                    cx.notify();
+                                })
+                                .is_err()
+                            {
+                                return;
+                            }
+                            let (tx, rx) = flume::bounded(1);
+                            let address = uri.clone();
+                            crate::explorer::spawn_thread("share-restore", move || {
+                                let _ = share_request("restore", &address);
+                                let _ = tx.send(());
+                            });
+                            let _ = rx.recv_async().await;
+                            let _ = this.update(cx, |sidebar, cx| {
+                                sidebar.retrying.remove(&uri);
+                                cx.notify();
+                            });
+                        }
+                    }
+                }
+                for _ in 0..15 {
+                    cx.background_executor().timer(Duration::from_secs(2)).await;
+                    if this.upgrade().is_none() {
+                        return;
+                    }
+                    if revision != SHARE_REVISION.load(Ordering::Relaxed) {
+                        break;
+                    }
+                }
+            }
+        })
+        .detach();
+    }
+
     pub(super) fn new(workspace: gpui::WeakEntity<Workspace>, cx: &mut Context<Self>) -> Self {
+        #[cfg(all(target_os = "linux", not(test)))]
+        Self::watch_network(cx);
         let focus = cx.focus_handle();
         Self {
-            collapsed_servers: Default::default(),
+            network: vec![],
+            retrying: Default::default(),
             workspace,
             props: SidebarProps::default(),
             view_watch: None,
