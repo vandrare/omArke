@@ -8,7 +8,7 @@
 - Set opacity separately for the main pane and the sidebar with its title bar.
 - Browse with Cypher folder previews and theme-colored file icons. Press F4 for a terminal in the current folder.
 
-### Arch package revisions
+### Features
 
 - **0.13.0-7** Updated the built-in release notes to cover all seven package revisions.
 - **0.13.0-6** Name servers and restore collapsed groups across sessions. View mount status and free space. Enable silent automatic reconnect for individual saved shares. Connection attempts now have time limits.
