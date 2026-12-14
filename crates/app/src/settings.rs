@@ -4444,6 +4444,11 @@ pub(crate) struct Transparency {
     pub inactive: u8,
     pub glass_active: u8,
     pub glass_inactive: u8,
+    // Index 0 is the main pane, index 1 is the sidebar and title bar.
+    pub follow_levels: [u8; 2],
+    pub follow_system: [bool; 2],
+    pub transparent_system: [bool; 2],
+    pub glass_system: [bool; 2],
 }
 impl Default for Transparency {
     fn default() -> Self {
@@ -4453,6 +4458,10 @@ impl Default for Transparency {
             inactive: 82,
             glass_active: 75,
             glass_inactive: 75,
+            follow_levels: [92, 82],
+            follow_system: [true, true],
+            transparent_system: [false, false],
+            glass_system: [false, false],
         }
     }
 }
@@ -4474,24 +4483,133 @@ impl DesktopOpacity {
     };
 }
 impl Transparency {
-    pub(crate) fn resolve(self, desktop: DesktopOpacity) -> DesktopOpacity {
-        let (a, b) = match self.mode {
-            GlassMode::Follow => return desktop,
-            GlassMode::Opaque => return DesktopOpacity::SOLID,
-            GlassMode::Transparent => (self.active, self.inactive),
-            GlassMode::Glassy => (self.glass_active, self.glass_inactive),
-        };
-        DesktopOpacity {
-            mode: self.mode,
-            active: a.min(100).into(),
-            inactive: b.min(100).into(),
-            blur: self.mode == GlassMode::Glassy,
+    pub(crate) fn sources(&self) -> [bool; 2] {
+        match self.mode {
+            GlassMode::Follow => self.follow_system,
+            GlassMode::Transparent => self.transparent_system,
+            GlassMode::Glassy => self.glass_system,
+            GlassMode::Opaque => [false, false],
         }
+    }
+    pub(crate) fn set_system(&mut self, section: usize, on: bool) {
+        match self.mode {
+            GlassMode::Follow => self.follow_system[section] = on,
+            GlassMode::Transparent => self.transparent_system[section] = on,
+            GlassMode::Glassy => self.glass_system[section] = on,
+            GlassMode::Opaque => (),
+        }
+    }
+    pub(crate) fn set_level(&mut self, section: usize, v: u8) {
+        match self.mode {
+            GlassMode::Follow => self.follow_levels[section] = v,
+            GlassMode::Transparent => {
+                if section == 0 {
+                    self.active = v
+                } else {
+                    self.inactive = v
+                }
+            }
+            GlassMode::Glassy => {
+                if section == 0 {
+                    self.glass_active = v
+                } else {
+                    self.glass_inactive = v
+                }
+            }
+            GlassMode::Opaque => (),
+        }
+    }
+    pub(crate) fn reset_levels(&mut self) {
+        let d = Self::default();
+        match self.mode {
+            GlassMode::Follow => {
+                self.follow_levels = d.follow_levels;
+                self.follow_system = d.follow_system;
+            }
+            GlassMode::Transparent => {
+                self.active = d.active;
+                self.inactive = d.inactive;
+                self.transparent_system = d.transparent_system;
+            }
+            GlassMode::Glassy => {
+                self.glass_active = d.glass_active;
+                self.glass_inactive = d.glass_inactive;
+                self.glass_system = d.glass_system;
+            }
+            GlassMode::Opaque => (),
+        }
+    }
+    pub(crate) fn resolve(self, desktop: DesktopOpacity) -> DesktopOpacity {
+        let (main, side, mut style) = match self.mode {
+            GlassMode::Follow => (self.follow_levels[0], self.follow_levels[1], desktop),
+            GlassMode::Opaque => return DesktopOpacity::SOLID,
+            GlassMode::Transparent | GlassMode::Glassy => {
+                let glass = self.mode == GlassMode::Glassy;
+                let (a, b) = if glass {
+                    (self.glass_active, self.glass_inactive)
+                } else {
+                    (self.active, self.inactive)
+                };
+                (
+                    a,
+                    b,
+                    DesktopOpacity {
+                        mode: self.mode,
+                        blur: glass,
+                        ..desktop
+                    },
+                )
+            }
+        };
+        let [system_main, system_side] = self.sources();
+        if !system_main {
+            style.active = main.min(100).into();
+        }
+        if !system_side {
+            style.inactive = side.min(100).into();
+        }
+        style
     }
 }
 #[cfg(test)]
 mod transparency_tests {
     use super::*;
+    #[test]
+    fn sections_follow_independently() {
+        let mut t = Transparency::default();
+        let mut d = DesktopOpacity {
+            mode: GlassMode::Glassy,
+            active: 90.,
+            inactive: 70.5,
+            blur: true,
+        };
+        for mode in [GlassMode::Follow, GlassMode::Transparent, GlassMode::Glassy] {
+            t.mode = mode;
+            t.set_system(0, true);
+            t.set_system(1, false);
+            t.set_level(1, 22);
+            d.active = 87.;
+            let p = t.resolve(d);
+            assert_eq!((p.active, p.inactive), (87., 22.));
+            t.set_system(1, true);
+            t.set_system(0, false);
+            t.set_level(0, 10);
+            d.active = 90.;
+            let p = t.resolve(d);
+            assert_eq!((p.active, p.inactive), (10., 70.5));
+            t.set_system(1, false);
+            let p = t.resolve(d);
+            assert_eq!((p.active, p.inactive), (10., 22.));
+            t.reset_levels();
+            assert_eq!(
+                t,
+                Transparency {
+                    mode,
+                    ..Transparency::default()
+                }
+            );
+        }
+    }
     #[test]
     fn overrides_keep_separate_values() {
         let mut t = Transparency::default();
@@ -4518,6 +4636,21 @@ mod transparency_tests {
             serde_json::from_str::<Transparency>(&serde_json::to_string(&t).unwrap()).unwrap(),
             t
         );
+    }
+    #[test]
+    fn legacy_glass_links_only_unmodified_defaults() {
+        let read = |value| {
+            serde_json::from_value::<Settings>(value)
+                .unwrap()
+                .transparency
+        };
+        let mut old = serde_json::json!({"transparency":{"mode":"glassy","glass_active":75,"glass_inactive":75}});
+        assert_eq!(read(old.clone()).sources(), [true, true]);
+        old["transparency"]["glass_active"] = serde_json::json!(76);
+        assert_eq!(read(old.clone()).sources(), [false, false]);
+        old["transparency"]["glass_active"] = serde_json::json!(75);
+        old["transparency"]["glass_system"] = serde_json::json!([false, true]);
+        assert_eq!(read(old).sources(), [false, true]);
     }
     #[test]
     fn migrate_custom() {

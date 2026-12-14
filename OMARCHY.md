@@ -16,14 +16,18 @@ Enable session restoration to reopen tabs and splits. Keep folder memory enabled
 
 ## Window transparency
 
-Open **Settings → Appearance → Window transparency** to choose how omArke draws its background.
+Open **Settings → Appearance → Window transparency** to select a style. Follow Omarchy tracks the desktop style. Opaque makes both sections solid. Transparent draws clear backgrounds and Glassy requests desktop blur.
 
-- **Follow Omarchy** displays the desktop mode and active and inactive percentages. It reads the current Omarchy toggle and Settings profiles every two seconds. Without saved percentages it uses 98.5% and 96% for Transparent or 75% and 75% for Glassy.
-- **Opaque** keeps the background solid even when the desktop is glassy.
-- **Transparent** uses a clear background without blur. Its sliders start at 92% active and 82% inactive.
-- **Glassy** requests desktop blur. Its sliders start at 75% active and inactive. Blur depends on compositor support and the desktop blur settings.
+For each style except Opaque, choose Omarchy or Custom separately for each section.
 
-Drag either slider to preview the background. Each override stores its own percentages. Restore defaults resets only that preset. Earlier Custom settings migrate to Glassy when blur was enabled and Transparent otherwise.
+- **Main window opacity** uses the desktop’s active percentage for the main pane.
+- **Sidebar opacity** uses the desktop’s inactive percentage for both the sidebar and title bar.
+
+![Main pane following Omarchy and a custom sidebar opacity](docs/screenshots/section-opacity.png)
+
+The two percentages stay in place when focus changes. Choose Custom to reveal a live slider for that section. Switching back to Omarchy preserves your custom value. Each style remembers its own choices, and Restore defaults resets only that style.
+
+Follow Omarchy starts with both sections linked. Transparent and Glassy start with independent local values and keep the percentages saved by earlier versions. On upgrade, an existing Glassy preset at the old 75% and 75% defaults links both sections to Omarchy. The desktop percentages come from the current Omarchy preset, even when the local style differs.
 
 On Hyprland, omArke sets properties only on its own windows so text and icons stay solid and the compositor does not fade the background twice. Closing the window discards those properties. The desktop configuration stays untouched.
 

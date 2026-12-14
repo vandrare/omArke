@@ -160,46 +160,50 @@ pub(super) fn desktop_opacity() -> crate::settings::DesktopOpacity {
     #[cfg(not(target_os = "linux"))]
     crate::settings::DesktopOpacity::SOLID
 }
-thread_local! {
-    static INACTIVE_PREVIEW: std::cell::RefCell<Option<(gpui::WindowId,std::rc::Weak<std::cell::Cell<bool>>)>> = const {std::cell::RefCell::new(None)};
-}
-pub(super) fn preview_inactive(window: &Window, drag: &std::rc::Rc<std::cell::Cell<bool>>) {
-    INACTIVE_PREVIEW.with_borrow_mut(|p| {
-        *p = Some((
-            window.window_handle().window_id(),
-            std::rc::Rc::downgrade(drag),
-        ))
-    });
-}
-fn opacity(window: &Window, cx: &App) -> f32 {
-    if !cfg!(target_os = "linux") {
-        return 1.;
+fn sections(cx: &App) -> crate::settings::DesktopOpacity {
+    if cfg!(target_os = "linux")
+        && let Some(store) = SettingsStore::try_global(cx)
+    {
+        return store
+            .read(cx)
+            .settings
+            .transparency
+            .resolve(desktop_opacity());
     }
-    let Some(store) = SettingsStore::try_global(cx) else {
-        return 1.;
-    };
-    let t = store.read(cx).settings.transparency;
-    let preview = INACTIVE_PREVIEW.with_borrow(|p| {
-        p.as_ref().is_some_and(|(id, drag)| {
-            *id == window.window_handle().window_id() && drag.upgrade().is_some_and(|d| d.get())
-        })
-    });
-    let resolved = t.resolve(desktop_opacity());
-    (if window.is_window_active() && !preview {
-        resolved.active
-    } else {
-        resolved.inactive
-    }) / 100.
-}
-// Paint alpha once, under all foreground elements. Stacking an opaque sheet over
-// the frame would hide the desktop again.
-pub(super) fn frame(window: &Window, cx: &App) -> gpui::Rgba {
-    let mut c = theme::frame();
-    c.a *= opacity(window, cx);
-    c
+    crate::settings::DesktopOpacity::SOLID
 }
 
-// A filled shadow under a clear pane would darken the whole list.
-pub(crate) fn solid_sheet(window: &Window, cx: &App) -> bool {
-    opacity(window, cx) >= 1.
+// The three rectangles are adjacent. Painting a full-window translucent
+// background under the pane would combine the two opacity settings.
+pub(super) fn backgrounds(rows: gpui::Pixels, cx: &App) -> impl gpui::IntoElement {
+    use gpui::{div, prelude::*};
+    let profile = sections(cx);
+    let mut chrome = theme::frame();
+    chrome.a *= profile.inactive / 100.;
+    let mut main = theme::frame();
+    main.a *= profile.active / 100.;
+    div()
+        .absolute()
+        .inset_0()
+        .flex()
+        .flex_col()
+        .child(div().flex_none().w_full().h(rows).bg(chrome))
+        .child(
+            div()
+                .flex_1()
+                .min_h_0()
+                .flex()
+                .child(
+                    div()
+                        .flex_none()
+                        .w(theme::sidebar_width())
+                        .h_full()
+                        .bg(chrome),
+                )
+                .child(div().flex_1().h_full().bg(main)),
+        )
+}
+
+pub(crate) fn solid_sheet(_window: &Window, cx: &App) -> bool {
+    sections(cx).active >= 100.
 }

@@ -630,6 +630,9 @@ pub(super) static ROWS: &[Row] = &[
         "inactive",
         "opaque",
         "follow omarchy",
+        "sidebar opacity",
+        "main window opacity",
+        "title bar opacity",
         "transparent",
         "glassy",
     ])

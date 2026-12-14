@@ -1030,18 +1030,12 @@ pub(super) fn transparency(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
     let current = t.resolve(desktop);
     let description = match t.mode {
         GlassMode::Follow => format!(
-            "{} · {}% active · {}% inactive",
-            glass_label(desktop.mode),
-            desktop.active,
-            desktop.inactive
+            "Omarchy style · {}. Choose each section’s opacity below.",
+            glass_label(desktop.mode)
         ),
-        GlassMode::Opaque => "Solid background, regardless of the desktop preset.".into(),
-        GlassMode::Transparent => {
-            "Clear background without blur. Drag either slider to preview.".into()
-        }
-        GlassMode::Glassy => {
-            "Frosted background with desktop blur. Drag either slider to preview.".into()
-        }
+        GlassMode::Opaque => "Solid background for both sections.".into(),
+        GlassMode::Transparent => "Clear background without blur.".into(),
+        GlassMode::Glassy => "Frosted background with desktop blur.".into(),
     };
     let mut body = div().flex().flex_col().child(card(
         Icon::Window,
@@ -1055,76 +1049,80 @@ pub(super) fn transparency(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
             p.ui,
         ),
     ));
-    if matches!(t.mode, GlassMode::Transparent | GlassMode::Glassy) {
-        super::super::look::preview_inactive(p.window, &p.panel.glass_drag[1]);
+    if t.mode != GlassMode::Opaque {
         for i in 0..2 {
-            let (label, id, value, apply): (_, _, _, fn(u8, &mut App)) = if i == 0 {
+            let (label, desc, id, slider_id, value, system_value, apply): (
+                _,
+                _,
+                _,
+                _,
+                _,
+                _,
+                fn(u8, &mut App),
+            ) = if i == 0 {
                 (
-                    "Active opacity",
+                    "Main window opacity",
+                    "Uses Omarchy’s active value for the file pane.",
+                    "main-source",
                     "glass-active",
-                    current.active as u8,
-                    |v, cx| {
-                        set(cx, |s| {
-                            if s.transparency.mode == GlassMode::Glassy {
-                                s.transparency.glass_active = v
-                            } else {
-                                s.transparency.active = v
-                            }
-                        })
-                    },
+                    current.active,
+                    desktop.active,
+                    |v, cx| set(cx, |s| s.transparency.set_level(0, v)),
                 )
             } else {
                 (
-                    "Inactive opacity",
+                    "Sidebar opacity",
+                    "Includes the title bar. Uses Omarchy’s inactive value.",
+                    "sidebar-source",
                     "glass-inactive",
-                    current.inactive as u8,
-                    |v, cx| {
-                        set(cx, |s| {
-                            if s.transparency.mode == GlassMode::Glassy {
-                                s.transparency.glass_inactive = v
-                            } else {
-                                s.transparency.inactive = v
-                            }
-                        })
-                    },
+                    current.inactive,
+                    desktop.inactive,
+                    |v, cx| set(cx, |s| s.transparency.set_level(1, v)),
                 )
             };
-            let slider = opacity_slider(
-                value,
-                p.panel.glass_drag[i].clone(),
+            let system = t.sources()[i];
+            let source = choice(
                 id,
-                label.into(),
-                apply,
+                &[
+                    (true, format!("Omarchy · {system_value}%").into()),
+                    (false, "Custom".into()),
+                ],
+                system,
+                move |s, on| s.transparency.set_system(i, on),
+                p.ui,
             );
-            body = body.child(sub_row(
+            let mut controls = div()
+                .flex()
+                .flex_col()
+                .items_end()
+                .gap(theme::s_8())
+                .child(source);
+            if !system {
+                controls = controls.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_12())
+                        .child(opacity_slider(
+                            value as u8,
+                            p.panel.glass_drag[i].clone(),
+                            slider_id,
+                            label.into(),
+                            apply,
+                        ))
+                        .child(div().w(theme::scaled_px(44.)).child(format!("{value}%"))),
+                );
+            }
+            body = body.child(sub_row_with(
                 label.into(),
-                div()
-                    .flex()
-                    .items_center()
-                    .gap(theme::s_12())
-                    .child(slider)
-                    .child(
-                        div()
-                            .w(theme::scaled_px(44.))
-                            .child(format!("{}%", value.min(100))),
-                    )
-                    .into_any_element(),
+                Some(desc.into()),
+                controls.into_any_element(),
             ));
         }
         body = body.child(sub_row(
             "This preset".into(),
             text_button("reset-opacity", "Restore defaults", |_, _, cx| {
-                set(cx, |s| {
-                    let defaults = crate::settings::Transparency::default();
-                    let t = &mut s.transparency;
-                    if t.mode == GlassMode::Glassy {
-                        t.glass_active = defaults.glass_active;
-                        t.glass_inactive = defaults.glass_inactive;
-                    } else {
-                        t.active = defaults.active;
-                        t.inactive = defaults.inactive;
-                    }
-                })
+                set(cx, |s| s.transparency.reset_levels())
             }),
         ));
     }

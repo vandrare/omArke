@@ -70,6 +70,15 @@ macro_rules! settings {
         /// The settings in `keys`: the defaults, with what the file holds on top.
         fn from_keys(mut keys: Map<String, Value>) -> serde_json::Result<Settings> {
             if let Some(old) = keys.get_mut("transparency").and_then(Value::as_object_mut) {
+                // Before section sources existed Glassy saved 75/75 even when untouched.
+                // Link that exact preset only. Never reinterpret an explicit source choice.
+                if old.get("mode").and_then(Value::as_str) == Some("glassy")
+                    && !old.contains_key("glass_system")
+                    && old.get("glass_active").and_then(Value::as_u64) == Some(75)
+                    && old.get("glass_inactive").and_then(Value::as_u64) == Some(75)
+                {
+                    old.insert("glass_system".into(), serde_json::json!([true, true]));
+                }
                 if old.get("mode").and_then(Value::as_str)==Some("custom") {
                     let blur=old.get("blur").and_then(Value::as_bool).unwrap_or(true);
                     old.insert("mode".into(),Value::from(if blur {"glassy"} else {"transparent"}));
