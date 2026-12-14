@@ -69,6 +69,18 @@ macro_rules! settings {
     ) => {
         /// The settings in `keys`: the defaults, with what the file holds on top.
         fn from_keys(mut keys: Map<String, Value>) -> serde_json::Result<Settings> {
+            if let Some(old) = keys.get_mut("transparency").and_then(Value::as_object_mut) {
+                if old.get("mode").and_then(Value::as_str)==Some("custom") {
+                    let blur=old.get("blur").and_then(Value::as_bool).unwrap_or(true);
+                    old.insert("mode".into(),Value::from(if blur {"glassy"} else {"transparent"}));
+                    if blur {
+                        for (key,default) in [("active",92),("inactive",82)] {
+                            let v=old.remove(key).unwrap_or_else(||Value::from(default));
+                            old.insert(format!("glass_{key}"),v);
+                        }
+                    }
+                }
+            }
             let mut settings = Settings::default();
             let Settings {
                 version,

@@ -630,6 +630,8 @@ pub(super) static ROWS: &[Row] = &[
         "inactive",
         "opaque",
         "follow omarchy",
+        "transparent",
+        "glassy",
     ])
     .holds(plain!(transparency, |s| Cow::Borrowed(
         appearance::glass_label(s.transparency.mode)

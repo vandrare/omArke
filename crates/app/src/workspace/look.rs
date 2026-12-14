@@ -87,9 +87,12 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     // Material follows the setting; machines without Mica always get solid (Acrylic included).
     theme::set_mica(look.material != crate::settings::Material::Solid);
     theme::set_acrylic(look.material == crate::settings::Material::Acrylic);
+    let profile = look.transparency.resolve(desktop_opacity());
+    #[cfg(target_os = "linux")]
+    omarchy::request_surface(profile.blur);
     window.set_background_appearance(
-        if cfg!(target_os = "linux") && glass_enabled(look.transparency) {
-            if look.transparency.blur {
+        if cfg!(target_os = "linux") && (profile.active < 100. || profile.inactive < 100.) {
+            if profile.blur {
                 gpui::WindowBackgroundAppearance::Blurred
             } else {
                 gpui::WindowBackgroundAppearance::Transparent
@@ -151,14 +154,11 @@ impl Workspace {
     }
 }
 
-fn desktop_glass() -> bool {
+pub(super) fn desktop_opacity() -> crate::settings::DesktopOpacity {
     #[cfg(target_os = "linux")]
     return omarchy::GLASS.get();
     #[cfg(not(target_os = "linux"))]
-    false
-}
-fn glass_enabled(t: crate::settings::Transparency) -> bool {
-    t.alpha(true, desktop_glass()) < 1. || t.alpha(false, desktop_glass()) < 1.
+    crate::settings::DesktopOpacity::SOLID
 }
 thread_local! {
     static INACTIVE_PREVIEW: std::cell::RefCell<Option<(gpui::WindowId,std::rc::Weak<std::cell::Cell<bool>>)>> = const {std::cell::RefCell::new(None)};
@@ -184,7 +184,12 @@ fn opacity(window: &Window, cx: &App) -> f32 {
             *id == window.window_handle().window_id() && drag.upgrade().is_some_and(|d| d.get())
         })
     });
-    t.alpha(window.is_window_active() && !preview, desktop_glass())
+    let resolved = t.resolve(desktop_opacity());
+    (if window.is_window_active() && !preview {
+        resolved.active
+    } else {
+        resolved.inactive
+    }) / 100.
 }
 // Paint alpha once, under all foreground elements. Stacking an opaque sheet over
 // the frame would hide the desktop again.

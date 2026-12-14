@@ -16,13 +16,16 @@ Enable session restoration to reopen tabs and splits. Keep folder memory enabled
 
 ## Window transparency
 
-In **Settings → Appearance → Window transparency**, choose one of three modes.
+Open **Settings → Appearance → Window transparency** to choose how omArke draws its background.
 
-- **Follow Omarchy** uses the standard Omarchy values of 98.5% when focused and 96% when unfocused. It honors the Omarchy opaque-window toggle. Without an Omarchy theme the background stays solid.
-- **Opaque** draws a solid background.
-- **Custom** shows separate active and inactive background opacity sliders. Drag either slider for a live preview. Try 92% active and 82% inactive, then adjust for your wallpaper.
+- **Follow Omarchy** displays the desktop mode and active and inactive percentages. It reads the current Omarchy toggle and Settings profiles every two seconds. Without saved percentages it uses 98.5% and 96% for Transparent or 75% and 75% for Glassy.
+- **Opaque** keeps the background solid even when the desktop is glassy.
+- **Transparent** uses a clear background without blur. Its sliders start at 92% active and 82% inactive.
+- **Glassy** requests desktop blur. Its sliders start at 75% active and inactive. Blur depends on compositor support and the desktop blur settings.
 
-The app paints the background separately from text and icons. Background blur requests compositor support. Desktop rules can still apply blur or dim the entire window. These settings leave the compositor configuration unchanged.
+Drag either slider to preview the background. Each override stores its own percentages. Restore defaults resets only that preset. Earlier Custom settings migrate to Glassy when blur was enabled and Transparent otherwise.
+
+On Hyprland, omArke sets properties only on its own windows so text and icons stay solid and the compositor does not fade the background twice. Closing the window discards those properties. The desktop configuration stays untouched.
 
 **Background image opacity** appears after you select an image under Background image. Set it to 0% to hide the image.
 

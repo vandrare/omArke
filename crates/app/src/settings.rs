@@ -4432,7 +4432,8 @@ pub(crate) enum GlassMode {
     #[default]
     Follow,
     Opaque,
-    Custom,
+    Transparent,
+    Glassy,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -4441,7 +4442,8 @@ pub(crate) struct Transparency {
     pub mode: GlassMode,
     pub active: u8,
     pub inactive: u8,
-    pub blur: bool,
+    pub glass_active: u8,
+    pub glass_inactive: u8,
 }
 impl Default for Transparency {
     fn default() -> Self {
@@ -4449,24 +4451,41 @@ impl Default for Transparency {
             mode: GlassMode::Follow,
             active: 92,
             inactive: 82,
-            blur: true,
+            glass_active: 75,
+            glass_inactive: 75,
         }
     }
 }
+
+/// Desktop percentages retain half-percent steps from Settings.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct DesktopOpacity {
+    pub mode: GlassMode,
+    pub active: f32,
+    pub inactive: f32,
+    pub blur: bool,
+}
+impl DesktopOpacity {
+    pub(crate) const SOLID: Self = Self {
+        mode: GlassMode::Opaque,
+        active: 100.,
+        inactive: 100.,
+        blur: false,
+    };
+}
 impl Transparency {
-    pub(crate) fn alpha(self, active: bool, desktop_glass: bool) -> f32 {
-        match self.mode {
-            GlassMode::Follow if desktop_glass => {
-                if active {
-                    0.985
-                } else {
-                    0.96
-                }
-            }
-            GlassMode::Follow | GlassMode::Opaque => 1.,
-            GlassMode::Custom => {
-                f32::from(if active { self.active } else { self.inactive }).min(100.) / 100.
-            }
+    pub(crate) fn resolve(self, desktop: DesktopOpacity) -> DesktopOpacity {
+        let (a, b) = match self.mode {
+            GlassMode::Follow => return desktop,
+            GlassMode::Opaque => return DesktopOpacity::SOLID,
+            GlassMode::Transparent => (self.active, self.inactive),
+            GlassMode::Glassy => (self.glass_active, self.glass_inactive),
+        };
+        DesktopOpacity {
+            mode: self.mode,
+            active: a.min(100).into(),
+            inactive: b.min(100).into(),
+            blur: self.mode == GlassMode::Glassy,
         }
     }
 }
@@ -4474,31 +4493,43 @@ impl Transparency {
 mod transparency_tests {
     use super::*;
     #[test]
-    fn desktop_custom_and_opaque_are_independent() {
+    fn overrides_keep_separate_values() {
         let mut t = Transparency::default();
-        assert_eq!(t.alpha(true, false), 1.);
-        assert_eq!(t.alpha(true, true), 0.985);
-        assert_eq!(t.alpha(false, true), 0.96);
-        t.mode = GlassMode::Custom;
-        assert_eq!(t.alpha(true, false), 0.92);
-        assert_eq!(t.alpha(false, true), 0.82);
-        t.active = 0;
-        t.inactive = 255;
-        assert_eq!(t.alpha(true, true), 0.);
-        assert_eq!(t.alpha(false, false), 1.);
+        let desktop = DesktopOpacity {
+            mode: GlassMode::Transparent,
+            active: 78.,
+            inactive: 50.5,
+            blur: false,
+        };
+        assert_eq!(t.resolve(desktop), desktop);
         t.mode = GlassMode::Opaque;
-        assert_eq!(t.alpha(true, true), 1.);
-        assert_eq!(t.alpha(false, true), 1.);
-    }
-    #[test]
-    fn partial_preferences_keep_defaults() {
-        let t: Transparency = serde_json::from_str(r#"{"mode":"custom","active":67}"#).unwrap();
-        assert_eq!(t.active, 67);
-        assert_eq!(t.inactive, 82);
-        assert!(t.blur);
+        assert_eq!(t.resolve(desktop), DesktopOpacity::SOLID);
+        t.mode = GlassMode::Transparent;
+        t.active = 0;
+        assert!(!t.resolve(desktop).blur);
+        t.mode = GlassMode::Glassy;
+        t.glass_inactive = 255;
+        let g = t.resolve(desktop);
+        assert!(g.blur);
+        assert_eq!((g.active, g.inactive), (75., 100.));
+        t.mode = GlassMode::Transparent;
+        assert_eq!(t.resolve(desktop).active, 0.);
         assert_eq!(
             serde_json::from_str::<Transparency>(&serde_json::to_string(&t).unwrap()).unwrap(),
             t
         );
+    }
+    #[test]
+    fn migrate_custom() {
+        for (blur, mode) in [(true, GlassMode::Glassy), (false, GlassMode::Transparent)] {
+            let t = serde_json::from_value::<Settings>(
+                serde_json::json!({"transparency":{"mode":"custom","active":67,"blur":blur}}),
+            )
+            .unwrap()
+            .transparency;
+            assert_eq!(t.mode, mode);
+            assert_eq!(t.resolve(DesktopOpacity::SOLID).active, 67.);
+            assert_eq!(t.resolve(DesktopOpacity::SOLID).inactive, 82.);
+        }
     }
 }
