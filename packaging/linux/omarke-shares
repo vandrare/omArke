@@ -1,0 +1,154 @@
+#!/usr/bin/python
+"""omArke's on-demand network connections. GIO owns authentication."""
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit, unquote
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gio, Gtk, Gdk, GLib
+
+home = Path.home()
+store = Path(os.getenv("XDG_CONFIG_HOME", home / ".config")) / "omarke/shares.json"
+exe = Path(__file__).resolve().with_name("omarke")
+try:
+    saved = json.loads(store.read_text())
+    if not isinstance(saved, list):
+        saved = []
+except (OSError, ValueError):
+    saved = []
+
+
+def valid(uri):
+    try:
+        url = urlsplit(uri)
+        return (url.scheme in ("smb", "sftp", "nfs", "davs") and url.hostname
+                and url.password is None and not url.query and not url.fragment
+                and not any(c.isspace() for c in uri))
+    except ValueError:
+        return False
+
+
+def volumes():
+    found = {}
+    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+        left, right = line.split(" - ", 1)
+        kind, src = right.split()[:2]
+        if kind not in ("nfs", "nfs4", "cifs", "smb3", "fuse.sshfs"):
+            continue
+        unescape = lambda s: re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), s)
+        src = unescape(src)
+        uri = "smb:" + src if src.startswith("//") else src
+        found[uri.rstrip("/")] = unescape(left.split()[4])
+    for mount in Gio.VolumeMonitor.get().get_mounts():
+        root = mount.get_root()
+        if not root.is_native() and valid(root.get_uri()):
+            found[root.get_uri().rstrip("/")] = root.get_path()
+    return found
+
+
+def save():
+    store.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    store.write_text(json.dumps(saved, indent=2))
+
+
+def forget(uri):
+    saved.remove(uri)
+    save()
+    refresh()
+
+
+def browse(path):
+    if path:
+        subprocess.Popen([exe, path])
+    else:
+        status.set_text("Connected. Enable the GVFS FUSE bridge to browse this mount.")
+
+
+def connect(uri):
+    uri = uri.strip().rstrip("/")
+    if not valid(uri):
+        status.set_text("Use an SMB, SFTP, NFS or DAVS address without a password.")
+        return
+    if uri not in saved:
+        saved.append(uri)
+        save()
+    status.set_text("Connecting…")
+    address = Gio.File.new_for_uri(uri)
+    def complete(file, result):
+        try:
+            file.mount_enclosing_volume_finish(result)
+            status.set_text("Connected")
+        except GLib.Error as e:
+            status.set_text(e.message)
+        refresh()
+    address.mount_enclosing_volume(Gio.MountMountFlags.NONE, Gtk.MountOperation.new(window), None, complete)
+
+
+def button(label, action):
+    b = Gtk.Button(label=label)
+    b.connect("clicked", lambda _: action())
+    return b
+
+
+def refresh(*_):
+    while child := rows.get_first_child():
+        rows.remove(child)
+    live = volumes()
+    for uri in sorted(set(saved) | set(live)):
+        row = Gtk.Box(spacing=8)
+        row.append(Gtk.Label(label=uri, xalign=0, hexpand=True, wrap=True))
+        if uri in live:
+            row.append(Gtk.Label(label="Mounted"))
+            row.append(button("Open", lambda p=live[uri]: browse(p)))
+            if uri not in saved and valid(uri):
+                row.append(button("Save", lambda u=uri: remember(u)))
+        else:
+            row.append(button("Reconnect", lambda u=uri: connect(u)))
+        if uri in saved:
+            row.append(button("Forget", lambda u=uri: forget(u)))
+        rows.append(row)
+    if not live and not saved:
+        rows.append(Gtk.Label(label="No mounted or saved shares", xalign=0))
+
+
+def remember(uri):
+    saved.append(uri)
+    save()
+    refresh()
+
+
+def activate(app):
+    global window, rows, status
+    if app.get_active_window():
+        app.get_active_window().present()
+        return
+    window = Gtk.ApplicationWindow(application=app, title="omArke · Network shares",
+                                   default_width=680, default_height=380)
+    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
+                      margin_top=22, margin_bottom=22, margin_start=22, margin_end=22)
+    window.set_child(content)
+    controls = Gtk.Box(spacing=8)
+    address = Gtk.Entry(placeholder_text="smb://server/share", hexpand=True)
+    address.connect("activate", lambda e: connect(e.get_text()))
+    controls.append(address)
+    controls.append(button("Connect", lambda: connect(address.get_text())))
+    controls.append(button("Refresh", refresh))
+    content.append(controls)
+    status = Gtk.Label(label="Connections are saved locally. Enter credentials only in the system dialog.", xalign=0, wrap=True)
+    content.append(status)
+    rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
+    scroller = Gtk.ScrolledWindow(vexpand=True)
+    scroller.set_child(rows)
+    content.append(scroller)
+    refresh()
+    window.present()
+
+
+if __name__ == "__main__":
+    app = Gtk.Application(application_id="local.omarke.Shares")
+    app.connect("activate", activate)
+    sys.exit(app.run(sys.argv))

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 288 288">
+  <title>Folder with document</title>
+  <g transform="translate(0 30)" fill="none" stroke="#36597c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 66V9Q6 6 9 6H128L147 35H282V84"/>
+    <path d="M27 65V50H262V83"/>
+    <path d="M6 222V69Q6 65 10 65H97L116 83H278Q282 83 282 87V222Z"/>
+<path d="M107 160A54 54 0 0 1 161 106 M119 160A42 42 0 0 1 161 118 M131 160A30 30 0 0 1 161 130 M151 178V194"/><circle cx="151" cy="160" r="7"/>
+  </g>
+</svg>

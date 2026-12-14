@@ -1,0 +1,26 @@
+#!/usr/bin/python
+"""Repaint only the omArke launcher artwork when Omarchy changes theme."""
+import os
+from pathlib import Path
+import re
+import subprocess
+import tomllib
+
+home = Path.home()
+state = Path(os.getenv("XDG_STATE_HOME", home / ".local/state"))
+data = Path(os.getenv("XDG_DATA_HOME", home / ".local/share"))
+theme = state / "omarchy/current/theme/colors.toml"
+if not theme.exists():
+    raise SystemExit(0)
+accent = tomllib.loads(theme.read_text()).get("accent", "")
+if not re.fullmatch(r"#[0-9a-fA-F]{6}", accent):
+    raise SystemExit(0)
+source = next((p for p in [data / "omarke/omarke.svg", Path("/usr/share/omarke/omarke.svg")] if p.is_file()), None)
+if source is None:
+    raise SystemExit(0)
+svg = source.read_text().replace("#8fb4de", accent)
+for size in (48, 128, 256):
+    path = data / f"icons/hicolor/{size}x{size}/apps/omarke.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    png = subprocess.run(["rsvg-convert", "-w", str(size)], input=svg.encode(), stdout=subprocess.PIPE, check=True)
+    path.write_bytes(png.stdout)

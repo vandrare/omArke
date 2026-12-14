@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a problem with omArke
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the expected and actual behavior. Remove sensitive details.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: omArke version or commit
+  - type: input
+    id: windows
+    attributes:
+      label: Operating system and desktop
+  - type: input
+    id: arch
+    attributes:
+      label: CPU architecture
+  - type: textarea
+    id: log
+    attributes:
+      label: Relevant logs
+      description: Review any prefilled information for private data before submitting.

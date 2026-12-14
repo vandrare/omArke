@@ -1,0 +1,16 @@
+# Package the local binaries built from this checkout.
+pkgname=omarke
+pkgver=0.13.0
+pkgrel=1
+pkgdesc='omArke file manager for Omarchy'
+arch=(x86_64 aarch64)
+url=https://github.com/vandrare/omArke
+license=(AGPL-3.0-only)
+depends=(glibc gcc-libs libxcb libxkbcommon libxkbcommon-x11 wayland vulkan-icd-loader gtk4 python-gobject gvfs tmux librsvg)
+optdepends=("gvfs-smb: SMB share connections" 'gst-plugins-base: Quick Look video playback' 'gst-plugins-good: additional video codecs' 'gst-libav: H.264 playback' 'vulkan-driver: GPU acceleration')
+options=('!debug' '!strip')
+
+package() {
+    local root="$startdir/../.."
+    "$root/packaging/linux/stage-omarchy.sh" "$pkgdir/usr" /usr
+}

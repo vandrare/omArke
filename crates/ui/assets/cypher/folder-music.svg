@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 288 288">
+  <title>Folder with document</title>
+  <g transform="translate(0 30)" fill="none" stroke="#36597c" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 66V9Q6 6 9 6H128L147 35H282V84"/>
+    <path d="M27 65V50H262V83"/>
+    <path d="M6 222V69Q6 65 10 65H97L116 83H278Q282 83 282 87V222Z"/>
+<path d="M134 177V119L177 111V169 M134 131L177 123"/><ellipse cx="123" cy="179" rx="11" ry="8"/><ellipse cx="166" cy="171" rx="11" ry="8"/>
+  </g>
+</svg>

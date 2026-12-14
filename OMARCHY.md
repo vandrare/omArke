@@ -1,0 +1,45 @@
+# omArke for Omarchy
+
+This guide covers the Linux build from the main branch of [vandrare/omArke](https://github.com/vandrare/omArke).
+
+## Desktop integration
+
+Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland rounding. The system palette comes from `~/.local/state/omarchy/current/theme/colors.toml` or the corresponding XDG state directory. The theme-set hook repaints the launcher icon. A launcher that caches icons may need to be reopened.
+
+Choose accent or semantic icons, scale toolbar icons and folder previews independently, or enable compact layout. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
+
+Press F4 to open or hide a tmux shell in the current folder. It retains its working directory while hidden. Use the external terminal for full-screen tools and advanced keyboard input. Open in Codex is available from folder and sidebar menus when enabled and Codex is installed.
+
+Network shares uses GIO for authentication and reconnection. Install gvfs-smb for SMB access. Copy a Linux path locally or a network path when the mount source is known. Disk usage bars depend on the mounted filesystem reporting capacity.
+
+Enable session restoration to reopen tabs and splits. Keep folder memory enabled for scroll positions. The default file manager switch is optional. Installing alone leaves existing folder associations and Hyprland shortcuts intact.
+
+## Local build and updates
+
+Install Rust 1.100 using rustup and the Arch build dependencies. The project pins its toolchain in rust-toolchain.toml. A working Vulkan driver is required. Install gvfs-smb for SMB shares.
+
+```sh
+sudo pacman -S --needed base-devel git rustup desktop-file-utils alsa-lib fontconfig freetype2 wayland libxkbcommon-x11 libxcb vulkan-icd-loader openssl zstd gstreamer gst-plugins-base gtk4 python-gobject gvfs tmux librsvg
+git clone https://github.com/vandrare/omArke.git
+cd omArke
+export CARGO_PROFILE_DEV_DEBUG=0
+cargo build --locked -j 5 -p arke-app -p arke-video-host --bins
+```
+
+Run `target/debug/omarke` for a quick look. Quit omArke before installing. For a per-user installation run the following from the repository root.
+
+```sh
+packaging/linux/stage-omarchy.sh "$HOME/.local" "$HOME/.local"
+update-desktop-database "$HOME/.local/share/applications"
+```
+
+For a pacman-managed installation instead, follow the [Arch packaging guide](packaging/linux/README.md). Both methods use the same desktop ID. Choose one installation method.
+
+To keep the launcher icon in sync with your theme, run these commands from the repository root after installation.
+
+```sh
+omarchy hook install theme-set "$PWD/packaging/linux/omarke-icon"
+omarke-icon
+```
+
+The launcher is omarke.desktop. User preferences live under `~/.config/omarke` by default. To update, pull the latest main branch and repeat the build and installation steps. These builds omit privileged file operations and the optional indexing service.
