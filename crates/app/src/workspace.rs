@@ -36,7 +36,7 @@ mod events;
 mod follow_rename;
 mod grain;
 mod home_page;
-mod look;
+pub(crate) mod look;
 pub(crate) mod menuprefs;
 mod nav;
 mod pages;
@@ -599,6 +599,7 @@ impl Workspace {
         });
         // On window activation, recheck visible network folders once. No polling; watchers cover the rest.
         let activation = cx.observe_window_activation(window, |this: &mut Self, window, cx| {
+            window.refresh();
             if !window.is_window_active() {
                 return;
             }

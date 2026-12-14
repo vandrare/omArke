@@ -657,8 +657,9 @@ impl Workspace {
                         .mr(theme::paper_gap())
                         .mb(theme::paper_gap())
                         .rounded(theme::r_paper())
-                        .bg(theme::paper())
-                        .shadow(theme::elev_2())
+                        .when(crate::workspace::look::solid_sheet(window, cx), |d| {
+                            d.bg(theme::paper()).shadow(theme::elev_2())
+                        })
                         .overflow_hidden()
                         .child(path_row)
                         .child(div().flex().flex_1().min_h_0().child(page.view.clone()))

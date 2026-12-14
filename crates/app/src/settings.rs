@@ -1032,6 +1032,7 @@ pub(crate) struct Settings {
     pub(crate) font: String,
     /// Image drawn under the file list.
     pub(crate) background_image: Option<PathBuf>,
+    pub(crate) transparency: Transparency,
     /// Background image opacity in percent.
     pub(crate) background_opacity: u8,
     /// Interface scale in percent (80..=150), on top of the Windows DPI scale.
@@ -1335,6 +1336,7 @@ impl Default for Settings {
             layout_tip_seen: false,
             font: String::new(),
             background_image: None,
+            transparency: Transparency::default(),
             background_opacity: 20,
             ui_scale: 100,
             follow_rounding: true,
@@ -4421,5 +4423,82 @@ mod tests {
             serde_json::json!([1, 2])
         );
         assert_eq!(settings.remote_places[1].other["label"], "A");
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum GlassMode {
+    #[default]
+    Follow,
+    Opaque,
+    Custom,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct Transparency {
+    pub mode: GlassMode,
+    pub active: u8,
+    pub inactive: u8,
+    pub blur: bool,
+}
+impl Default for Transparency {
+    fn default() -> Self {
+        Self {
+            mode: GlassMode::Follow,
+            active: 92,
+            inactive: 82,
+            blur: true,
+        }
+    }
+}
+impl Transparency {
+    pub(crate) fn alpha(self, active: bool, desktop_glass: bool) -> f32 {
+        match self.mode {
+            GlassMode::Follow if desktop_glass => {
+                if active {
+                    0.985
+                } else {
+                    0.96
+                }
+            }
+            GlassMode::Follow | GlassMode::Opaque => 1.,
+            GlassMode::Custom => {
+                f32::from(if active { self.active } else { self.inactive }).min(100.) / 100.
+            }
+        }
+    }
+}
+#[cfg(test)]
+mod transparency_tests {
+    use super::*;
+    #[test]
+    fn desktop_custom_and_opaque_are_independent() {
+        let mut t = Transparency::default();
+        assert_eq!(t.alpha(true, false), 1.);
+        assert_eq!(t.alpha(true, true), 0.985);
+        assert_eq!(t.alpha(false, true), 0.96);
+        t.mode = GlassMode::Custom;
+        assert_eq!(t.alpha(true, false), 0.92);
+        assert_eq!(t.alpha(false, true), 0.82);
+        t.active = 0;
+        t.inactive = 255;
+        assert_eq!(t.alpha(true, true), 0.);
+        assert_eq!(t.alpha(false, false), 1.);
+        t.mode = GlassMode::Opaque;
+        assert_eq!(t.alpha(true, true), 1.);
+        assert_eq!(t.alpha(false, true), 1.);
+    }
+    #[test]
+    fn partial_preferences_keep_defaults() {
+        let t: Transparency = serde_json::from_str(r#"{"mode":"custom","active":67}"#).unwrap();
+        assert_eq!(t.active, 67);
+        assert_eq!(t.inactive, 82);
+        assert!(t.blur);
+        assert_eq!(
+            serde_json::from_str::<Transparency>(&serde_json::to_string(&t).unwrap()).unwrap(),
+            t
+        );
     }
 }

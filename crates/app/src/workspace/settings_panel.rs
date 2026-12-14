@@ -219,6 +219,7 @@ pub(crate) struct SettingsPanel {
     backdrop: Option<appearance::BackdropThumb>,
     /// Whether the opacity slider is being dragged.
     slider_drag: Rc<Cell<bool>>,
+    glass_drag: [Rc<Cell<bool>>; 2],
     /// "Remove Arke from this PC" confirmation, when open.
     #[cfg(windows)]
     pub(super) uninstall: Option<super::uninstall_page::UninstallAsk>,
@@ -916,6 +917,7 @@ impl SettingsPanel {
             dropdown_window,
             backdrop: None,
             slider_drag: Rc::default(),
+            glass_drag: Default::default(),
             #[cfg(windows)]
             uninstall: None,
             #[cfg(windows)]
@@ -1558,8 +1560,9 @@ impl Render for SettingsPanel {
                     .mr(theme::paper_gap())
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
-                    .bg(theme::paper())
-                    .shadow(theme::elev_2())
+                    .when(crate::workspace::look::solid_sheet(window, cx), |d| {
+                        d.bg(theme::paper()).shadow(theme::elev_2())
+                    })
                     .overflow_hidden()
                     .child(
                         div().w_full().flex_1().min_h_0().flex().child(nav).child(

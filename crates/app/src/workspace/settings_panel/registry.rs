@@ -617,6 +617,24 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["sidebar color"])
     .holds(plain!(tint, |s| Cow::Owned(appearance::tint_label(s.tint)))),
     Row::new(
+        (P::Appearance, G::Colors, 55),
+        "transparency",
+        "settings.transparency",
+        appearance::transparency,
+    )
+    .when(|_| cfg!(target_os = "linux"))
+    .words(&[
+        "opacity",
+        "blur",
+        "glass",
+        "inactive",
+        "opaque",
+        "follow omarchy",
+    ])
+    .holds(plain!(transparency, |s| Cow::Borrowed(
+        appearance::glass_label(s.transparency.mode)
+    ))),
+    Row::new(
         (P::Appearance, G::Colors, 60),
         "background",
         "settings.background",

@@ -604,8 +604,10 @@ settings.background_clear:
   fr: "Effacer"
   ko: "지우기"
   th: "ล้าง"
+settings.transparency:
+  en: "Window transparency"
 settings.background_opacity:
-  en: "Opacity"
+  en: "Background image opacity"
   zh-TW: "不透明度"
   zh-CN: "不透明度"
   de: Deckkraft

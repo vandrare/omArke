@@ -648,6 +648,9 @@ fn background_body(
                         .child(t!("settings.background_hint").into_owned()),
                 ),
         );
+    if s.background_image.is_none() {
+        return chooser.into_any_element();
+    }
     let opacity = s.background_opacity.min(100);
     // Live preview: the file list paper with the image at this opacity under a few rows.
     let preview = {
@@ -735,7 +738,13 @@ fn background_body(
                         .flex()
                         .items_center()
                         .gap(theme::s_12())
-                        .child(opacity_slider(opacity, Rc::clone(&page.slider_drag)))
+                        .child(opacity_slider(
+                            opacity,
+                            Rc::clone(&page.slider_drag),
+                            "backdrop-opacity",
+                            t!("settings.background_opacity").into_owned(),
+                            set_backdrop_opacity,
+                        ))
                         .child(
                             div()
                                 .w(crate::theme::scaled_px(40.))
@@ -762,25 +771,28 @@ fn background_body(
 
 /// Opacity slider, 0 to 100 %. Press anywhere on it to jump there, drag to adjust; the setting
 /// (and the list behind) follows while dragging.
-fn opacity_slider(value: u8, dragging: std::rc::Rc<std::cell::Cell<bool>>) -> AnyElement {
+fn opacity_slider(
+    value: u8,
+    dragging: std::rc::Rc<std::cell::Cell<bool>>,
+    id: &'static str,
+    label: String,
+    apply: fn(u8, &mut App),
+) -> AnyElement {
     let value = value.min(100);
     let track = crate::slider::slider(
         f32::from(value) / 100.,
         dragging,
         // 0 to 1 in, 0 to 100 out: the cast can't truncate.
-        std::rc::Rc::new(|fraction: f32, _: &mut Window, cx: &mut App| {
-            set_backdrop_opacity((fraction * 100.).round() as u8, cx);
+        std::rc::Rc::new(move |fraction: f32, _: &mut Window, cx: &mut App| {
+            apply((fraction * 100.).round() as u8, cx);
         }),
     )
     .w(slider_w());
     // A tab stop of its own: Left and Right move it by 5, Page Up and Page Down by 20, Home and
     // End to either end, as a Windows slider (#322).
     div()
-        .id("backdrop-opacity")
-        .a11y(
-            gpui::Role::Slider,
-            t!("settings.background_opacity").into_owned(),
-        )
+        .id(id)
+        .a11y(gpui::Role::Slider, label)
         .a11y_node(move |node| {
             node.set_numeric_value(f64::from(value));
             node.set_min_numeric_value(0.);
@@ -803,7 +815,7 @@ fn opacity_slider(value: u8, dragging: std::rc::Rc<std::cell::Cell<bool>>) -> An
                 _ => return,
             };
             cx.stop_propagation();
-            set_backdrop_opacity(to, cx);
+            apply(to, cx);
         })
         .child(track)
         .into_any_element()
@@ -993,4 +1005,83 @@ impl SettingsPanel {
             }
         });
     }
+}
+
+use crate::settings::GlassMode;
+pub(super) fn glass_label(mode: GlassMode) -> &'static str {
+    match mode {
+        GlassMode::Follow => "Follow Omarchy",
+        GlassMode::Opaque => "Opaque",
+        GlassMode::Custom => "Custom",
+    }
+}
+
+pub(super) fn transparency(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let t = p.s.transparency;
+    let options = [GlassMode::Follow, GlassMode::Opaque, GlassMode::Custom]
+        .map(|m| (m, glass_label(m).into()));
+    let mut body = div().flex().flex_col().child(card(
+        Icon::Window,
+        t!("settings.transparency"),
+        Some(
+            match t.mode {
+                GlassMode::Follow => "Uses Omarchy’s standard opacity and opaque window toggle.",
+                GlassMode::Opaque => "Draw a solid background.",
+                GlassMode::Custom => {
+                    "Drag either slider to preview the background. Text and icons stay solid."
+                }
+            }
+            .into(),
+        ),
+        choice(
+            "glass-mode",
+            &options,
+            t.mode,
+            |s, v| s.transparency.mode = v,
+            p.ui,
+        ),
+    ));
+    if t.mode == GlassMode::Custom {
+        super::super::look::preview_inactive(p.window, &p.panel.glass_drag[1]);
+        for i in 0..2 {
+            let (label, id, value, apply): (_, _, _, fn(u8, &mut App)) = if i == 0 {
+                ("Active opacity", "glass-active", t.active, |v, cx| {
+                    set(cx, |s| s.transparency.active = v)
+                })
+            } else {
+                ("Inactive opacity", "glass-inactive", t.inactive, |v, cx| {
+                    set(cx, |s| s.transparency.inactive = v)
+                })
+            };
+            let slider = opacity_slider(
+                value,
+                p.panel.glass_drag[i].clone(),
+                id,
+                label.into(),
+                apply,
+            );
+            body = body.child(sub_row(
+                label.into(),
+                div()
+                    .flex()
+                    .items_center()
+                    .gap(theme::s_12())
+                    .child(slider)
+                    .child(
+                        div()
+                            .w(theme::scaled_px(44.))
+                            .child(format!("{}%", value.min(100))),
+                    )
+                    .into_any_element(),
+            ));
+        }
+        body = body.child(sub_row_with(
+            "Background blur".into(),
+            Some("Requests blur from the compositor. Desktop rules can override it.".into()),
+            super::rows::switch("glass-blur", t.blur, |s| {
+                s.transparency.blur = !s.transparency.blur
+            }),
+        ));
+    }
+    body.into_any_element()
 }

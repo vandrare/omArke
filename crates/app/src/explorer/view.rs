@@ -325,8 +325,9 @@ impl Render for Explorer {
                     .mr(self.paper_margin_right())
                     .mb(theme::paper_gap())
                     .rounded(theme::r_paper())
-                    .bg(theme::paper())
-                    .shadow(theme::elev_2())
+                    .when(crate::workspace::look::solid_sheet(window, cx), |d| {
+                        d.bg(theme::paper()).shadow(theme::elev_2())
+                    })
                     .children(backdrop_layer())
                     // Split view: the active side's paper is faintly tinted too, under its rows,
                     // beside its accent edge (D779).
@@ -611,8 +612,9 @@ impl Explorer {
                 .size_full()
                 .flex()
                 .rounded(theme::r_paper())
-                .bg(theme::paper())
-                .shadow(theme::elev_2())
+                .when(crate::workspace::look::solid_sheet(window, cx), |d| {
+                    d.bg(theme::paper()).shadow(theme::elev_2())
+                })
                 .children(contents)
                 .child(self.preview_resize_handle(true, cx))
                 // Drops land in the folder of the side it shows.

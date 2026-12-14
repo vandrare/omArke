@@ -14,6 +14,18 @@ Network shares uses GIO for authentication and reconnection. Install gvfs-smb fo
 
 Enable session restoration to reopen tabs and splits. Keep folder memory enabled for scroll positions. The default file manager switch is optional. Installing alone leaves existing folder associations and Hyprland shortcuts intact.
 
+## Window transparency
+
+In **Settings → Appearance → Window transparency**, choose one of three modes.
+
+- **Follow Omarchy** uses the standard Omarchy values of 98.5% when focused and 96% when unfocused. It honors the Omarchy opaque-window toggle. Without an Omarchy theme the background stays solid.
+- **Opaque** draws a solid background.
+- **Custom** shows separate active and inactive background opacity sliders. Drag either slider for a live preview. Try 92% active and 82% inactive, then adjust for your wallpaper.
+
+The app paints the background separately from text and icons. Background blur requests compositor support. Desktop rules can still apply blur or dim the entire window. These settings leave the compositor configuration unchanged.
+
+**Background image opacity** appears after you select an image under Background image. Set it to 0% to hide the image.
+
 ## Local build and updates
 
 Install Rust 1.100 using rustup and the Arch build dependencies. The project pins its toolchain in rust-toolchain.toml. A working Vulkan driver is required. Install gvfs-smb for SMB shares.

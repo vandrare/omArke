@@ -79,26 +79,37 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     theme::set_scale(look.ui_scale);
     theme::set_sidebar_base(look.sidebar_width);
     theme::set_density(look.density);
-    theme::set_backdrop(look.background_image.clone().map(|path| {
-        (
-            path,
-            f32::from(look.background_opacity.clamp(5, 100)) / 100.,
-        )
-    }));
+    theme::set_backdrop(
+        look.background_image
+            .clone()
+            .map(|path| (path, f32::from(look.background_opacity.min(100)) / 100.)),
+    );
     // Material follows the setting; machines without Mica always get solid (Acrylic included).
     theme::set_mica(look.material != crate::settings::Material::Solid);
     theme::set_acrylic(look.material == crate::settings::Material::Acrylic);
-    window.set_background_appearance(if theme::mica() {
-        match look.material {
-            crate::settings::Material::MicaAlt => gpui::WindowBackgroundAppearance::MicaAltBackdrop,
-            crate::settings::Material::Acrylic => gpui::WindowBackgroundAppearance::AcrylicBackdrop,
-            crate::settings::Material::Mica | crate::settings::Material::Solid => {
-                gpui::WindowBackgroundAppearance::MicaBackdrop
+    window.set_background_appearance(
+        if cfg!(target_os = "linux") && glass_enabled(look.transparency) {
+            if look.transparency.blur {
+                gpui::WindowBackgroundAppearance::Blurred
+            } else {
+                gpui::WindowBackgroundAppearance::Transparent
             }
-        }
-    } else {
-        gpui::WindowBackgroundAppearance::Opaque
-    });
+        } else if theme::mica() {
+            match look.material {
+                crate::settings::Material::MicaAlt => {
+                    gpui::WindowBackgroundAppearance::MicaAltBackdrop
+                }
+                crate::settings::Material::Acrylic => {
+                    gpui::WindowBackgroundAppearance::AcrylicBackdrop
+                }
+                crate::settings::Material::Mica | crate::settings::Material::Solid => {
+                    gpui::WindowBackgroundAppearance::MicaBackdrop
+                }
+            }
+        } else {
+            gpui::WindowBackgroundAppearance::Opaque
+        },
+    );
     let chosen = match SettingsStore::global(cx).read(cx).settings.theme {
         crate::settings::ThemeMode::Light => Some(false),
         crate::settings::ThemeMode::Dark => Some(true),
@@ -138,4 +149,52 @@ impl Workspace {
             window.refresh();
         }
     }
+}
+
+fn desktop_glass() -> bool {
+    #[cfg(target_os = "linux")]
+    return omarchy::GLASS.get();
+    #[cfg(not(target_os = "linux"))]
+    false
+}
+fn glass_enabled(t: crate::settings::Transparency) -> bool {
+    t.alpha(true, desktop_glass()) < 1. || t.alpha(false, desktop_glass()) < 1.
+}
+thread_local! {
+    static INACTIVE_PREVIEW: std::cell::RefCell<Option<(gpui::WindowId,std::rc::Weak<std::cell::Cell<bool>>)>> = const {std::cell::RefCell::new(None)};
+}
+pub(super) fn preview_inactive(window: &Window, drag: &std::rc::Rc<std::cell::Cell<bool>>) {
+    INACTIVE_PREVIEW.with_borrow_mut(|p| {
+        *p = Some((
+            window.window_handle().window_id(),
+            std::rc::Rc::downgrade(drag),
+        ))
+    });
+}
+fn opacity(window: &Window, cx: &App) -> f32 {
+    if !cfg!(target_os = "linux") {
+        return 1.;
+    }
+    let Some(store) = SettingsStore::try_global(cx) else {
+        return 1.;
+    };
+    let t = store.read(cx).settings.transparency;
+    let preview = INACTIVE_PREVIEW.with_borrow(|p| {
+        p.as_ref().is_some_and(|(id, drag)| {
+            *id == window.window_handle().window_id() && drag.upgrade().is_some_and(|d| d.get())
+        })
+    });
+    t.alpha(window.is_window_active() && !preview, desktop_glass())
+}
+// Paint alpha once, under all foreground elements. Stacking an opaque sheet over
+// the frame would hide the desktop again.
+pub(super) fn frame(window: &Window, cx: &App) -> gpui::Rgba {
+    let mut c = theme::frame();
+    c.a *= opacity(window, cx);
+    c
+}
+
+// A filled shadow under a clear pane would darken the whole list.
+pub(crate) fn solid_sheet(window: &Window, cx: &App) -> bool {
+    opacity(window, cx) >= 1.
 }

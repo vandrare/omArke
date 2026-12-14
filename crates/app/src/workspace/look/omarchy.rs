@@ -16,6 +16,7 @@ pub(super) struct Colors {
 }
 
 thread_local! {
+    pub(super) static GLASS: Cell<bool> = const { Cell::new(false) };
     static CURRENT: Cell<Option<Colors>> = const { Cell::new(None) };
 }
 
@@ -100,6 +101,9 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
     if !path.exists() {
         return;
     }
+    let opaque = state.join("omarchy/toggles/hypr/window-opaque.lua");
+    let mut glass = !opaque.exists();
+    GLASS.set(glass);
     let mut modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
     let mut previous = read(&path);
     refresh_rounding();
@@ -111,7 +115,8 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
                 break;
             }
             let file = path.clone();
-            let (stamp, next, rounded) = cx
+            let toggle = opaque.clone();
+            let (stamp, next, rounded, next_glass) = cx
                 .background_executor()
                 .spawn(async move {
                     let stamp = std::fs::metadata(&file).and_then(|m| m.modified()).ok();
@@ -120,15 +125,17 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
                     } else {
                         read(&file)
                     };
-                    (stamp, next, refresh_rounding())
+                    (stamp, next, refresh_rounding(), !toggle.exists())
                 })
                 .await;
             if next.is_some() {
                 modified = stamp;
             }
-            if !rounded && (previous == next || next.is_none()) {
+            if glass == next_glass && !rounded && (previous == next || next.is_none()) {
                 continue;
             }
+            glass = next_glass;
+            GLASS.set(glass);
             previous = next.or(previous);
             CURRENT.set(previous);
             if this

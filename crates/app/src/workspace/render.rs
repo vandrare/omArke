@@ -103,7 +103,7 @@ impl Render for Workspace {
             .flex_col()
             // Under a translucent material the frame is drawn with a grain instead, which keeps
             // the material's gradient from showing as bands (`grain.rs`, #1164).
-            .when(!theme::mica(), |d| d.bg(theme::frame()))
+            .when(!theme::mica(), |d| d.bg(super::look::frame(window, cx)))
             .text_color(theme::text())
             .ui_font()
             .text_size(theme::fs_14())
