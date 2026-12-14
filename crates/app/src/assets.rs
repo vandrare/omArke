@@ -98,15 +98,25 @@ pub(crate) fn cypher(path: &'static str, size: Pixels) -> gpui::Div {
         .child(svg().path(path).size(size).text_color(theme::signal()))
 }
 
-pub(crate) fn manage_shares() {
-    if let Ok(exe) = std::env::current_exe() {
-        crate::explorer::spawn_thread("shares", move || {
-            if let Err(e) = std::process::Command::new(exe.with_file_name("omarke-shares")).status()
-            {
-                log::error!("network shares: {e}");
-            }
-        });
+pub(crate) fn share_request(action: &str, value: &str) -> std::io::Result<Vec<u8>> {
+    use std::io::Write as _;
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(std::env::current_exe()?.with_file_name("omarke-shares"))
+        .arg(action)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    if let Some(mut input) = child.stdin.take() {
+        input.write_all(value.as_bytes())?;
     }
+    let output = child.wait_with_output()?;
+    if !output.status.success() {
+        return Err(std::io::Error::other(
+            String::from_utf8_lossy(&output.stderr).trim().to_owned(),
+        ));
+    }
+    Ok(output.stdout)
 }
 
 pub(crate) fn locations(paths: &[std::path::PathBuf], network: bool) -> Result<String, String> {
@@ -126,6 +136,15 @@ pub(crate) fn locations(paths: &[std::path::PathBuf], network: bool) -> Result<S
         if let Some(mount) =
             arke_platform::linux::mounts::mount_of(&mounts, path).filter(|m| m.is_network())
         {
+            if matches!(
+                mount.fs_type.as_str(),
+                "fuse.gvfsd-fuse" | "cifs" | "smb3" | "fuse.sshfs" | "nfs" | "nfs4"
+            ) {
+                let data = share_request("uri", path.to_str().ok_or("Invalid path")?)
+                    .map_err(|e| e.to_string())?;
+                lines.push(serde_json::from_slice::<String>(&data).map_err(|e| e.to_string())?);
+                continue;
+            }
             let tail = path.strip_prefix(&mount.point).map_err(|e| e.to_string())?;
             let base = mount.source.trim_end_matches('/');
             lines.push(if tail.as_os_str().is_empty() {

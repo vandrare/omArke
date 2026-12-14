@@ -189,13 +189,14 @@ pub(super) fn default_app(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEl
     )
 }
 
-pub(super) fn shares(_: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+pub(super) fn shares(_: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    let panel = cx.entity().downgrade();
     card(
         Icon::NetDrive,
         "Network shares",
         Some("View mounted shares or reconnect a saved location.".into()),
-        super::rows::text_button("manage-shares", "Manage…", |_, _, _| {
-            crate::assets::manage_shares()
+        super::rows::text_button("manage-shares", "Manage…", move |_, _, cx| {
+            let _ = panel.update(cx, |_, cx| cx.emit(super::SettingsEvent::Shares));
         }),
     )
 }

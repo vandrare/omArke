@@ -127,7 +127,7 @@ sidebar.unsearch_network:
   ko: "내 PC 검색에서 제외"
   th: "ไม่รวมในการค้นหาพีซี"
 sidebar.add_location:
-  en: Add network location…
+  en: Connect to Server…
   zh-TW: 新增網路位置…
   zh-CN: 添加网络位置…
   de: Netzwerkort hinzufügen…
@@ -840,7 +840,7 @@ sidebar.map_drive:
   ko: "네트워크 드라이브 연결…"
   th: "แมปไดรฟ์เครือข่าย…"
 sidebar.disconnect_drive:
-  en: Disconnect network drive
+  en: Unmount share
   zh-TW: "中斷網路磁碟機連線"
   zh-CN: 断开网络驱动器
   de: Netzlaufwerk trennen

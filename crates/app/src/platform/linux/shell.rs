@@ -128,6 +128,43 @@ fn folder_places(home: &Path) -> Vec<Place> {
 
 /// The mounts the user browses, as drives: the file system's root first, then the rest in the
 /// order they were mounted. A point mounted twice shows what is mounted last.
+// GVFS uses a single FUSE filesystem for all of the session's shares.
+fn gvfs_share(name: &str) -> Option<String> {
+    let (kind, options) = name.split_once(':')?;
+    let get = |key| {
+        options
+            .split(',')
+            .filter_map(|v| v.split_once('='))
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| v)
+    };
+    let host = get("server").or_else(|| get("host"))?;
+    let host = percent_encoding::percent_decode_str(host).decode_utf8_lossy();
+    let share = match kind {
+        "smb-share" => get("share")?,
+        "sftp" => get("user").unwrap_or("SFTP"),
+        "dav" | "davs" => "WebDAV",
+        "nfs" => get("path").unwrap_or("NFS"),
+        _ => return None,
+    };
+    let share = percent_encoding::percent_decode_str(share).decode_utf8_lossy();
+    Some(format!("{share} · {host}"))
+}
+
+#[test]
+fn gvfs_share_labels() {
+    assert_eq!(
+        gvfs_share("smb-share:server=nas,share=My%20Files").as_deref(),
+        Some("My Files · nas")
+    );
+    assert_eq!(
+        gvfs_share("sftp:host=nas,user=me").as_deref(),
+        Some("me · nas")
+    );
+    assert_eq!(gvfs_share("mtp:host=phone"), None);
+    assert_eq!(gvfs_share("smb-share:server=nas"), None);
+}
+
 fn drive_places(all: &[Mount], home: &Path) -> Vec<Place> {
     let mut listed: Vec<&Mount> = Vec::new();
     for mount in all.iter().filter(|m| m.is_listed(home)) {
@@ -135,6 +172,20 @@ fn drive_places(all: &[Mount], home: &Path) -> Vec<Place> {
         listed.push(mount);
     }
     listed.sort_by_key(|m| m.point != Path::new("/"));
+    let gvfs = all
+        .iter()
+        .filter(|m| m.fs_type == "fuse.gvfsd-fuse")
+        .flat_map(|m| std::fs::read_dir(&m.point).into_iter().flatten().flatten())
+        .filter_map(|e| {
+            Some(Place {
+                label: gvfs_share(e.file_name().to_str()?)?,
+                path: e.path(),
+                kind: PlaceKind::Drive {
+                    remote: true,
+                    space: None,
+                },
+            })
+        });
     listed
         .into_iter()
         .map(|mount| {
@@ -149,7 +200,10 @@ fn drive_places(all: &[Mount], home: &Path) -> Vec<Place> {
                     .and_then(|s| s.split_once('/'))
                 {
                     Some((host, share)) if !share.is_empty() => format!("{share} · {host}"),
-                    _ => mount.source.clone(),
+                    _ => mount.source.split_once(":/").map_or_else(
+                        || mount.source.clone(),
+                        |(host, path)| format!("/{path} · {host}"),
+                    ),
                 }
             } else {
                 mounts::device_label(&mount.source).unwrap_or_else(|| {
@@ -167,6 +221,7 @@ fn drive_places(all: &[Mount], home: &Path) -> Vec<Place> {
                 kind: PlaceKind::Drive { remote, space },
             }
         })
+        .chain(gvfs)
         .collect()
 }
 
@@ -472,6 +527,12 @@ impl Shell for SystemShell {
             u16::try_from(t.minute).ok()?,
             u16::try_from(t.second).ok()?,
         ])
+    }
+
+    fn net_disconnect(&self, drive: &Path) -> Result<(), ShellError> {
+        crate::assets::share_request("unmount", &drive.to_string_lossy())
+            .map(|_| ())
+            .map_err(ShellError::from)
     }
 
     fn load_places(&self) -> Vec<Place> {

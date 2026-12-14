@@ -139,7 +139,6 @@ impl Workspace {
                 .read(cx)
                 .open_project_terminal(&[(path, true)], true),
             SidebarAction::FolderColor(path) => crate::assets::cycle_folder(path, cx),
-            SidebarAction::Shares => crate::assets::manage_shares(),
             SidebarAction::OpenTerminal(path) => {
                 let shell = Arc::clone(&self.services.shell);
                 crate::explorer::spawn_thread("terminal", move || {
@@ -279,7 +278,16 @@ impl Workspace {
                     );
                 });
             }
-            SidebarAction::MapDrive => {
+            SidebarAction::MapDrive | SidebarAction::Shares => {
+                if cfg!(target_os = "linux") {
+                    self.open_net_dialog(
+                        crate::net_dialog::NetDialogKind::Map { letters: vec![] },
+                        None,
+                        window,
+                        cx,
+                    );
+                    return;
+                }
                 // Free drive letters (D to Z), derived from the drives already listed instead of asking the system.
                 let used: Vec<char> = self
                     .active_view()

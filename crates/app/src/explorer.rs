@@ -713,6 +713,7 @@ pub(crate) enum ExplorerEvent {
     /// A folder typed or picked in the path bar on the Home page (#479): the workspace opens it
     /// as a folder picked on Home.
     PathFromHome(PathBuf),
+    ConnectServer(String),
     /// An operation changed this remote folder (servers send no change notifications; panes
     /// showing it relist).
     RemoteChanged(PathBuf),

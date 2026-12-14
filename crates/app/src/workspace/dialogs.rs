@@ -202,6 +202,10 @@ impl Workspace {
                 );
             }
             NetDialogEvent::UseSystemDialog => self.system_drive_dialog(true, window, cx),
+            NetDialogEvent::Mounted(path) => {
+                self.reload_all_places(cx);
+                self.path_from_home(&self.active_view().clone(), path, window, cx);
+            }
             NetDialogEvent::Connected => {
                 // Reload the sidebar drives and reopen the path in the tab that asked to log in.
                 self.reload_all_places(cx);

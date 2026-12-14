@@ -10,7 +10,12 @@ Choose accent or semantic icons, scale toolbar icons and folder previews indepen
 
 Press F4 to open or hide a tmux shell in the current folder. It retains its working directory while hidden. Use the external terminal for full-screen tools and advanced keyboard input. Open in Codex is available from folder and sidebar menus when enabled and Codex is installed.
 
-Network shares uses GIO for authentication and reconnection. Install gvfs-smb for SMB access. Copy a Linux path locally or a network path when the mount source is known. Disk usage bars depend on the mounted filesystem reporting capacity.
+### Network shares
+
+Open **Network → +** or **Settings → Network shares → Manage** to connect to a server. Enter an address such as `smb://server/Team Files` in the dialog or the path bar. The dialog also supports SFTP, NFS and secure WebDAV (`davs://`) when the corresponding GVFS backend is installed. Install `gvfs-smb` for SMB.
+
+Mounted shares appear under their server in the sidebar. The dialog shows free space when available. **Save** keeps addresses in `$XDG_CONFIG_HOME/omarke/shares.json` (normally `~/.config/omarke/shares.json`). Use the desktop authentication prompt for passwords and keyring options. **Forget** removes the bookmark and leaves the mount alone. Right-click a GVFS share to unmount it. System-managed mounts remain under system control.
+
 
 Enable session restoration to reopen tabs and splits. Keep folder memory enabled for scroll positions. The default file manager switch is optional. Installing alone leaves existing folder associations and Hyprland shortcuts intact.
 

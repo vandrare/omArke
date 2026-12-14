@@ -1,154 +1,206 @@
 #!/usr/bin/python
-"""omArke's on-demand network connections. GIO owns authentication."""
+"""GIO bridge for the native omArke server dialog. JSON output, address on stdin."""
 import json
 import os
 import re
-import subprocess
 import sys
+import tempfile
+import threading
+from queue import Empty, Queue
+from time import monotonic
 from pathlib import Path
-from urllib.parse import urlsplit, unquote
+from urllib.parse import quote, unquote, urlsplit
+
 import gi
-gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, Gtk, Gdk, GLib
+from gi.repository import Gio, GLib
 
-home = Path.home()
-store = Path(os.getenv("XDG_CONFIG_HOME", home / ".config")) / "omarke/shares.json"
-exe = Path(__file__).resolve().with_name("omarke")
-try:
-    saved = json.loads(store.read_text())
-    if not isinstance(saved, list):
-        saved = []
-except (OSError, ValueError):
-    saved = []
+store = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config")) / "omarke/shares.json"
 
 
-def valid(uri):
-    try:
-        url = urlsplit(uri)
-        return (url.scheme in ("smb", "sftp", "nfs", "davs") and url.hostname
-                and url.password is None and not url.query and not url.fragment
-                and not any(c.isspace() for c in uri))
-    except ValueError:
-        return False
+def normalize(value):
+    address = value.strip().rstrip("/")
+    url = urlsplit(address)
+    path = unquote(url.path, errors="strict")
+    if (url.scheme not in ("smb", "sftp", "nfs", "davs", "dav")
+            or not url.hostname or any(c.isspace() for c in url.netloc)
+            or url.password is not None or url.query or url.fragment
+            or any(ord(c) < 32 for c in unquote(address))
+            or ".." in path.split("/") or "." in path.split("/")
+            or (url.scheme == "smb" and not path.strip("/"))):
+        raise ValueError("Enter a server address without a password, such as smb://server/share")
+    return f"{url.scheme}://{url.netloc}{quote(path)}"
+
+
+def key(uri):
+    url = urlsplit(uri)
+    parts = unquote(url.path).strip("/").split("/") if url.path.strip("/") else []
+    if url.scheme == "smb" and parts:
+        parts[0] = parts[0].casefold()
+    return (url.scheme, url.hostname, url.port, url.username, *parts)
 
 
 def volumes():
-    found = {}
-    for line in Path("/proc/self/mountinfo").read_text().splitlines():
+    result = {}
+    for line in Path("/proc/self/mountinfo").read_text(errors="replace").splitlines():
         left, right = line.split(" - ", 1)
-        kind, src = right.split()[:2]
+        kind, source = right.split()[:2]
         if kind not in ("nfs", "nfs4", "cifs", "smb3", "fuse.sshfs"):
             continue
-        unescape = lambda s: re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), s)
-        src = unescape(src)
-        uri = "smb:" + src if src.startswith("//") else src
-        found[uri.rstrip("/")] = unescape(left.split()[4])
+        def decode(s):
+            return re.sub(r"\\([0-7]{3})", lambda m: chr(int(m[1], 8)), s)
+        source = decode(source)
+        if source.startswith("//"):
+            uri = "smb:" + quote(source, safe="/[]:")
+        else:
+            host, sep, path = source.rpartition(":/")
+            if not sep:
+                continue
+            scheme = "sftp" if kind == "fuse.sshfs" else "nfs"
+            uri = f"{scheme}://{host}/{quote(path)}"
+        try:
+            result[normalize(uri)] = decode(left.split()[4])
+        except ValueError:
+            continue
     for mount in Gio.VolumeMonitor.get().get_mounts():
         root = mount.get_root()
-        if not root.is_native() and valid(root.get_uri()):
-            found[root.get_uri().rstrip("/")] = root.get_path()
-    return found
+        if not root.is_native() and root.get_path():
+            try:
+                result[normalize(root.get_uri())] = root.get_path()
+            except ValueError:
+                continue
+    return result
 
 
-def save():
-    store.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    store.write_text(json.dumps(saved, indent=2))
+def resolve(uri, live):
+    target = key(uri)
+    for root in sorted(live, key=lambda u: len(key(u)), reverse=True):
+        prefix = key(root)
+        if target[:len(prefix)] == prefix:
+            return os.path.join(live[root], *target[len(prefix):])
 
 
-def forget(uri):
-    saved.remove(uri)
-    save()
-    refresh()
-
-
-def browse(path):
-    if path:
-        subprocess.Popen([exe, path])
-    else:
-        status.set_text("Connected. Enable the GVFS FUSE bridge to browse this mount.")
-
-
-def connect(uri):
-    uri = uri.strip().rstrip("/")
-    if not valid(uri):
-        status.set_text("Use an SMB, SFTP, NFS or DAVS address without a password.")
-        return
-    if uri not in saved:
-        saved.append(uri)
-        save()
-    status.set_text("Connecting…")
-    address = Gio.File.new_for_uri(uri)
-    def complete(file, result):
+def update_saved(uri=None, forget=False):
+    try:
+        entries = json.loads(store.read_text())
+    except FileNotFoundError:
+        entries = []
+    if not isinstance(entries, list):
+        raise ValueError("Invalid shares.json")
+    saved = {}
+    for value in entries:
         try:
-            file.mount_enclosing_volume_finish(result)
-            status.set_text("Connected")
-        except GLib.Error as e:
-            status.set_text(e.message)
-        refresh()
-    address.mount_enclosing_volume(Gio.MountMountFlags.NONE, Gtk.MountOperation.new(window), None, complete)
-
-
-def button(label, action):
-    b = Gtk.Button(label=label)
-    b.connect("clicked", lambda _: action())
-    return b
-
-
-def refresh(*_):
-    while child := rows.get_first_child():
-        rows.remove(child)
-    live = volumes()
-    for uri in sorted(set(saved) | set(live)):
-        row = Gtk.Box(spacing=8)
-        row.append(Gtk.Label(label=uri, xalign=0, hexpand=True, wrap=True))
-        if uri in live:
-            row.append(Gtk.Label(label="Mounted"))
-            row.append(button("Open", lambda p=live[uri]: browse(p)))
-            if uri not in saved and valid(uri):
-                row.append(button("Save", lambda u=uri: remember(u)))
+            address = normalize(value)
+            saved[key(address)] = address
+        except (ValueError, AttributeError):
+            continue
+    if uri:
+        if forget:
+            saved.pop(key(uri), None)
         else:
-            row.append(button("Reconnect", lambda u=uri: connect(u)))
-        if uri in saved:
-            row.append(button("Forget", lambda u=uri: forget(u)))
-        rows.append(row)
-    if not live and not saved:
-        rows.append(Gtk.Label(label="No mounted or saved shares", xalign=0))
+            saved[key(uri)] = uri
+        store.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(mode="w", dir=store.parent, delete=False) as tmp:
+            json.dump(list(saved.values()), tmp, indent=2)
+        os.replace(tmp.name, store)
+    return saved
 
 
-def remember(uri):
-    saved.append(uri)
-    save()
-    refresh()
+def operation(target, unmount=False):
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk
+    Gtk.init()
+    prompt = Gtk.MountOperation.new(None)
+    loop = GLib.MainLoop()
+    errors = []
+
+    def complete(obj, result):
+        try:
+            if unmount:
+                obj.unmount_with_operation_finish(result)
+            else:
+                obj.mount_enclosing_volume_finish(result)
+        except GLib.Error as error:
+            if unmount or not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.ALREADY_MOUNTED):
+                errors.append(error)
+        finally:
+            loop.quit()
+
+    if unmount:
+        target.unmount_with_operation(Gio.MountUnmountFlags.NONE, prompt, None, complete)
+    else:
+        target.mount_enclosing_volume(Gio.MountMountFlags.NONE, prompt, None, complete)
+    loop.run()
+    if errors:
+        raise errors[0]
 
 
-def activate(app):
-    global window, rows, status
-    if app.get_active_window():
-        app.get_active_window().present()
-        return
-    window = Gtk.ApplicationWindow(application=app, title="omArke · Network shares",
-                                   default_width=680, default_height=380)
-    content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14,
-                      margin_top=22, margin_bottom=22, margin_start=22, margin_end=22)
-    window.set_child(content)
-    controls = Gtk.Box(spacing=8)
-    address = Gtk.Entry(placeholder_text="smb://server/share", hexpand=True)
-    address.connect("activate", lambda e: connect(e.get_text()))
-    controls.append(address)
-    controls.append(button("Connect", lambda: connect(address.get_text())))
-    controls.append(button("Refresh", refresh))
-    content.append(controls)
-    status = Gtk.Label(label="Connections are saved locally. Enter credentials only in the system dialog.", xalign=0, wrap=True)
-    content.append(status)
-    rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
-    scroller = Gtk.ScrolledWindow(vexpand=True)
-    scroller.set_child(rows)
-    content.append(scroller)
-    refresh()
-    window.present()
+def main(action, value):
+    if action == "uri":
+        for root, folder in sorted(volumes().items(), key=lambda pair: -len(pair[1])):
+            if Path(value).is_relative_to(folder):
+                return root if value == folder else root + "/" + quote(str(Path(value).relative_to(folder)))
+        raise ValueError("No network address for this path")
+    if action == "unmount":
+        for mount in Gio.VolumeMonitor.get().get_mounts():
+            root = mount.get_root()
+            if root.get_path() == value and not root.is_native() and mount.can_unmount():
+                normalize(root.get_uri())
+                operation(mount, True)
+                return
+        raise ValueError("This mount is managed by the system.")
+    uri = normalize(value) if action != "list" else None
+    live = volumes()
+    if action in ("connect", "save"):
+        path = resolve(uri, live)
+        if not path:
+            file = Gio.File.new_for_uri(uri)
+            operation(file)
+            path = resolve(uri, volumes()) or file.get_path()
+        if not path:
+            raise ValueError("Connected, but the GVFS FUSE bridge is unavailable.")
+        with os.scandir(path):
+            pass
+        if action == "save":
+            update_saved(uri)
+        return path
+    if action not in ("list", "forget", "bookmark"):
+        raise ValueError("Unknown share action")
+    saved = update_saved(uri, forget=action == "forget")
+    # Don't let a sleeping server delay other bookmarks or the connection form.
+    results = Queue()
+
+    def capacity(index, path):
+        try:
+            info = Gio.File.new_for_path(path).query_filesystem_info("filesystem::free")
+            if info.has_attribute("filesystem::free"):
+                results.put((index, GLib.format_size(info.get_attribute_uint64("filesystem::free"))))
+                return
+        except GLib.Error:
+            pass
+        results.put((index, None))
+
+    rows = []
+    pending = 0
+    addresses = {key(u): u for u in live} | saved
+    for k, address in sorted(addresses.items(), key=lambda x: x[1]):
+        path = resolve(address, live)
+        if path and pending < 16:
+            threading.Thread(target=capacity, args=(len(rows), path), daemon=True).start()
+            pending += 1
+        rows.append([address, "Mounted" if path else "Offline", k in saved])
+    deadline = monotonic() + 0.8
+    for _ in range(pending):
+        try:
+            index, free = results.get(timeout=max(0, deadline - monotonic()))
+        except Empty:
+            break
+        if free:
+            rows[index][1] += f" · {free} free"
+    return rows
 
 
 if __name__ == "__main__":
-    app = Gtk.Application(application_id="local.omarke.Shares")
-    app.connect("activate", activate)
-    sys.exit(app.run(sys.argv))
+    try:
+        print(json.dumps(main(sys.argv[1], sys.stdin.read())))
+    except (GLib.Error, OSError, ValueError) as error:
+        sys.exit(str(error))

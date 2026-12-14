@@ -550,7 +550,7 @@ impl Workspace {
                 "Cycle folder color".into(),
                 SidebarAction::FolderColor(place.clone()),
             ));
-            items.push(row("Manage network shares…".into(), SidebarAction::Shares));
+            items.push(row("Connect to Server…".into(), SidebarAction::Shares));
         }
         if !remote {
             items.push(row(

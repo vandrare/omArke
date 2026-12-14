@@ -327,7 +327,9 @@ pub fn watch(tx: flume::Sender<DriveEvent>) {
             return;
         };
         for signal in signals {
-            if signal.is_ok() && tx.send(DriveEvent::Phones).is_err() {
+            if signal.is_ok()
+                && (tx.send(DriveEvent::Phones).is_err() || tx.send(DriveEvent::Changed).is_err())
+            {
                 return;
             }
         }

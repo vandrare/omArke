@@ -803,6 +803,7 @@ impl Sidebar {
             return;
         }
         let start = out.len();
+        let mut groups = std::collections::BTreeMap::new();
         for place in places
             .iter()
             .filter(|p| matches!(p.kind, PlaceKind::Drive { remote: true, .. }))
@@ -810,7 +811,52 @@ impl Sidebar {
             if place_hidden(&place.path, cx) {
                 continue;
             }
-            self.render_device(place, current, out, cx);
+            if cfg!(target_os = "linux")
+                && let Some((name, server)) = place.label.rsplit_once(" · ")
+            {
+                groups
+                    .entry(server)
+                    .or_insert_with(Vec::new)
+                    .push((name, place));
+            } else {
+                self.render_device(place, current, out, cx);
+            }
+        }
+        for (server, mut shares) in groups {
+            let closed = self.collapsed_servers.contains(server);
+            let key = server.to_string();
+            out.push(
+                div()
+                    .id(SharedString::from(format!("server-{server}")))
+                    .cursor_pointer()
+                    .px_3()
+                    .py_1()
+                    .text_color(theme::text_muted())
+                    .child(format!("{}  {server}", if closed { "▸" } else { "▾" }))
+                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                        if !this.collapsed_servers.remove(&key) {
+                            this.collapsed_servers.insert(key.clone());
+                        }
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            );
+            if !closed {
+                shares.sort_by_key(|(name, _)| *name);
+                for (name, p) in shares {
+                    let place = Place {
+                        label: name.to_string(),
+                        path: p.path.clone(),
+                        kind: p.kind,
+                    };
+                    let mut rows = Vec::new();
+                    self.render_device(&place, current, &mut rows, cx);
+                    out.extend(
+                        rows.into_iter()
+                            .map(|row| div().pl_3().child(row).into_any_element()),
+                    );
+                }
+            }
         }
         // Named first, with the names borrowed rather than copied on every frame: drawing the rows
         // needs `cx` to itself.

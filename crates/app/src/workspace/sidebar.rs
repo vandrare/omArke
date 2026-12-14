@@ -374,6 +374,7 @@ impl PartialEq for TabsSnapshot {
 /// [`SidebarProps`], and what it asks of the window comes as [`SidebarEvent`]s or runs on the
 /// window ([`Sidebar::on_window`]).
 pub(crate) struct Sidebar {
+    collapsed_servers: std::collections::HashSet<String>,
     /// The window this sidebar is in: drops and the rows' keyboard actions go to it.
     pub(super) workspace: gpui::WeakEntity<Workspace>,
     /// What the sidebar draws from the window's state, kept current by the window.
@@ -500,6 +501,7 @@ impl Sidebar {
     pub(super) fn new(workspace: gpui::WeakEntity<Workspace>, cx: &mut Context<Self>) -> Self {
         let focus = cx.focus_handle();
         Self {
+            collapsed_servers: Default::default(),
             workspace,
             props: SidebarProps::default(),
             view_watch: None,

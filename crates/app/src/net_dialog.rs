@@ -60,10 +60,14 @@ pub(crate) enum NetDialogKind {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum NetDialogEvent {
+    Mounted(std::path::PathBuf),
     /// Connected
     Connected,
     /// Connected to an SFTP or WebDAV server; `save` adds it to the sidebar.
-    RemoteConnected { place: RemotePlace, save: bool },
+    RemoteConnected {
+        place: RemotePlace,
+        save: bool,
+    },
     /// Canceled or closed
     Closed,
     /// Use the Windows "Map network drive" dialog instead
@@ -90,6 +94,7 @@ struct PendingKey {
     reason = "independent switches of one dialog: key or password, remember, busy, leaving"
 )]
 pub(crate) struct NetDialog {
+    shares: Vec<(String, String, bool)>,
     kind: NetDialogKind,
     shell: Arc<dyn Shell>,
     remotes: Arc<Remotes>,
@@ -132,7 +137,17 @@ impl NetDialog {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        let folder = cx.new(|cx| TextInput::new(r"\\server\share", cx).key_stop());
+        let folder = cx.new(|cx| {
+            TextInput::new(
+                if cfg!(target_os = "linux") {
+                    "smb://server/share"
+                } else {
+                    r"\\server\share"
+                },
+                cx,
+            )
+            .key_stop()
+        });
         let host = cx.new(|cx| TextInput::new(t!("net.host_hint").to_string(), cx).key_stop());
         let port = cx.new(|cx| TextInput::new("22", cx).key_stop());
         let path = cx.new(|cx| TextInput::new("/", cx).key_stop());
@@ -186,7 +201,8 @@ impl NetDialog {
             NetDialogKind::RemoteLogin { .. } => password.focus_handle(cx),
         };
         window.focus(&first, cx);
-        Self {
+        let mut dialog = Self {
+            shares: vec![],
             kind,
             shell,
             remotes,
@@ -210,7 +226,11 @@ impl NetDialog {
             pending_insecure: None,
             pending_redirect: None,
             _inputs: inputs,
+        };
+        if dialog.linux_map() {
+            dialog.share_action("list", String::new(), cx);
         }
+        dialog
     }
 
     /// Enter submits and Esc cancels in the inputs.
@@ -361,7 +381,127 @@ impl NetDialog {
         .ok_or_else(|| t!("net.bad_address").into_owned())
     }
 
+    pub(crate) fn connect_address(&mut self, address: String, cx: &mut Context<Self>) {
+        self.folder
+            .update(cx, |i, cx| i.set_text(address.clone(), cx));
+        self.share_action("connect", address, cx);
+    }
+
+    fn linux_map(&self) -> bool {
+        cfg!(target_os = "linux")
+            && matches!(self.kind, NetDialogKind::Map { .. })
+            && !self.is_remote()
+    }
+
+    fn share_action(&mut self, action: &'static str, value: String, cx: &mut Context<Self>) {
+        if self.busy {
+            return;
+        }
+        self.busy = action != "list";
+        self.error = None;
+        cx.notify();
+        let (tx, rx) = flume::bounded(1);
+        crate::explorer::spawn_thread("network-share", move || {
+            let _ = tx.send(crate::assets::share_request(action, &value));
+        });
+        cx.spawn(async move |this, cx| {
+            let Ok(result) = rx.recv_async().await else {
+                return;
+            };
+            let _ = this.update(cx, |this, cx| {
+                if action != "list" {
+                    this.busy = false;
+                }
+                match result {
+                    Ok(data) if action == "connect" || action == "save" => {
+                        match serde_json::from_slice::<std::path::PathBuf>(&data) {
+                            Ok(path) => cx.emit(NetDialogEvent::Mounted(path)),
+                            Err(e) => this.error = Some(e.to_string().into()),
+                        }
+                    }
+                    Ok(data) => match serde_json::from_slice(&data) {
+                        Ok(rows) => this.shares = rows,
+                        Err(e) => this.error = Some(e.to_string().into()),
+                    },
+                    Err(e) => this.error = Some(e.to_string().into()),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn share_rows(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+        use crate::components::Link;
+        div()
+            .id("network-shares")
+            .max_h_48()
+            .overflow_y_scroll()
+            .children(
+                self.shares
+                    .iter()
+                    .enumerate()
+                    .map(|(i, (uri, state, saved))| {
+                        let address = uri.clone();
+                        let bookmark = uri.clone();
+                        let saved = *saved;
+                        let button = if state == "Offline" {
+                            "Reconnect"
+                        } else {
+                            "Open"
+                        };
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_2()
+                            .py_1()
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .child(uri.clone())
+                                    .child(
+                                        div()
+                                            .text_color(theme::text_muted())
+                                            .text_size(theme::fs_12())
+                                            .child(state.clone()),
+                                    ),
+                            )
+                            .child(
+                                Link::new(("share-open", i), button.to_string())
+                                    .key_stop()
+                                    .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
+                                        this.share_action("connect", address.clone(), cx)
+                                    })),
+                            )
+                            .child(
+                                Link::new(
+                                    ("share-bookmark", i),
+                                    if saved { "Forget" } else { "Save" },
+                                )
+                                .key_stop()
+                                .on_click(cx.listener(
+                                    move |this, _: &ClickEvent, _, cx| {
+                                        this.share_action(
+                                            if saved { "forget" } else { "bookmark" },
+                                            bookmark.clone(),
+                                            cx,
+                                        )
+                                    },
+                                )),
+                            )
+                    })
+                    .collect::<Vec<_>>(),
+            )
+    }
+
     fn submit(&mut self, cx: &mut Context<Self>) {
+        if self.linux_map() {
+            let uri = self.folder.read(cx).committed_text().trim().to_owned();
+            self.share_action(if self.remember { "save" } else { "connect" }, uri, cx);
+            return;
+        }
         if self.busy {
             return;
         }
@@ -1111,7 +1251,17 @@ impl Render for NetDialog {
         use crate::components::{
             Button, Checkbox, Dialog, DialogButtons, DialogWidth, Link, error_line,
         };
-        let (title, intro, ok) = self.texts();
+        let linux = self.linux_map();
+        let (title, intro, ok) = if linux {
+            (
+                "Connect to Server".to_string(),
+                "Enter an SMB, SFTP, NFS or DAVS address. Use the system prompt to sign in."
+                    .to_string(),
+                "Connect".to_string(),
+            )
+        } else {
+            self.texts()
+        };
         let is_map = matches!(self.kind, NetDialogKind::Map { .. });
         let remote = self.is_remote();
         let (ok, ok_danger) = match &self.pending_key {
@@ -1140,7 +1290,7 @@ impl Render for NetDialog {
             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| this.submit(cx))),
         )
         .danger(ok_danger)
-        .when(is_map && !remote, |d| {
+        .when(is_map && !remote && !linux, |d| {
             d.child(
                 Link::new("net-system-dialog", t!("net.use_system").into_owned())
                     .key_stop()
@@ -1158,9 +1308,10 @@ impl Render for NetDialog {
             .focus_scope(&self.focus)
             .on_action(cx.listener(|this, _: &NetDialogCancel, _, cx| this.cancel(cx)))
             .on_dismiss(cx.listener(|this, _: &gpui::MouseDownEvent, _, cx| this.cancel(cx)))
-            .when(is_map, |d| d.child(self.render_protocols(cx)))
+            .when(is_map && !linux, |d| d.child(self.render_protocols(cx)))
             .child(div().text_color(theme::text_muted()).child(intro))
-            .when(!remote, |d| d.child(self.render_smb_fields(window, cx)))
+            .when(linux,|d|d.child(field(&self.folder,window,cx)).child(self.share_rows(cx)))
+            .when(!remote && !linux, |d| d.child(self.render_smb_fields(window, cx)))
             .when(remote, |d| d.child(self.render_remote_fields(window, cx)))
             .when(crate::a11y::active(), |d| {
                 d.child(crate::a11y::end_label_scope())
@@ -1168,7 +1319,7 @@ impl Render for NetDialog {
             .child(
                 Checkbox::new(
                     "net-remember",
-                    t!("net.remember").into_owned(),
+                    if linux{"Save this address".to_string()}else{t!("net.remember").into_owned()},
                     self.remember,
                 )
                 .key_stop()

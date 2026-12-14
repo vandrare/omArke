@@ -158,6 +158,17 @@ impl Explorer {
         if self.path_bar.on_home() && text.trim().is_empty() {
             return;
         }
+        if cfg!(target_os = "linux")
+            && text.trim().split_once("://").is_some_and(|(scheme, _)| {
+                matches!(
+                    scheme.to_ascii_lowercase().as_str(),
+                    "smb" | "nfs" | "sftp" | "davs"
+                )
+            })
+        {
+            cx.emit(super::ExplorerEvent::ConnectServer(text.trim().to_owned()));
+            return;
+        }
         // Not a path (cmd, powershell, wt, `code .`, ...): run it in the current folder, like
         // Explorer.
         if let Some(command) = self.command_in_path_bar(&text) {

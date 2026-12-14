@@ -125,6 +125,7 @@ pub(super) struct SettingsPage {
 /// What the Settings page asks of the window it is in: what touches tabs, panes or the window's
 /// file picker. The workspace subscribes to these.
 pub(super) enum SettingsEvent {
+    Shares,
     /// Esc with nothing open on the page: leave it.
     Close,
     /// Leave the page and show this file, selected, in the active tab (the settings file, an
@@ -584,6 +585,15 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         match event {
+            SettingsEvent::Shares => {
+                self.close_settings(&CloseSettings, window, cx);
+                self.open_net_dialog(
+                    crate::net_dialog::NetDialogKind::Map { letters: vec![] },
+                    None,
+                    window,
+                    cx,
+                );
+            }
             SettingsEvent::Close => self.close_settings(&CloseSettings, window, cx),
             SettingsEvent::Reveal(path) => self.reveal_in_tab(path, window, cx),
             SettingsEvent::Browse(what) => self.browse(*what, window, cx),

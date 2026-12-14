@@ -237,6 +237,17 @@ impl Workspace {
             }
             ExplorerEvent::OpenHome => self.open_home(false, window, cx),
             ExplorerEvent::UpToHome(drive) => self.open_home_from_drive(drive, window, cx),
+            ExplorerEvent::ConnectServer(address) => {
+                self.open_net_dialog(
+                    crate::net_dialog::NetDialogKind::Map { letters: vec![] },
+                    None,
+                    window,
+                    cx,
+                );
+                if let Some(slot) = self.dialogs.net() {
+                    slot.update(cx, |dialog, cx| dialog.connect_address(address.clone(), cx));
+                }
+            }
             ExplorerEvent::PathFromHome(path) => self.path_from_home(source, path, window, cx),
             ExplorerEvent::Navigated {
                 path,
