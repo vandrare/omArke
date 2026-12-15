@@ -32,3 +32,4 @@ target/debug/omarke --version
 ```
 
 For a stable release, preview the English notes with `python3 tools/release_notes.py v0.13.1`, substituting the new version. After review, tag the verified commit with the matching annotated tag, such as `v0.13.1`. Pushing that tag to GitHub triggers a workflow that validates the metadata and creates a draft release. Review the notes and attach the tested package before publishing. A packaging-only rebuild keeps the same semantic release tag.
+If the tag event was missed, run `gh workflow run release.yml -f tag=v0.13.1` with the existing tag. The workflow skips existing drafts and published releases.
