@@ -1,0 +1,3 @@
+#!/bin/sh
+# Git rereads its index after pre-commit, before writing the commit tree.
+exec python3 -B tools/commit_version.py

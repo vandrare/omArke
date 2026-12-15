@@ -13,15 +13,25 @@ Run makepkg as your regular user. Pacman prompts for permission to install the p
 
 ## Versioning and release notes
 
-Record each user-visible change in English. From the repository root, run the following commands when preparing an application release.
+Enable automatic patch versions once per clone with Python 3.11 or later.
 
 ```sh
-cargo xtask change patch "Describe the fix here."
+git config --local core.hooksPath .githooks/omarke
+```
+
+The pre-commit hook bumps the workspace patch, synchronizes Cargo.lock and pkgver, resets pkgrel to 1 and prepends an English summary to CHANGELOG.md. It stages those updates in the same commit. Use a clear English subject with `git commit -m`. On Linux the hook reads the parent Git command for that subject. For an editor or GUI, set `OMARKE_SUMMARY` to supply a summary or the hook lists the changed areas. The `feat:` prefix groups the entry under Features without changing the bump size.
+
+Stage files before committing. Keep unstaged edits out of the four version files. If you cancel a commit, review the generated staged changes before retrying. Documentation-only commits, dedicated test files, merges and isolated pkgrel changes leave the version alone. Run `python3 -B tools/test_commit_version.py` to test the hook in temporary repositories.
+
+For a deliberate minor release use the existing changeset workflow.
+
+```sh
+cargo xtask change minor "Describe the new functionality."
 cargo xtask status
 cargo xtask version
 ```
 
-Use `minor` for a new feature. The highest pending change determines the bump. On 0.x a breaking change also bumps the minor version. The version command consumes the pending files, updates Cargo.toml and Cargo.lock, writes the latest CHANGELOG.md entry in UTC, synchronizes pkgver and resets pkgrel to 1. For packaging-only changes, use `cargo xtask pkgrel` to increment the Arch revision independently.
+Stage the resulting metadata and source changes together. The hook validates an explicit version without bumping it again. On 0.x the changeset tool treats breaking changes as minor. Choose the first 1.0.0 milestone explicitly. For a packaging-only revision use `cargo xtask pkgrel` and commit just the PKGBUILD revision.
 
 Commit before compiling. About shows the package version, build channel, Git commit and UTC build date. Set SOURCE_DATE_EPOCH for reproducible dates. The CLI reports the same version and commit. The update checker compares semantic versions without the Arch suffix. A build with a separate RC or nightly version retains its channel version.
 
@@ -31,5 +41,5 @@ target/debug/omarke --version
 (cd packaging/linux && makepkg)
 ```
 
-For a stable release, preview the English notes with `python3 tools/release_notes.py v0.13.1`, substituting the new version. After review, tag the verified commit with the matching annotated tag, such as `v0.13.1`. Pushing that tag to GitHub triggers a workflow that validates the metadata and creates a draft release. Review the notes and attach the tested package before publishing. A packaging-only rebuild keeps the same semantic release tag.
-If the tag event was missed, run `gh workflow run release.yml -f tag=v0.13.1` with the existing tag. The workflow skips existing drafts and published releases.
+For a stable release, preview the English notes with `python3 tools/release_notes.py v0.13.6`, substituting the new version. After review, tag the verified commit with the matching annotated tag, such as `v0.13.6`. Pushing that tag to GitHub triggers a workflow that validates the metadata and creates a draft release. Review the notes and attach the tested package before publishing. A packaging-only rebuild keeps the same semantic release tag.
+If the tag event was missed, run `gh workflow run release.yml -f tag=v0.13.6` with the existing tag. The workflow skips existing drafts and published releases.

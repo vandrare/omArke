@@ -1,5 +1,46 @@
 # omArke
 
+## 0.13.6 (2026-12-15)
+
+### Highlights
+
+- Browse SMB shares and manage servers directly from the Network sidebar.
+- Use Linux desktop actions and open GNOME Disks for eligible USB storage.
+
+### Features
+
+- Track each functional update with a patch version and a dated summary in What's New.
+
+### Fixes
+
+- Format a USB volume or open the whole drive in GNOME Disks. Read-only installer filesystems on writable USB drives now qualify.
+- omArke checks that the same USB drive is still connected before opening Disks.
+
+## 0.13.5 (2026-12-15)
+
+### Fixes
+
+- Removed Windows-specific instructions from Linux settings and menus. Hid the protected system files setting on Linux.
+
+## 0.13.4 (2026-12-15)
+
+### Fixes
+
+- Removed Disk Cleanup from the Linux sidebar and restricted formatting to USB storage. File System no longer offers either action.
+
+## 0.13.3 (2026-12-15)
+
+### Features
+
+- Rename servers, manage connections and reconnect or disconnect shares from the Network sidebar.
+- Browse advertised, mounted and saved SMB servers. Enter a server address to list its shares.
+
+## 0.13.2 (2026-12-15)
+
+### Fixes
+
+- Retry a missing GitHub release draft using its existing tag without duplicating a draft or published release.
+
 ## 0.13.1 (2026-12-15)
 
 ### Fixes
