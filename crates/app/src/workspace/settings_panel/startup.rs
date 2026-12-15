@@ -131,6 +131,9 @@ pub(super) fn takeover(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElem
             }
         }),
     );
+    if !cfg!(windows) {
+        return unless_portable(row);
+    }
     unless_portable(icon_line(
         admin_line(row, on, cx),
         on && p.panel.direct_launch,

@@ -823,6 +823,7 @@ pub(super) static ROWS: &[Row] = &[
         files::show_protected,
     )
     .sub()
+    .when(|_| cfg!(windows))
     .words(&["system files"])
     .holds(on_off!(show_protected)),
     Row::new(
@@ -1312,7 +1313,7 @@ pub(super) static ROWS: &[Row] = &[
         "settings.expand_more_options",
         context_menu::expand_more,
     )
-    .words(&["more options", "show more options", "windows menu", "third party"])
+    .words(&["more options", "show more options", "file actions", "third party"])
     // Nothing to show in the menu while "More options" is hidden from it.
     .when(|p| !p.s.menu_hidden.iter().any(|k| k == "more_options"))
     .holds(on_off!(expand_more_options)),

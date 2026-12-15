@@ -555,6 +555,26 @@ mod tests {
         assert!(super::usb_format_device(root).is_none());
     }
 
+    /// Inspect the actual menu target without launching the disk utility.
+    #[test]
+    #[ignore = "requires OMARKE_TEST_USB pointing to a mounted USB volume"]
+    fn mounted_usb_menu_policy() {
+        let point = PathBuf::from(std::env::var_os("OMARKE_TEST_USB").unwrap());
+        let mounts = super::mounts::mounts();
+        let mount = super::mounts::mount_of(&mounts, &point).unwrap();
+        assert_eq!(point, mount.point);
+        let class = super::class_of(mount);
+        assert!(class.usb && !class.optical);
+        assert!(super::is_ejectable(&point));
+        let device = super::usb_format_device(&point);
+        if mount.options.iter().any(|option| option == "ro") {
+            assert!(device.is_none());
+        } else {
+            assert_eq!(device, Some(std::fs::canonicalize(&mount.source).unwrap()));
+        }
+        assert!(super::usb_format_device(Path::new("/")).is_none());
+    }
+
     fn drive(path: &str, id: &str) -> DriveInfo {
         DriveInfo {
             path: path.into(),

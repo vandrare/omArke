@@ -93,9 +93,10 @@ fn target(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> (usize, Option<
 }
 
 /// The pages' locale keys, in order.
-const PAGES: [&str; 11] = [
+const PAGES: [&str; 12] = [
     "settings.page_general",
     "settings.appearance",
+    "om.page",
     "settings.page_browsing",
     "settings.page_tabs_windows",
     "settings.page_sidebar_home",
@@ -126,7 +127,7 @@ fn spanish_and_english_find_the_same_setting(cx: &mut TestAppContext) {
     cx.run_until_parked();
     let shown = t!("settings.show_hidden").into_owned();
     assert_eq!(shown, "Mostrar elementos ocultos", "the UI is in Spanish");
-    let want = (2, shown.clone());
+    let want = (3, shown.clone());
 
     // Part of the Spanish name: the words after "show".
     let part: String = shown.chars().skip(8).collect();
@@ -153,7 +154,7 @@ fn spanish_and_english_find_the_same_setting(cx: &mut TestAppContext) {
 #[gpui::test]
 fn the_network_thumbnails_setting_is_found_by_nas_and_network_drive(cx: &mut TestAppContext) {
     let (_ws, cx) = settings_window(cx);
-    let want = (2, t!("settings.network_thumbnails").into_owned());
+    let want = (3, t!("settings.network_thumbnails").into_owned());
     for query in ["nas", "network drive", "smb", "share"] {
         let found = search(cx, query);
         assert!(found.contains(&want), "{query:?} finds it: {found:?}");
@@ -197,6 +198,7 @@ const START_MENU: &str = if cfg!(windows) {
 /// The rows that change only what Windows does: other systems don't show them, so their search
 /// doesn't find them either.
 const WINDOWS_ONLY: &[&str] = &[
+    "settings.show_protected",
     "settings.fast_copy",
     "settings.fast_recycle",
     "settings.win_e",
@@ -237,8 +239,9 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
                 "settings.layout",
             ],
         ),
+        (2, &["om.palette", "om.accent", "om.font"]),
         (
-            2,
+            3,
             &[
                 "settings.show_hidden",
                 "settings.hide_dotfiles",
@@ -267,7 +270,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
             ],
         ),
         (
-            3,
+            4,
             &[
                 "settings.tabs",
                 "settings.one_tab_per_folder",
@@ -278,7 +281,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
             ],
         ),
         (
-            4,
+            5,
             &[
                 "settings.sidebar_peek",
                 "settings.sidebar_follow",
@@ -286,7 +289,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
             ],
         ),
         (
-            5,
+            6,
             &[
                 "settings.drag_default",
                 "settings.fast_copy",
@@ -298,7 +301,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
             ],
         ),
         (
-            6,
+            7,
             &[
                 "settings.global_search",
                 "settings.search_default",
@@ -308,10 +311,10 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
                 "settings.search_history",
             ],
         ),
-        (7, &["openwith.title"]),
-        (8, &["settings.shortcuts"]),
+        (8, &["openwith.title"]),
+        (9, &["settings.shortcuts"]),
         (
-            9,
+            10,
             &[
                 "settings.takeover",
                 "settings.win_e",
@@ -321,7 +324,7 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
             ],
         ),
         (
-            10,
+            11,
             &[
                 "settings.settings_file",
                 "whats_new.link",
@@ -362,7 +365,7 @@ fn a_row_is_found_by_its_extra_words(cx: &mut TestAppContext) {
     let found = search(cx, "quicklook");
     assert_eq!(
         found,
-        [(9, t!("settings.external_preview").into_owned())],
+        [(10, t!("settings.external_preview").into_owned())],
         "{found:?}"
     );
 }
@@ -376,7 +379,7 @@ fn enter_shows_the_page_and_lights_the_setting(cx: &mut TestAppContext) {
     // The last row of the longest page.
     let title = t!("settings.details_tree").into_owned();
     let found = search(cx, &title.to_lowercase());
-    assert_eq!(found.first(), Some(&(2, title.clone())), "{found:?}");
+    assert_eq!(found.first(), Some(&(3, title.clone())), "{found:?}");
     assert!(cx.debug_bounds("settings-search-results").is_some());
     assert!(cx.debug_bounds("settings-search-target").is_none());
 
@@ -384,7 +387,7 @@ fn enter_shows_the_page_and_lights_the_setting(cx: &mut TestAppContext) {
     settle(cx);
     assert_eq!(
         target(&ws, cx),
-        (2, Some(title)),
+        (3, Some(title)),
         "Browsing, with the row lit"
     );
     assert_eq!(typed(cx), "", "the box empties");
@@ -467,7 +470,7 @@ fn a_category_ends_the_search(cx: &mut TestAppContext) {
     settle(cx);
     assert_eq!(typed(cx), "");
     assert!(cx.debug_bounds("settings-search-results").is_none());
-    assert_eq!(target(&ws, cx), (2, None), "the Browsing page is shown");
+    assert_eq!(target(&ws, cx), (3, None), "the Browsing page is shown");
 }
 
 /// What a drag with no key does is found by its name, on the File operations page.
@@ -476,12 +479,12 @@ fn the_drag_default_setting_is_found(cx: &mut TestAppContext) {
     let (ws, cx) = settings_window(cx);
     let title = t!("settings.drag_default").into_owned();
     let found = search(cx, &title.to_lowercase());
-    assert_eq!(found.first(), Some(&(5, title.clone())), "{found:?}");
+    assert_eq!(found.first(), Some(&(6, title.clone())), "{found:?}");
     cx.simulate_keystrokes("enter");
     settle(cx);
     assert_eq!(
         target(&ws, cx),
-        (5, Some(title)),
+        (6, Some(title)),
         "File operations, with the row lit"
     );
 }

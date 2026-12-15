@@ -667,7 +667,7 @@ settings.context_menu:
   ko: "바로 가기 메뉴"
   th: "เมนูบริบท"
 menupref.pinned_title:
-  en: Pinned Windows commands
+  en: "Pinned commands"
   de: Angeheftete Windows-Befehle
   es: Comandos de Windows anclados
   pt-BR: Comandos do Windows fixados
@@ -777,7 +777,7 @@ menupref.blank:
   ko: "폴더의 빈 공간에서"
   th: "บนพื้นที่ว่างในโฟลเดอร์"
 menupref.more_note:
-  en: "The original Windows menu"
+  en: "Additional actions from installed applications and scripts"
   de: Das ursprüngliche Windows-Menü
   es: El menú original de Windows
   pt-BR: O menu original do Windows
@@ -1427,7 +1427,7 @@ settings.last_tab_home:
   ko: "홈 열기"
   th: "เปิดหน้าแรก"
 settings.portable:
-  en: "Portable mode: everything stays in the data folder next to arke.exe, so the options that would write to Windows (Start menu, startup, folder handling, the search service) are off."
+  en: "Portable mode keeps settings in the data folder beside the application. Desktop integration options are disabled."
   de: "Portabler Modus: Alles bleibt im Ordner data neben arke.exe, daher sind die Optionen, die in Windows schreiben würden (Startmenü, Autostart, Ordnerübernahme, Suchdienst), aus."
   es: "Modo portátil: todo queda en la carpeta data junto a arke.exe, así que las opciones que escribirían en Windows (menú Inicio, inicio automático, gestión de carpetas, servicio de búsqueda) están desactivadas."
   pt-BR: "Modo portátil: tudo fica na pasta data ao lado do arke.exe, então as opções que gravariam no Windows (menu Iniciar, inicialização, tratamento de pastas, serviço de pesquisa) estão desativadas."
@@ -2177,7 +2177,7 @@ settings.kb_sizes:
   ko: "크기를 항상 KB로 표시"
   th: "แสดงขนาดเป็น KB เสมอ"
 settings.kb_sizes_desc:
-  en: "In the Size column, like File Explorer"
+  en: "Display file sizes in kilobytes in the Size column"
   de: In der Spalte „Größe“, wie im Datei-Explorer
   es: En la columna Tamaño, como en el Explorador de archivos
   pt-BR: Na coluna Tamanho, como no Explorador de Arquivos
@@ -3253,7 +3253,7 @@ settings.expand_more_options:
   ko: "'추가 옵션' 항목을 메뉴에 바로 표시"
   th: "แสดงตัวเลือกเพิ่มเติมในเมนูเลย"
 settings.expand_more_options_desc:
-  en: Items from Windows and other programs go under a line in the main menu, filled in as they are read
+  en: "Show additional actions from installed applications below the main commands"
   de: Einträge von Windows und anderen Programmen stehen unter einer Linie im Hauptmenü und kommen nach dem Lesen dazu
   es: Los elementos de Windows y de otros programas van bajo una línea del menú principal y aparecen al leerse
   pt-BR: Os itens do Windows e de outros programas ficam sob uma linha no menu principal e entram quando são lidos
@@ -3283,7 +3283,7 @@ settings.copy_path_style_desc:
   ko: "'경로 복사'와 Ctrl+Shift+C가 클립보드에 경로를 쓰는 형식"
   th: "วิธีที่คัดลอกเป็นพาธ และ Ctrl+Shift+C เขียนพาธลงในคลิปบอร์ด"
 settings.copy_path_quoted:
-  en: In quotes (C:\a\b)
+  en: "In quotes"
   de: In Anführungszeichen (C:\a\b)
   es: Entre comillas (C:\a\b)
   pt-BR: Entre aspas (C:\a\b)
@@ -3293,7 +3293,7 @@ settings.copy_path_quoted:
   ko: "따옴표 포함 (C:\\a\\b)"
   th: "ในเครื่องหมายคำพูด (C:\\a\\b)"
 settings.copy_path_plain:
-  en: Plain (C:\a\b)
+  en: "Plain text"
   de: Ohne Anführungszeichen (C:\a\b)
   es: Sin comillas (C:\a\b)
   pt-BR: Sem aspas (C:\a\b)
@@ -3303,7 +3303,7 @@ settings.copy_path_plain:
   ko: "따옴표 없음 (C:\\a\\b)"
   th: "แบบธรรมดา (C:\\a\\b)"
 settings.copy_path_slash:
-  en: With / (C:/a/b)
+  en: "Replace backslashes with forward slashes"
   de: Mit / (C:/a/b)
   es: Con / (C:/a/b)
   pt-BR: Com / (C:/a/b)
@@ -4218,7 +4218,7 @@ settings.reset_all_title_other:
   ko: "설정 %{count}개를 기본값으로 되돌리시겠습니까?"
   th: "รีเซ็ต %{count} การตั้งค่าเป็นค่าเริ่มต้นไหม"
 settings.reset_all_message:
-  en: "Appearance, browsing, tabs and the other settings go back to their defaults. Your favorites, context menu, keyboard shortcuts, the folders left out of search and how omArke works with Windows (opening folders, Win+E, the Start menu, starting at sign-in, running in the background) stay as they are."
+  en: "Reset appearance, browsing, tabs and other preferences to their defaults? Your favorites, context menu, keyboard shortcuts, search exclusions and desktop integration settings will stay as they are."
   de: "Darstellung, Durchsuchen, Registerkarten und die übrigen Einstellungen werden zurückgesetzt. Favoriten, Kontextmenü, Tastenkombinationen, die von der Suche ausgeschlossenen Ordner und die Einbindung in Windows (Ordner öffnen, Win+E, Startmenü, Start bei der Anmeldung, Ausführung im Hintergrund) bleiben, wie sie sind."
   es: "La apariencia, la exploración, las pestañas y los demás ajustes vuelven a sus valores predeterminados. Sus favoritos, el menú contextual, los métodos abreviados, las carpetas excluidas de la búsqueda y la integración con Windows (abrir carpetas, Win+E, el menú Inicio, iniciar al iniciar sesión, ejecutarse en segundo plano) no cambian."
   pt-BR: "Aparência, navegação, guias e as demais configurações voltam ao padrão. Seus favoritos, o menu de contexto, os atalhos de teclado, as pastas excluídas da pesquisa e a integração com o Windows (abrir pastas, Win+E, menu Iniciar, iniciar ao entrar, executar em segundo plano) continuam como estão."

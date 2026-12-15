@@ -536,7 +536,7 @@ fn icon_note_shown(cx: &mut TestAppContext, forced: bool) -> (bool, bool) {
 /// setting says so, but only while it is on.
 #[gpui::test]
 fn taskbar_icon_note_shows_only_with_direct_launch(cx: &mut TestAppContext) {
-    assert_eq!(icon_note_shown(cx, true), (false, true));
+    assert_eq!(icon_note_shown(cx, true), (false, cfg!(windows)));
 }
 
 /// #1281: on a PC without direct launch there is nothing to say.

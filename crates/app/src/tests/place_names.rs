@@ -558,6 +558,33 @@ fn copy_path_in_the_sidebar_follows_the_setting(cx: &mut TestAppContext) {
     }
 }
 
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn file_system_menu_excludes_format_and_cleanup(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/", Vec::new());
+    let shell = Arc::new(FakeShell::default());
+    shell.extra_places.lock().push(Place {
+        label: "File System".into(),
+        path: PathBuf::from("/"),
+        kind: PlaceKind::Drive {
+            remote: false,
+            space: None,
+        },
+    });
+    let (ws, cx) = setup_workspace_with(cx, fs, shell, "/");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load root", |v| {
+        loaded("/")(v) && v.places.iter().any(|p| p.label == "File System")
+    });
+    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(900.)));
+    refresh(cx);
+    let menu = row_menu(cx, "File System");
+    assert!(menu.contains(&t!("menu.copy_path").to_string()));
+    assert!(!menu.contains(&t!("menu.format_drive").to_string()));
+    assert!(!menu.contains(&t!("menu.disk_cleanup").to_string()));
+}
+
 /// A local drive's menu has the drive things (copy path, Terminal, File Explorer, Format, Disk
 /// Cleanup, Properties); the drive Windows runs from can't be formatted; a folder has the folder
 /// things too, but none of a drive's own.

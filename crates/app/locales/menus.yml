@@ -188,7 +188,7 @@ openwith.title:
   ko: "연결 프로그램"
   th: "เปิดด้วย"
 openwith.placeholder:
-  en: Path to a program (.exe) to add
+  en: "Path to an executable"
   de: Pfad zu einem Programm (.exe) zum Hinzufügen
   es: Ruta de un programa (.exe) para agregar
   pt-BR: Caminho de um programa (.exe) para adicionar
@@ -972,7 +972,7 @@ menu.load_failed:
   ko: "읽을 수 없습니다: %{error}"
   th: "อ่านไม่สำเร็จ: %{error}"
 menu.thread_start_failed:
-  en: "Couldn't load the Windows menu"
+  en: "Couldn't load additional menu actions"
   de: Windows-Menü konnte nicht geladen werden
   es: No se pudo cargar el menú de Windows
   pt-BR: Não foi possível carregar o menu do Windows
@@ -982,7 +982,7 @@ menu.thread_start_failed:
   ko: "Windows 메뉴를 불러올 수 없습니다"
   th: "โหลดเมนู Windows ไม่สำเร็จ"
 menu.thread_gone:
-  en: "The Windows menu closed"
+  en: "The additional menu closed"
   de: Das Windows-Menü wurde geschlossen
   es: El menú de Windows se cerró
   pt-BR: O menu do Windows foi fechado
@@ -992,7 +992,7 @@ menu.thread_gone:
   ko: "Windows 메뉴가 닫혔습니다"
   th: "เมนู Windows ปิดไปแล้ว"
 menu.thread_no_reply:
-  en: "The Windows menu isn't responding"
+  en: "The additional menu isn’t responding"
   de: Das Windows-Menü reagiert nicht
   es: El menú de Windows no responde
   pt-BR: O menu do Windows não está respondendo
