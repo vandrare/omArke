@@ -11,6 +11,36 @@ resolve = bridge["resolve"]
 
 
 class ShareTests(unittest.TestCase):
+    def test_known_servers(self):
+        with patch.dict(bridge["known_servers"].__globals__,
+                        volumes=lambda: {"smb://user@NAS/temp": "/mnt", "sftp://host": "/other"},
+                        update_saved=lambda: {1: "smb://nas/docs", 2: "smb://backup/docs"}):
+            self.assertEqual(bridge["known_servers"](), {"smb://nas/", "smb://backup/"})
+
+    def test_discovery(self):
+        def listing(server, targets):
+            entries = []
+            for target in targets:
+                entry = Mock()
+                entry.get_attribute_string.return_value = target
+                entries.append(entry)
+            children = Mock()
+            children.__iter__ = Mock(return_value=iter(entries))
+            with patch.dict(bridge["discover"].__globals__, Gio=Mock(), known_servers=set) as env:
+                folder = env["Gio"].File.new_for_uri.return_value
+                folder.enumerate_children.return_value = children
+                return bridge["main"]("discover", server)
+
+        self.assertEqual(listing("", ["smb://NAS", "smb://nas/", "sftp://nas",
+                                     "smb://user:pass@nas/", "file:///tmp", None]), ["smb://nas/"])
+        self.assertEqual(listing("smb://nas/", ["smb://nas/My Files", "smb://NAS/my%20files",
+                                               "smb://nas/IPC$", "smb://elsewhere/docs",
+                                               "smb://nas/docs%2Fsub", "smb://nas/%2e%2e"]),
+                         ["smb://nas/My%20Files"])
+        self.assertEqual(listing("", []), [])
+        with self.assertRaises(ValueError):
+            bridge["discover"]("smb://nas/docs")
+
     def test_matching(self):
         live = {"smb://nas/temp": "/mnt/files"}
         self.assertEqual(resolve(normalize("smb://NAS/Temp/My Files"), live), "/mnt/files/My Files")

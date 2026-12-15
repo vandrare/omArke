@@ -56,7 +56,8 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::RenamePlace(_) | A::RenameFavorite(_) | A::RenameTab(_) => Icon::Rename,
         A::Codex(_) | A::OpenTerminal(_) => Icon::Terminal,
         A::FolderColor(_) => Icon::Theme,
-        A::Shares => Icon::NetDrive,
+        A::Shares | A::ManageServer(_) | A::ReconnectShare(_) => Icon::NetDrive,
+        A::RenameServer(_) => Icon::Rename,
         A::OpenInExplorer(_) => Icon::Explorer,
         A::CopyPath(_) => Icon::CopyPath,
         A::CopyItem(_) | A::ShelfToHere { is_move: false } => Icon::Copy,
@@ -128,7 +129,12 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::ToggleSearchNetwork(_) => "search_net",
         A::ForgetShare(_) | A::ForgetRemote(_) => "forget",
         A::RequireSecure(_) => "secure",
-        A::Codex(_) | A::Shares | A::FolderColor(_) => return None,
+        A::Codex(_)
+        | A::Shares
+        | A::ManageServer(_)
+        | A::RenameServer(_)
+        | A::ReconnectShare(_)
+        | A::FolderColor(_) => return None,
         A::OpenTerminal(_) => "terminal",
         A::OpenInExplorer(_) => "open_explorer",
         A::CopyPath(_) => "copy_path",
@@ -229,6 +235,9 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         A::Codex(_)
         | A::FolderColor(_)
         | A::Shares
+        | A::ManageServer(_)
+        | A::RenameServer(_)
+        | A::ReconnectShare(_)
         | A::OpenTerminal(_)
         | A::OpenInExplorer(_)
         | A::CopyItem(_)

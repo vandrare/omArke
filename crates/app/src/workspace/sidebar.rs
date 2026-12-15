@@ -199,6 +199,9 @@ pub(super) enum SidebarAction {
     Codex(PathBuf),
     FolderColor(PathBuf),
     Shares,
+    RenameServer(String),
+    ManageServer(String),
+    ReconnectShare(String),
     OpenInExplorer(PathBuf),
     /// Windows' Format dialog for a drive.
     FormatDrive(PathBuf),

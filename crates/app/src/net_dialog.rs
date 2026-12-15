@@ -96,6 +96,11 @@ struct PendingKey {
 pub(crate) struct NetDialog {
     shares: Vec<crate::assets::Share>,
     naming: Option<String>,
+    managed_server: Option<String>,
+    nearby: Vec<String>,
+    discovery_id: u64,
+    discovering: bool,
+    discovery_message: String,
     kind: NetDialogKind,
     shell: Arc<dyn Shell>,
     remotes: Arc<Remotes>,
@@ -215,6 +220,11 @@ impl NetDialog {
         let mut dialog = Self {
             shares: vec![],
             naming: None,
+            managed_server: None,
+            nearby: vec![],
+            discovery_id: 0,
+            discovering: false,
+            discovery_message: String::new(),
             kind,
             shell,
             remotes,
@@ -241,6 +251,7 @@ impl NetDialog {
         };
         if dialog.linux_map() {
             dialog.share_action("list", String::new(), cx);
+            dialog.discover(String::new(), cx);
         }
         dialog
     }
@@ -450,6 +461,75 @@ impl NetDialog {
         .detach();
     }
 
+    pub(crate) fn manage_server(
+        &mut self,
+        server: String,
+        rename: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if rename {
+            self.name_server(server, window, cx);
+        } else {
+            self.managed_server = Some(server);
+            cx.notify();
+        }
+    }
+
+    fn name_server(&mut self, server: String, window: &mut Window, cx: &mut Context<Self>) {
+        let name = crate::settings::SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .server_names
+            .get(&server)
+            .cloned()
+            .unwrap_or_default();
+        self.naming = Some(server);
+        self.host.update(cx, |input, cx| input.set_text(name, cx));
+        window.focus(&self.host.focus_handle(cx), cx);
+        cx.notify();
+    }
+
+    fn discover(&mut self, server: String, cx: &mut Context<Self>) {
+        self.discovery_id += 1;
+        let id = self.discovery_id;
+        self.discovering = true;
+        self.nearby.clear();
+        self.discovery_message = if server.is_empty() {
+            "Looking for SMB servers…".into()
+        } else {
+            format!("Looking for shares on {server}…")
+        };
+        cx.notify();
+        let (tx, rx) = flume::bounded(1);
+        crate::explorer::spawn_thread("network-discovery", move || {
+            let result = crate::assets::share_request("discover", &server)
+                .and_then(|data| Ok(serde_json::from_slice::<Vec<String>>(&data)?));
+            let _ = tx.send(result);
+        });
+        cx.spawn(async move |this, cx| {
+            let result = rx.recv_async().await;
+            let _ = this.update(cx, |this, cx| {
+                if id != this.discovery_id {
+                    return;
+                }
+                this.discovering = false;
+                this.discovery_message = match result {
+                    Ok(Ok(rows)) if rows.is_empty() => {
+                        "No SMB locations advertised. Enter an address above.".into()
+                    }
+                    Ok(Ok(rows)) => {
+                        this.nearby = rows;
+                        "SMB locations".into()
+                    }
+                    _ => "SMB browsing unavailable. Enter an address above.".into(),
+                };
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     fn apply_name(&mut self, cx: &mut Context<Self>) {
         let Some(server) = self.naming.take() else {
             return;
@@ -476,9 +556,52 @@ impl NetDialog {
             .id("network-shares")
             .max_h_56()
             .overflow_y_scroll()
+            .when(self.managed_server.is_none(), |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .gap_2()
+                        .child(self.discovery_message.clone())
+                        .when(!self.discovering, |d| {
+                            d.child(
+                                Link::new("refresh-network", "Find servers")
+                                    .key_stop()
+                                    .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
+                                        this.discover(String::new(), cx)
+                                    })),
+                            )
+                        }),
+                )
+                .children(
+                    self.nearby
+                        .iter()
+                        .enumerate()
+                        .map(|(i, uri)| {
+                            let target = uri.clone();
+                            div().child(Link::new(("nearby", i), uri.clone()).key_stop().on_click(
+                                cx.listener(move |this, _: &ClickEvent, window, cx| {
+                                    if target.ends_with('/') {
+                                        this.discover(target.clone(), cx);
+                                    } else {
+                                        this.folder.update(cx, |input, cx| {
+                                            input.set_text(target.clone(), cx)
+                                        });
+                                        window.focus(&this.folder.focus_handle(cx), cx);
+                                    }
+                                }),
+                            ))
+                        })
+                        .collect::<Vec<_>>(),
+                )
+            })
             .children(
                 self.shares
                     .iter()
+                    .filter(|row| {
+                        self.managed_server
+                            .as_ref()
+                            .is_none_or(|server| server == &row.server)
+                    })
                     .enumerate()
                     .map(|(i, row)| {
                         let uri = &row.uri;
@@ -519,25 +642,11 @@ impl NetDialog {
                                                     .key_stop()
                                                     .on_click(cx.listener(
                                                         move |this, _: &ClickEvent, window, cx| {
-                                                            let name =
-                                                            crate::settings::SettingsStore::global(
-                                                                cx,
-                                                            )
-                                                            .read(cx)
-                                                            .settings
-                                                            .server_names
-                                                            .get(&server)
-                                                            .cloned()
-                                                            .unwrap_or_default();
-                                                            this.naming = Some(server.clone());
-                                                            this.host.update(cx, |input, cx| {
-                                                                input.set_text(name, cx)
-                                                            });
-                                                            window.focus(
-                                                                &this.host.focus_handle(cx),
+                                                            this.name_server(
+                                                                server.clone(),
+                                                                window,
                                                                 cx,
                                                             );
-                                                            cx.notify();
                                                         },
                                                     )),
                                             )
@@ -610,6 +719,16 @@ impl NetDialog {
         }
         if self.linux_map() {
             let uri = self.folder.read(cx).committed_text().trim().to_owned();
+            if let Some(host) = uri.trim_end_matches('/').strip_prefix("smb://")
+                && !host.is_empty()
+                && !host.contains('/')
+                && !host.contains('@')
+            {
+                self.error = None;
+                self.managed_server = None;
+                self.discover(uri, cx);
+                return;
+            }
             self.share_action(if self.remember { "save" } else { "connect" }, uri, cx);
             return;
         }
@@ -1371,8 +1490,11 @@ impl Render for NetDialog {
             )
         } else if linux {
             (
-                "Connect to Server".to_string(),
-                "Enter an SMB, SFTP, NFS or DAVS address. Use the system prompt to sign in."
+                self.managed_server.as_ref().map_or_else(
+                    || "Connect to Server".to_string(),
+                    |server| format!("Manage {server}"),
+                ),
+                "Browse smb://server or connect using an SMB, SFTP, NFS or DAVS address."
                     .to_string(),
                 "Connect".to_string(),
             )

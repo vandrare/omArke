@@ -98,6 +98,7 @@ impl Workspace {
         // Before the action, which may put the keyboard somewhere.
         self.close_sub_menu(window, cx);
         self.menu = None;
+        let rename_server = matches!(action, SidebarAction::RenameServer(_));
         match action {
             // Its row opens a submenu (`submenu.rs`).
             SidebarAction::MoreOptions(_) => {}
@@ -277,6 +278,20 @@ impl Workspace {
                         cx,
                     );
                 });
+            }
+            SidebarAction::ReconnectShare(uri) => self.connect_server(&uri, window, cx),
+            SidebarAction::ManageServer(server) | SidebarAction::RenameServer(server) => {
+                self.open_net_dialog(
+                    crate::net_dialog::NetDialogKind::Map { letters: vec![] },
+                    None,
+                    window,
+                    cx,
+                );
+                if let Some(slot) = self.dialogs.net() {
+                    slot.update(cx, |dialog, cx| {
+                        dialog.manage_server(server, rename_server, window, cx)
+                    });
+                }
             }
             SidebarAction::MapDrive | SidebarAction::Shares => {
                 if cfg!(target_os = "linux") {

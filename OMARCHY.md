@@ -14,6 +14,10 @@ Press F4 to open or hide a tmux shell in the current folder. It retains its work
 
 Open **Network → +** or **Settings → Network shares → Manage** to connect to a server. Enter an address such as `smb://server/Team Files` in the dialog or the path bar. The dialog also supports SFTP, NFS and secure WebDAV (`davs://`) when the corresponding GVFS backend is installed. Install `gvfs-smb` for SMB.
 
+The dialog lists SMB servers advertised by the desktop alongside saved and mounted servers. Select a server to browse its shares, or enter `smb://server` and click **Connect**. Select a share to fill in the address, then click **Connect**. If the server restricts browsing, enter the full share address directly.
+
+Right-click a server heading in Network to rename it, manage saved connections, reconnect a saved share or disconnect a mounted share. System-managed mounts must be unmounted outside omArke.
+
 Mounted shares appear under their server in the sidebar. The dialog shows free space when available. **Save** keeps addresses in `$XDG_CONFIG_HOME/omarke/shares.json` (normally `~/.config/omarke/shares.json`). Use the desktop authentication prompt for passwords and keyring options. **Forget** removes the bookmark and leaves the mount alone. Right-click a GVFS share to unmount it. System-managed mounts remain under system control.
 
 Use **Name server** to customize the sidebar heading. Apply a blank name to restore the address. Click the heading to collapse or expand the group. omArke remembers both choices. A filled dot indicates a mounted server. Offline bookmarks have hollow circles. Click one to reconnect. Space bars use the same units as the file list. Mount status does not guarantee a server is responding.

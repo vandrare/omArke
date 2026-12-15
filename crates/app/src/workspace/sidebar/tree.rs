@@ -850,9 +850,41 @@ impl Sidebar {
                 ("Partial", theme::text_muted())
             };
             let key = server.to_string();
+            let mut items: Vec<super::SidebarRow> = vec![
+                (
+                    "Rename server…".into(),
+                    SidebarAction::RenameServer(key.clone()),
+                ),
+                (
+                    "Manage connections…".into(),
+                    SidebarAction::ManageServer(key.clone()),
+                ),
+            ];
+            for row in &offline {
+                items.push((
+                    format!("Reconnect {}", row.uri).into(),
+                    SidebarAction::ReconnectShare(row.uri.clone()),
+                ));
+            }
+            for (name, place) in &shares {
+                items.push((
+                    format!("Disconnect {name}").into(),
+                    SidebarAction::DisconnectDrive(place.path.clone()),
+                ));
+            }
             out.push(
                 div()
                     .id(SharedString::from(format!("server-{server}")))
+                    .on_mouse_down(
+                        MouseButton::Right,
+                        cx.listener(move |_, e: &MouseDownEvent, _, cx| {
+                            cx.stop_propagation();
+                            cx.emit(SidebarEvent::OpenMenu {
+                                position: e.position,
+                                items: items.clone(),
+                            });
+                        }),
+                    )
                     .cursor_pointer()
                     .px_3()
                     .py_1()

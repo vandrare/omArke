@@ -168,7 +168,82 @@ def restore(uri):
         operation(Gio.File.new_for_uri(uri), silent=True)
 
 
+def smb_location(value):
+    """Accept a plain SMB host or a single share, never credentials or nested paths."""
+    url = urlsplit(value)
+    host = url.hostname
+    if (url.scheme != "smb" or not host or url.username is not None
+            or url.query or url.fragment or url.port is not None
+            or not re.fullmatch(r"[\w.:-]+", host) or host in (".", "..")
+            or any(ord(c) < 32 for c in value)):
+        raise ValueError("Invalid SMB location")
+    root = f"smb://[{host}]/" if ":" in host else f"smb://{host}/"
+    name = unquote(url.path.strip("/"), errors="strict")
+    if not name:
+        return root
+    if "/" in name or "\\" in name or name.endswith("$"):
+        raise ValueError("Invalid or hidden share")
+    return normalize(root + quote(name))
+
+
+def discover(server):
+    root = smb_location(server) if server else "network:///"
+    if not root.endswith("/"):
+        raise ValueError("Expected an SMB server")
+    folder = Gio.File.new_for_uri(root)
+    attrs = "standard::name,standard::target-uri"
+    try:
+        children = folder.enumerate_children(attrs, Gio.FileQueryInfoFlags.NONE, None)
+    except GLib.Error as error:
+        if not error.matches(Gio.io_error_quark(), Gio.IOErrorEnum.NOT_MOUNTED):
+            raise
+        operation(folder, silent=True)
+        children = folder.enumerate_children(attrs, Gio.FileQueryInfoFlags.NONE, None)
+    found = {}
+    try:
+        for info in children:
+            uri = info.get_attribute_string("standard::target-uri")
+            if not uri and server:
+                uri = root + quote(info.get_name(), safe="")
+            if not uri:
+                continue
+            try:
+                address = smb_location(uri)
+            except ValueError:
+                continue
+            if server and (not address.startswith(root) or address == root):
+                continue
+            found.setdefault(key(address), address)
+            if len(found) >= 128:
+                break
+    finally:
+        children.close(None)
+    return sorted(found.values(), key=str.casefold)
+
+
+def known_servers():
+    hosts = set()
+    for uri in [*volumes(), *update_saved().values()]:
+        url = urlsplit(uri)
+        if url.scheme == "smb" and url.port is None:
+            try:
+                hosts.add(smb_location("smb://" + url.netloc.rsplit("@", 1)[-1]))
+            except ValueError:
+                continue
+    return hosts
+
+
 def main(action, value):
+    if action == "discover":
+        if value:
+            return discover(value)
+        hosts = known_servers()
+        try:
+            hosts.update(discover(""))
+        except GLib.Error:
+            if not hosts:
+                raise
+        return sorted(hosts, key=str.casefold)
     if action == "restore":
         return restore(normalize(value))
     if action == "uri":
@@ -252,7 +327,7 @@ if __name__ == "__main__":
     try:
         result = main(sys.argv[1], sys.stdin.read())
         # A resident pre-upgrade window still expects the original three-column list.
-        if isinstance(result, list) and "--details" not in sys.argv[2:]:
+        if sys.argv[1] != "discover" and isinstance(result, list) and "--details" not in sys.argv[2:]:
             result = [[row["uri"], row["state"], row["saved"]] for row in result]
         print(json.dumps(result))
     except (GLib.Error, OSError, ValueError) as error:
