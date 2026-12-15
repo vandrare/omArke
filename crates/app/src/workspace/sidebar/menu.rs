@@ -495,8 +495,17 @@ impl Workspace {
                     SidebarAction::EjectDrive(place.clone()),
                 ));
             }
-            // A disc can't be formatted or cleaned up here: File Explorer doesn't offer either.
-            if drive && !view.services.shell.is_optical(path) {
+            #[cfg(target_os = "linux")]
+            if drive
+                && Path::new("/usr/bin/gnome-disks").is_file()
+                && arke_platform::linux::udisks::usb_format_device(path).is_some()
+            {
+                items.push(row(
+                    t!("menu.format_drive"),
+                    SidebarAction::FormatDrive(place.clone()),
+                ));
+            }
+            if cfg!(windows) && drive && !view.services.shell.is_optical(path) {
                 if !is_system_drive(path) {
                     items.push(row(
                         t!("menu.format_drive"),

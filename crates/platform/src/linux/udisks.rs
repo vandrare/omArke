@@ -482,6 +482,28 @@ fn class_at(root: &Path) -> Option<Class> {
     (!mount.is_network()).then(|| class_of(mount))
 }
 
+fn format_candidate(root: &Path, point: &Path, class: Class) -> bool {
+    root == point && root != Path::new("/") && class.usb && !class.optical
+}
+
+/// Resolve only the selected USB mount, never a parent filesystem or a whole
+/// disk inferred from a partition. Repeat this lookup when activating the row.
+pub fn usb_format_device(root: &Path) -> Option<PathBuf> {
+    use std::os::unix::fs::FileTypeExt as _;
+    let all = mounts::mounts();
+    let mount = mounts::mount_of(&all, root)?;
+    if mount.is_network()
+        || !mount.source.starts_with("/dev/")
+        || mount.options.iter().any(|option| option == "ro")
+        || !format_candidate(root, &mount.point, class_of(mount))
+    {
+        return None;
+    }
+    let device = std::fs::canonicalize(&mount.source).ok()?;
+    let metadata = std::fs::metadata(&device).ok()?;
+    metadata.file_type().is_block_device().then_some(device)
+}
+
 /// Whether the folder at `root` is on a drive that can be taken out: a stick or a card (the
 /// kernel's removable flag), an external USB disk, or an optical drive. Reads `/sys`, no bus.
 pub fn is_ejectable(root: &Path) -> bool {
@@ -500,6 +522,38 @@ mod tests {
     use super::{Action, Block, DriveInfo, Model, Plan, is_optical_name};
     use crate::disc::DiscMedia;
     use crate::error::EjectError;
+
+    #[test]
+    fn format_only_exact_non_root_usb_mounts() {
+        use super::{Class, format_candidate};
+        let usb = Class {
+            usb: true,
+            ..Class::default()
+        };
+        let point = Path::new("/run/media/user/drive");
+        let root = Path::new("/");
+        assert!(format_candidate(point, point, usb));
+        assert!(!format_candidate(root, root, usb));
+        assert!(!format_candidate(point, root, usb));
+        assert!(!format_candidate(point, point, Class::default()));
+        assert!(!format_candidate(
+            point,
+            point,
+            Class {
+                removable: true,
+                ..Class::default()
+            }
+        ));
+        assert!(!format_candidate(
+            point,
+            point,
+            Class {
+                optical: true,
+                ..usb
+            }
+        ));
+        assert!(super::usb_format_device(root).is_none());
+    }
 
     fn drive(path: &str, id: &str) -> DriveInfo {
         DriveInfo {

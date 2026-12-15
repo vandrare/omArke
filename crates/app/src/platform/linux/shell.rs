@@ -1165,6 +1165,22 @@ impl Shell for SystemShell {
         arke_platform::linux::udisks::drive_key(path).unwrap_or_default()
     }
 
+    fn format_drive(&self, root: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
+        let device =
+            arke_platform::linux::udisks::usb_format_device(root).ok_or(ShellError::Unsupported)?;
+        // GNOME Disks owns the interactive format dialog and final confirmation.
+        launch(
+            &[
+                "/usr/bin/gnome-disks".into(),
+                "--block-device".into(),
+                device.into_os_string(),
+                "--format-device".into(),
+            ],
+            None,
+            &[],
+        )
+    }
+
     fn is_ejectable(&self, root: &Path) -> bool {
         arke_platform::linux::udisks::is_ejectable(root)
     }
