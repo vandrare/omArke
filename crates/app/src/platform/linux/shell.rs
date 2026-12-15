@@ -500,6 +500,34 @@ fn shell_entries(
         .collect()
 }
 
+impl SystemShell {
+    pub(crate) fn usb_disks_dialog(
+        targets: &arke_platform::linux::udisks::UsbTargets,
+        whole: bool,
+    ) -> Result<(), ShellError> {
+        if arke_platform::linux::udisks::usb_format_device(&targets.mount).as_ref() != Some(targets)
+        {
+            return Err(ShellError::Unsupported);
+        }
+        let device = if whole {
+            &targets.drive
+        } else {
+            &targets.volume
+        };
+        let mut args = vec![
+            "/usr/bin/gnome-disks".into(),
+            "--block-device".into(),
+            device.as_os_str().to_owned(),
+        ];
+        // --format-device is the volume dialog. For the disk, select it and
+        // let the user explicitly choose Format Disk in GNOME Disks.
+        if !whole {
+            args.push("--format-device".into());
+        }
+        launch(&args, None, &[])
+    }
+}
+
 impl Shell for SystemShell {
     fn format_time(&self, time: SystemTime) -> String {
         local(time).map_or_default(|t| {
@@ -1163,22 +1191,6 @@ impl Shell for SystemShell {
     /// The drive's name from UDisks2, so two partitions of one disk queue together.
     fn drive_key(&self, path: &Path) -> String {
         arke_platform::linux::udisks::drive_key(path).unwrap_or_default()
-    }
-
-    fn format_drive(&self, root: &Path, _owner: Option<WindowRef>) -> Result<(), ShellError> {
-        let device =
-            arke_platform::linux::udisks::usb_format_device(root).ok_or(ShellError::Unsupported)?;
-        // GNOME Disks owns the interactive format dialog and final confirmation.
-        launch(
-            &[
-                "/usr/bin/gnome-disks".into(),
-                "--block-device".into(),
-                device.into_os_string(),
-                "--format-device".into(),
-            ],
-            None,
-            &[],
-        )
     }
 
     fn is_ejectable(&self, root: &Path) -> bool {

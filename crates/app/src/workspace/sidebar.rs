@@ -205,6 +205,11 @@ pub(super) enum SidebarAction {
     OpenInExplorer(PathBuf),
     /// Windows' Format dialog for a drive.
     FormatDrive(PathBuf),
+    #[cfg(target_os = "linux")]
+    FormatUsb {
+        targets: Box<arke_platform::linux::udisks::UsbTargets>,
+        whole: bool,
+    },
     /// Windows' Disk Cleanup for a drive.
     DiskCleanup(PathBuf),
     /// Arranging a region: a row of its menu (`workspace/arrange.rs`).

@@ -67,6 +67,8 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
             Icon::Folder
         }
         A::EjectDrive(_) => Icon::ArrowUp,
+        #[cfg(target_os = "linux")]
+        A::FormatUsb { .. } => Icon::Drive,
         A::FormatDrive(_) => Icon::Drive,
         A::DiskCleanup(_) | A::EmptyRecycleBin => Icon::Trash,
         A::DisconnectDrive(_) => Icon::Power,
@@ -124,6 +126,8 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::RenamePlace(_) | A::RenameFavorite(_) => "rename",
         A::DisconnectDrive(_) => "disconnect",
         A::EjectDrive(_) => "eject",
+        #[cfg(target_os = "linux")]
+        A::FormatUsb { .. } => return None,
         A::FormatDrive(_) => "format",
         A::DiskCleanup(_) => "cleanup",
         A::ToggleSearchNetwork(_) => "search_net",
@@ -223,6 +227,8 @@ const fn menu_group(action: &SidebarAction) -> u8 {
         // The Recycle Bin row's own commands, a group of their own between opening and the
         // favorites' rows; a recent file's own row, after its properties (in another menu).
         A::EmptyRecycleBin | A::RestoreAllRecycled | A::RemoveRecent(_) => 13,
+        #[cfg(target_os = "linux")]
+        A::FormatUsb { .. } => 2,
         A::DisconnectDrive(_)
         | A::EjectDrive(_)
         | A::FormatDrive(_)
@@ -371,6 +377,15 @@ const SPAWN_SLACK: i32 = 2;
 /// The second, dimmer text of a menu row: the folder a history entry is in.
 fn menu_detail(action: &SidebarAction) -> Option<SharedString> {
     match action {
+        #[cfg(target_os = "linux")]
+        SidebarAction::FormatUsb { targets, whole } => {
+            let device = if *whole {
+                &targets.drive
+            } else {
+                &targets.volume
+            };
+            Some(device.display().to_string().into())
+        }
         SidebarAction::HistoryJump { loc, .. } | SidebarAction::TimelineStep { loc, .. } => loc
             .as_folder()
             .and_then(arke_core::path::parent)
@@ -498,11 +513,23 @@ impl Workspace {
             #[cfg(target_os = "linux")]
             if drive
                 && Path::new("/usr/bin/gnome-disks").is_file()
-                && arke_platform::linux::udisks::usb_format_device(path).is_some()
+                && let Some(targets) = arke_platform::linux::udisks::usb_format_device(path)
             {
+                if targets.volume != targets.drive {
+                    items.push(row(
+                        "Format Volume…".into(),
+                        SidebarAction::FormatUsb {
+                            targets: Box::new(targets.clone()),
+                            whole: false,
+                        },
+                    ));
+                }
                 items.push(row(
-                    t!("menu.format_drive"),
-                    SidebarAction::FormatDrive(place.clone()),
+                    "Format Drive…".into(),
+                    SidebarAction::FormatUsb {
+                        targets: Box::new(targets),
+                        whole: true,
+                    },
                 ));
             }
             if cfg!(windows) && drive && !view.services.shell.is_optical(path) {

@@ -76,3 +76,12 @@ omarke-icon
 ```
 
 The launcher is omarke.desktop. User preferences live under `~/.config/omarke` by default. To update, pull the latest main branch and repeat the build and installation steps. These builds omit privileged file operations and the optional indexing service.
+
+## USB formatting
+
+Install `gnome-disk-utility` for the USB formatting actions. Right-click a mounted USB volume in the sidebar. A read-only installer filesystem can still be on a writable drive.
+
+- **Format Volume…** opens the GNOME Disks format dialog for the selected partition.
+- **Format Drive…** opens GNOME Disks with the physical USB drive selected. Check the device and capacity, then choose **Format Disk…** in its drive menu. Formatting the drive removes all partitions. Create a partition in the resulting free space to use the full capacity.
+
+For an unpartitioned USB device the menu shows only the drive action. omArke rechecks the device identity before opening Disks and never performs a format itself.

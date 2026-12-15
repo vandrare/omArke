@@ -154,6 +154,26 @@ impl Workspace {
                     let _ = shell.reveal_in_explorer(&path, false);
                 });
             }
+            #[cfg(target_os = "linux")]
+            SidebarAction::FormatUsb { targets, whole } => {
+                let view = self.active_view().clone();
+                let (tx, rx) = flume::bounded(1);
+                crate::explorer::spawn_thread("usb-disks", move || {
+                    let result = crate::platform::SystemShell::usb_disks_dialog(&targets, whole);
+                    let _ = tx.send(result);
+                });
+                cx.spawn(async move |_, cx| {
+                    let message = match rx.recv_async().await {
+                        Ok(Ok(())) if whole => "In Disks, choose Format Disk… to erase all partitions on this USB drive.",
+                        Ok(Ok(())) => return,
+                        _ => "Could not open Disks. Check the USB drive and reopen its menu.",
+                    };
+                    view.update(cx, |v, cx| {
+                        v.notice.text = Some(message.to_owned());
+                        cx.notify();
+                    });
+                }).detach();
+            }
             SidebarAction::FormatDrive(path) => {
                 let shell = Arc::clone(&self.services.shell);
                 let owner = crate::explorer::Explorer::owner_from(window);

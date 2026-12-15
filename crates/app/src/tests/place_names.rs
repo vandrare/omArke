@@ -564,6 +564,17 @@ fn file_system_menu_excludes_format_and_cleanup(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
     fs.insert_dir("/", Vec::new());
     let shell = Arc::new(FakeShell::default());
+    let usb = std::env::var_os("OMARKE_TEST_USB").map(PathBuf::from);
+    if let Some(path) = &usb {
+        shell.extra_places.lock().push(Place {
+            label: "USB test volume".into(),
+            path: path.clone(),
+            kind: PlaceKind::Drive {
+                remote: false,
+                space: None,
+            },
+        });
+    }
     shell.extra_places.lock().push(Place {
         label: "File System".into(),
         path: PathBuf::from("/"),
@@ -583,6 +594,21 @@ fn file_system_menu_excludes_format_and_cleanup(cx: &mut TestAppContext) {
     assert!(menu.contains(&t!("menu.copy_path").to_string()));
     assert!(!menu.contains(&t!("menu.format_drive").to_string()));
     assert!(!menu.contains(&t!("menu.disk_cleanup").to_string()));
+    assert!(!menu.iter().any(|label| label.starts_with("Format ")));
+    if usb.is_some() {
+        cx.simulate_keystrokes("escape");
+        refresh(cx);
+        let menu = row_menu(cx, "USB test volume");
+        assert!(
+            menu.iter().any(|label| label == "Format Volume…"),
+            "{menu:?}"
+        );
+        assert!(
+            menu.iter().any(|label| label == "Format Drive…"),
+            "{menu:?}"
+        );
+        assert!(!menu.contains(&t!("menu.disk_cleanup").to_string()));
+    }
 }
 
 /// A local drive's menu has the drive things (copy path, Terminal, File Explorer, Format, Disk

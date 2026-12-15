@@ -486,22 +486,107 @@ fn format_candidate(root: &Path, point: &Path, class: Class) -> bool {
     root == point && root != Path::new("/") && class.usb && !class.optical
 }
 
-/// Resolve only the selected USB mount, never a parent filesystem or a whole
-/// disk inferred from a partition. Repeat this lookup when activating the row.
-pub fn usb_format_device(root: &Path) -> Option<PathBuf> {
+/// Keep the kernel disk generation so unplugging and reusing a device name
+/// invalidates an open menu.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UsbTargets {
+    /// Exact mount point selected in the sidebar.
+    pub mount: PathBuf,
+    /// Mounted block device.
+    pub volume: PathBuf,
+    /// Physical USB disk containing the volume.
+    pub drive: PathBuf,
+    generation: u64,
+}
+
+fn writable_block(sys: &Path) -> bool {
+    std::fs::read_to_string(sys.join("ro")).is_ok_and(|s| s.trim() == "0")
+}
+
+fn system_mount(path: &Path) -> bool {
+    path == Path::new("/")
+        || path == Path::new("/home")
+        || ["/boot", "/efi", "/usr", "/var", "/etc"]
+            .iter()
+            .any(|p| path.starts_with(p))
+}
+
+/// A read-only filesystem (e.g. an installer ISO) can be on writable media.
+/// Resolve the parent through sysfs rather than guessing from device names.
+pub fn usb_format_device(root: &Path) -> Option<UsbTargets> {
     use std::os::unix::fs::FileTypeExt as _;
     let all = mounts::mounts();
     let mount = mounts::mount_of(&all, root)?;
     if mount.is_network()
         || !mount.source.starts_with("/dev/")
-        || mount.options.iter().any(|option| option == "ro")
         || !format_candidate(root, &mount.point, class_of(mount))
     {
         return None;
     }
-    let device = std::fs::canonicalize(&mount.source).ok()?;
-    let metadata = std::fs::metadata(&device).ok()?;
-    metadata.file_type().is_block_device().then_some(device)
+    let volume = std::fs::canonicalize(&mount.source).ok()?;
+    let block = Path::new("/sys/class/block");
+    let sys = std::fs::canonicalize(block.join(volume.file_name()?)).ok()?;
+    let disk = if sys.join("partition").try_exists().ok()? {
+        sys.parent()?
+    } else {
+        &sys
+    };
+    if !writable_block(&sys) || !writable_block(disk) {
+        return None;
+    }
+    let drive = Path::new("/dev").join(disk.file_name()?);
+    for device in [&volume, &drive] {
+        if !std::fs::metadata(device)
+            .ok()?
+            .file_type()
+            .is_block_device()
+        {
+            return None;
+        }
+    }
+    // Exclude the entire system disk, even if the selected volume is a sibling.
+    for m in all
+        .iter()
+        .filter(|m| system_mount(&m.point) && m.source.starts_with("/dev/"))
+    {
+        let path = std::fs::canonicalize(&m.source).ok()?;
+        if std::fs::canonicalize(block.join(path.file_name()?))
+            .ok()?
+            .starts_with(disk)
+        {
+            return None;
+        }
+    }
+    // Device-mapper and RAID can hide the physical backing of system mounts.
+    for entry in std::fs::read_dir(disk).ok()? {
+        let child = entry.ok()?.path();
+        if child.join("partition").is_file()
+            && std::fs::read_dir(child.join("holders"))
+                .ok()?
+                .next()
+                .is_some()
+        {
+            return None;
+        }
+    }
+    if std::fs::read_dir(disk.join("holders"))
+        .ok()?
+        .next()
+        .is_some()
+    {
+        return None;
+    }
+    let generation = std::fs::read_to_string(disk.join("diskseq"))
+        .ok()?
+        .trim()
+        .parse()
+        .ok()?;
+    Some(UsbTargets {
+        mount: root.to_owned(),
+        volume,
+        drive,
+        generation,
+    })
 }
 
 /// Whether the folder at `root` is on a drive that can be taken out: a stick or a card (the
@@ -555,9 +640,19 @@ mod tests {
         assert!(super::usb_format_device(root).is_none());
     }
 
+    #[test]
+    fn block_write_protection_fails_closed() {
+        let sys = tempfile::tempdir().unwrap();
+        assert!(!super::writable_block(sys.path()));
+        for (value, writable) in [("1", false), ("unknown", false), ("0\n", true)] {
+            std::fs::write(sys.path().join("ro"), value).unwrap();
+            assert_eq!(super::writable_block(sys.path()), writable);
+        }
+    }
+
     /// Inspect the actual menu target without launching the disk utility.
     #[test]
-    #[ignore = "requires OMARKE_TEST_USB pointing to a mounted USB volume"]
+    #[ignore = "requires OMARKE_TEST_USB and OMARKE_TEST_DISK for writable USB media"]
     fn mounted_usb_menu_policy() {
         let point = PathBuf::from(std::env::var_os("OMARKE_TEST_USB").unwrap());
         let mounts = super::mounts::mounts();
@@ -566,12 +661,14 @@ mod tests {
         let class = super::class_of(mount);
         assert!(class.usb && !class.optical);
         assert!(super::is_ejectable(&point));
-        let device = super::usb_format_device(&point);
-        if mount.options.iter().any(|option| option == "ro") {
-            assert!(device.is_none());
-        } else {
-            assert_eq!(device, Some(std::fs::canonicalize(&mount.source).unwrap()));
-        }
+        let targets = super::usb_format_device(&point).expect("use writable USB media");
+        assert_eq!(
+            targets.volume,
+            std::fs::canonicalize(&mount.source).unwrap()
+        );
+        let expected = std::env::var_os("OMARKE_TEST_DISK").expect("set expected parent device");
+        assert_eq!(targets.drive, PathBuf::from(expected));
+        assert_eq!(super::usb_format_device(&point).as_ref(), Some(&targets));
         assert!(super::usb_format_device(Path::new("/")).is_none());
     }
 
