@@ -277,6 +277,55 @@ fn common_dir(git: &Path) -> PathBuf {
     )
 }
 
+// Package revisions describe Linux artifacts only. Never feed them to the SemVer comparator.
+fn display_version(manifest: &Path, version: &str) -> String {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("linux")
+        || std::env::var("CARGO_PKG_VERSION").as_deref() != Ok(version)
+    {
+        return version.to_owned();
+    }
+    let path = manifest.join("../../packaging/linux/PKGBUILD");
+    println!("cargo:rerun-if-changed={}", path.display());
+    let Ok(text) = std::fs::read_to_string(&path) else {
+        println!("cargo:warning=Arch package metadata unavailable");
+        return version.to_owned();
+    };
+    let pkg = text.lines().find_map(|s| s.strip_prefix("pkgver="));
+    assert_eq!(
+        pkg,
+        Some(version),
+        "PKGBUILD and Cargo versions differ. Use cargo xtask version."
+    );
+    let revision = text
+        .lines()
+        .find_map(|s| s.strip_prefix("pkgrel="))
+        .and_then(|r| r.parse::<u32>().ok())
+        .filter(|n| *n > 0)
+        .unwrap_or_else(|| panic!("Invalid Arch pkgrel"));
+    format!("{version}-{revision}")
+}
+
+include!("../../tools/build_date.rs");
+
+fn build_date() -> String {
+    println!("cargo:rerun-if-env-changed=SOURCE_DATE_EPOCH");
+    let seconds = std::env::var("SOURCE_DATE_EPOCH").map_or_else(
+        |_| {
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs()
+        },
+        |s| {
+            s.parse::<u64>()
+                .unwrap_or_else(|_| panic!("Invalid SOURCE_DATE_EPOCH"))
+        },
+    );
+    let days = i64::try_from(seconds / 86400).unwrap_or_default();
+    let (year, month, day) = civil(days);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
 fn main() {
     // Linux has a native backend. Other targets still use the CI stand-ins.
     println!("cargo:rerun-if-env-changed=ARKE_UNPORTED");
@@ -295,6 +344,11 @@ fn main() {
     let channel = env_or("ARKE_CHANNEL", || "dev".into());
     let commit = env_or("ARKE_COMMIT", git_commit);
     let repo = env_or("ARKE_RELEASES_REPO", String::new);
+    println!(
+        "cargo:rustc-env=OMARKE_DISPLAY_VERSION={}",
+        display_version(&manifest, &version)
+    );
+    println!("cargo:rustc-env=OMARKE_BUILD_DATE={}", build_date());
     println!("cargo:rustc-env=ARKE_VERSION={version}");
     println!("cargo:rustc-env=ARKE_CHANNEL={channel}");
     println!("cargo:rustc-env=ARKE_COMMIT={commit}");

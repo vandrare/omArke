@@ -200,10 +200,16 @@ fn about_header() -> AnyElement {
                         .child(
                             t!(
                                 "settings.version_line",
-                                version = crate::build_info::describe()
+                                version = crate::build_info::DISPLAY_VERSION
                             )
                             .into_owned(),
                         ),
+                )
+                .child(
+                    div()
+                        .text_size(theme::fs_13())
+                        .text_color(theme::text_muted())
+                        .child(crate::build_info::build_details()),
                 )
                 .child(about_legal())
                 .child(about_star()),

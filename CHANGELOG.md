@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.1 (2026-12-15)
+
+### Fixes
+
+- About and `omarke --version` now display the Arch package revision. About also shows the build date and Git commit.
+
 ## 0.13.0 (2026-12-14)
 
 ### Highlights

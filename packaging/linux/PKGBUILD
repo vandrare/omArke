@@ -1,7 +1,7 @@
 # Package the local binaries built from this checkout.
 pkgname=omarke
-pkgver=0.13.0
-pkgrel=8
+pkgver=0.13.1
+pkgrel=1
 pkgdesc='omArke file manager for Omarchy'
 arch=(x86_64 aarch64)
 url=https://github.com/vandrare/omArke
@@ -12,5 +12,18 @@ options=('!debug' '!strip')
 
 package() {
     local root="$startdir/../.."
+    local built
+    built=$("$root/target/debug/omarke" --version) || return 1
+    if [[ "$built" != "omarke $pkgver-$pkgrel" && "$built" != "omarke $pkgver-$pkgrel ("*")" ]]; then
+        printf 'Expected omarke %s-%s, found %s. Rebuild before packaging.\n' "$pkgver" "$pkgrel" "$built" >&2
+        return 1
+    fi
+    local head
+    if [[ -e "$root/.git" ]] && head=$(git -C "$root" rev-parse --short=8 HEAD); then
+        if [[ "$built" != "omarke $pkgver-$pkgrel ($head)" ]]; then
+            printf 'Expected commit %s, found %s. Rebuild before packaging.\n' "$head" "$built" >&2
+            return 1
+        fi
+    fi
     "$root/packaging/linux/stage-omarchy.sh" "$pkgdir/usr" /usr
 }

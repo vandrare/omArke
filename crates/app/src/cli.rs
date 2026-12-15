@@ -55,7 +55,7 @@ pub(crate) fn print_version() -> std::process::ExitCode {
     // A GUI program has no console of its own: write to the one it was started from.
     crate::bench_index::console::attach();
     crate::bench_index::console::stdout(&version_line(
-        crate::build_info::VERSION,
+        crate::build_info::DISPLAY_VERSION,
         crate::build_info::COMMIT,
     ));
     std::process::ExitCode::SUCCESS

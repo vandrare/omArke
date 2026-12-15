@@ -323,17 +323,7 @@ fn today() -> String {
     format!("{y:04}{m:02}{d:02}")
 }
 
-fn civil(days: i64) -> (i64, i64, i64) {
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let d = doy - (153 * mp + 2) / 5 + 1;
-    let m = if mp < 10 { mp + 3 } else { mp - 9 };
-    (yoe + era * 400 + i64::from(m <= 2), m, d)
-}
+include!("../../build_date.rs");
 
 fn git(args: &[&str]) -> Option<String> {
     Command::new("git")
@@ -616,14 +606,40 @@ fn cmd_status() -> Result<()> {
     let changes = changesets();
     let current = fmt_triple(current_version()?);
     let next = fmt_triple(next_version(&changes)?);
-    println!("current version: {current}");
+    let pkg = std::fs::read_to_string(root().join("packaging/linux/PKGBUILD"))?;
+    let revision = pkg
+        .lines()
+        .find_map(|l| l.strip_prefix("pkgrel="))
+        .context("missing pkgrel")?;
+    ensure!(
+        pkg.lines().any(|l| l == format!("pkgver={current}")),
+        "PKGBUILD version mismatch"
+    );
+    println!("current version: {current} (Arch {current}-{revision})");
+    let tag = format!("v{current}");
+    let tagged = git(&[
+        "rev-parse",
+        "--verify",
+        "--quiet",
+        &format!("refs/tags/{tag}^{{commit}}"),
+    ]);
+    println!(
+        "{tag}: {}",
+        match tagged {
+            None => "no local tag",
+            Some(ref hash) if Some(hash.clone()) == git(&["rev-parse", "HEAD"]) => "at HEAD",
+            Some(_) => "at another commit",
+        }
+    );
+    if changes.is_empty() {
+        println!("No pending changesets");
+        return Ok(());
+    }
     println!(
         "these changes bump to: {next} ({} changesets)",
         changes.len()
     );
-    if !changes.is_empty() {
-        println!("\n{}", section(&changes, "en"));
-    }
+    println!("\n{}", section(&changes, "en"));
     let (problems, warnings) = highlight_report(&root(), &changes, pending_bump(&changes));
     if !problems.is_empty() {
         println!(
@@ -646,6 +662,40 @@ fn pending_bump(changes: &[Change]) -> Bump {
         .unwrap_or(Bump::Patch)
 }
 
+fn arch_version(text: &str, current: &str, next: Option<&str>) -> Result<String> {
+    let old = format!("pkgver={current}");
+    ensure!(
+        text.lines().any(|line| line == old),
+        "PKGBUILD must contain {old}"
+    );
+    let revision = text
+        .lines()
+        .find_map(|l| l.strip_prefix("pkgrel="))
+        .context("no pkgrel in PKGBUILD")?
+        .parse::<u32>()?;
+    ensure!(revision > 0, "pkgrel must be positive");
+    let new_revision = if next.is_some() {
+        1
+    } else {
+        revision.checked_add(1).context("pkgrel overflow")?
+    };
+    Ok(text
+        .replacen(&old, &format!("pkgver={}", next.unwrap_or(current)), 1)
+        .replacen(
+            &format!("pkgrel={revision}"),
+            &format!("pkgrel={new_revision}"),
+            1,
+        ))
+}
+
+fn cmd_pkgrel() -> Result<()> {
+    let path = root().join("packaging/linux/PKGBUILD");
+    let current = fmt_triple(current_version()?);
+    let updated = arch_version(&std::fs::read_to_string(&path)?, &current, None)?;
+    std::fs::write(path, updated)?;
+    cmd_status()
+}
+
 fn cmd_version() -> Result<()> {
     let changes = changesets();
     ensure!(
@@ -660,12 +710,21 @@ fn cmd_version() -> Result<()> {
     );
     let current = fmt_triple(current_version()?);
     let next = fmt_triple(next_version(&changes)?);
+    let arch = root().join("packaging/linux/PKGBUILD");
+    let updated = arch_version(&std::fs::read_to_string(&arch)?, &current, Some(&next))?;
     write_version(&root(), &changes, &current, &next, &today())?;
+    std::fs::write(arch, updated)?;
+    let status = Command::new("cargo")
+        .current_dir(root())
+        .args(["tree", "--offline", "-p", "xtask", "--depth", "0"])
+        .stdout(std::process::Stdio::null())
+        .status()?;
+    ensure!(status.success(), "refresh Cargo.lock before building");
     println!(
-        "{current} -> {next}: updated Cargo.toml and the changelogs, used {} changesets",
+        "{current} -> {next}: updated Cargo.toml, Cargo.lock, PKGBUILD and CHANGELOG.md, used {} changesets",
         changes.len()
     );
-    println!("next: git commit, git tag v{next}, cargo xtask publish stable");
+    println!("next: commit, build and verify the package before tagging v{next}");
     Ok(())
 }
 
@@ -1547,6 +1606,7 @@ fn main() -> ExitCode {
         Some("change") => cmd_change(rest),
         Some("status") => cmd_status(),
         Some("version") => cmd_version(),
+        Some("pkgrel") => cmd_pkgrel(),
         Some("release-version") => {
             let channel = rest.first().map_or_default(String::as_str);
             release_version(channel, rest).map(|v| println!("{v}"))
@@ -1575,6 +1635,19 @@ fn main() -> ExitCode {
 mod tests {
     use super::*;
 
+    #[test]
+    fn arch_revision_resets_and_can_increment_independently() {
+        let old = "pkgver=0.13.0\npkgrel=8\n";
+        assert_eq!(
+            arch_version(old, "0.13.0", Some("0.13.1")).unwrap(),
+            "pkgver=0.13.1\npkgrel=1\n"
+        );
+        assert_eq!(
+            arch_version(old, "0.13.0", None).unwrap(),
+            "pkgver=0.13.0\npkgrel=9\n"
+        );
+        assert!(arch_version(old, "0.14.0", None).is_err());
+    }
     #[test]
     fn bumps_follow_cargo_for_zero_versions() {
         assert_eq!(apply(Bump::Patch, (0, 1, 0)), (0, 1, 1));

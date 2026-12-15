@@ -2,6 +2,9 @@
 
 /// Full version: `0.2.0`, `0.2.0-rc.1`, `0.2.0-nightly.20261110`
 pub(crate) const VERSION: &str = env!("ARKE_VERSION");
+/// Includes the Arch revision for packaged Linux builds.
+pub(crate) const DISPLAY_VERSION: &str = env!("OMARKE_DISPLAY_VERSION");
+pub(crate) const BUILD_DATE: &str = env!("OMARKE_BUILD_DATE");
 /// Short commit hash (empty when built outside git)
 pub(crate) const COMMIT: &str = env!("ARKE_COMMIT");
 /// GitHub repo with releases (`owner/name`); empty disables update checks
@@ -64,13 +67,19 @@ pub(crate) fn built_channel() -> Option<Channel> {
     }
 }
 
-/// One line for the About page: `0.2.0-rc.1 · RC · 1a2b3c4d` (dev builds say so instead).
+/// Full version for diagnostics and issue reports.
 pub(crate) fn describe() -> String {
+    format!("{DISPLAY_VERSION} · {}", build_details())
+}
+
+/// Channel, source revision and UTC build date.
+pub(crate) fn build_details() -> String {
     let channel = built_channel().map_or_else(|| rust_i18n::t!("channel.dev"), Channel::label);
-    let mut parts = vec![VERSION.to_string(), channel.into_owned()];
+    let mut parts = vec![channel.into_owned()];
     if !COMMIT.is_empty() {
         parts.push(COMMIT.to_string());
     }
+    parts.push(BUILD_DATE.to_owned());
     parts.join(" · ")
 }
 
