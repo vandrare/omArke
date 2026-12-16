@@ -136,6 +136,12 @@ impl OpsList {
     }
 }
 
+fn active_fraction(mut fractions: impl Iterator<Item = Option<f32>>) -> Option<f32> {
+    let (total, count) =
+        fractions.try_fold((0., 0usize), |(sum, n), value| Some((sum + value?, n + 1)))?;
+    (count > 0).then(|| total / count as f32)
+}
+
 impl Explorer {
     /// The top bar's ring for the jobs `running`: its start and length, and whether all of them
     /// are paused. Then it stands still, grey, where they got to, as their bars do.
@@ -145,7 +151,9 @@ impl Explorer {
         overall: Option<f32>,
         cx: &mut Context<Self>,
     ) -> (f32, f32, bool) {
-        let paused = running.iter().all(|row| row.pause == Some(true));
+        let paused = running
+            .iter()
+            .all(|row| row.queued || row.pause == Some(true));
         let overall = overall.or_else(|| paused.then_some(0.));
         let (start, sweep) = self.ring_frame(overall, cx);
         (start, sweep, paused)
@@ -208,7 +216,7 @@ impl Explorer {
                 id: job.id,
                 icon: crate::op_center::op_icon(job.verb),
                 title: job.title_parts(),
-                detail: job.detail(),
+                detail: job.panel_detail(),
                 state: job.state.clone(),
                 fraction: job.fraction(),
                 stopping: job.progress.cancel.load(Ordering::Relaxed),
@@ -234,12 +242,13 @@ impl Explorer {
             .iter()
             .filter(|row| row.state == JobState::Running)
             .collect();
-        // Several running: ring shows the average; any unknown total makes it spin.
-        let overall = running
-            .iter()
-            .map(|row| row.fraction)
-            .sum::<Option<f32>>()
-            .map(|sum| sum / running.len().max(1) as f32);
+        // Jobs waiting behind the current transfer have no progress yet.
+        let overall = active_fraction(
+            running
+                .iter()
+                .filter(|row| !row.queued)
+                .map(|row| row.fraction),
+        );
         // A card asking about permission waits on the user: the button keeps a dot until then.
         let unseen = OpCenter::unseen(cx).or_else(|| OpCenter::asking_admin(cx).then_some(false));
         let open = self.ops_list.is_open();
@@ -591,10 +600,14 @@ fn job_row(ix: usize, mut row: Row, cx: &mut Context<Explorer>) -> AnyElement {
                         div()
                             .id("op-center-progress")
                             .a11y_progress(row.fraction)
-                            .h(theme::s_4())
+                            .h(theme::s_6())
                             .w_full()
                             .rounded(theme::R_FULL)
-                            .bg(theme::line())
+                            .bg(if row.queued || row.pause == Some(true) {
+                                theme::line()
+                            } else {
+                                theme::signal_wash()
+                            })
                             .overflow_hidden()
                             // Queued: an empty track, nothing is happening yet.
                             .when(!row.queued, |d| {
@@ -608,7 +621,7 @@ fn job_row(ix: usize, mut row: Row, cx: &mut Context<Explorer>) -> AnyElement {
                                         } else {
                                             theme::signal()
                                         })
-                                        .w(gpui::relative(row.fraction.unwrap_or(0.3))),
+                                        .w(gpui::relative(row.fraction.unwrap_or(0.))),
                                 )
                             }),
                     )
@@ -979,7 +992,13 @@ fn ring(start: f32, sweep: f32, paused: bool) -> impl IntoElement {
         .relative()
         .flex_none()
         .size(theme::icon())
-        .child(layer(crate::assets::RING_TRACK.into()).text_color(theme::line_strong()))
+        .child(
+            layer(crate::assets::RING_TRACK.into()).text_color(if paused {
+                theme::line_strong()
+            } else {
+                theme::signal_wash()
+            }),
+        )
         .child(
             layer(crate::assets::ring_arc(sweep).into())
                 .text_color(if paused {
@@ -996,6 +1015,16 @@ fn ring(start: f32, sweep: f32, paused: bool) -> impl IntoElement {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn active_progress_needs_known_totals() {
+        assert_eq!(
+            super::active_fraction([Some(0.25), Some(0.75)].into_iter()),
+            Some(0.5)
+        );
+        assert_eq!(super::active_fraction([Some(0.2), None].into_iter()), None);
+        assert_eq!(super::active_fraction(std::iter::empty()), None);
+    }
 
     #[test]
     fn the_ring_eases_toward_progress_and_then_rests() {

@@ -250,6 +250,10 @@ impl Job {
     /// Bytes done: progress times total size when the total is known (counts a half-copied large
     /// file), else the sum of finished files.
     fn bytes_so_far(&self) -> u64 {
+        // Linux reports bytes per chunk, even before the size scan has finished.
+        if self.progress.work_in_bytes.load(Ordering::Relaxed) {
+            return self.progress.work_done.load(Ordering::Relaxed);
+        }
         let total = self.progress.bytes_total.load(Ordering::Relaxed);
         match self.fraction() {
             Some(f) if total > 0 => (f64::from(f) * total as f64) as u64,
@@ -327,6 +331,44 @@ impl Job {
         } = self.detail_parts();
         let parts: Vec<String> = [Some(status), speed, left].into_iter().flatten().collect();
         parts.join(&t!("ops.separator"))
+    }
+
+    /// Extra detail in the expanded transfer panel. Use the same active clock as
+    /// the estimate, frozen while paused and reset after waiting in the queue.
+    pub(crate) fn panel_detail(&self) -> String {
+        let mut detail = self.detail();
+        if !self.running()
+            || self.queued()
+            || self.was_queued
+            || self.progress.cancel.load(Ordering::Relaxed)
+            || self.asks_admin()
+            || self.progress.asking.load(Ordering::Relaxed)
+        {
+            return detail;
+        }
+        let elapsed = self
+            .paused_at
+            .unwrap_or_else(Instant::now)
+            .saturating_duration_since(self.pace_from);
+        let mut extra = Vec::new();
+        if !self.paused() && self.progress.work_in_bytes.load(Ordering::Relaxed) {
+            if self.done_items() > 0
+                && let Some(f) = self.fraction()
+            {
+                extra.push(t!("ops.state_percent", percent = Self::percent(f)).into_owned());
+            }
+            if let Some(amount) = self.amount_text() {
+                extra.push(amount);
+            }
+        }
+        if elapsed.as_secs() > 0 {
+            extra.push(t!("ops.elapsed", time = duration_text(elapsed)).into_owned());
+        }
+        if !extra.is_empty() {
+            detail.push('\n');
+            detail.push_str(&extra.join(&t!("ops.separator")));
+        }
+        detail
     }
 
     /// [`Self::detail`] for the toast, in two lines that each fit its width in every language:
@@ -1406,6 +1448,15 @@ mod tests {
         job.samples
             .push_back((now.checked_sub(Duration::from_secs(2)).unwrap(), 100, 0));
         job.samples.push_back((now, 226, 136_000_000));
+        progress.work_in_bytes.store(true, Ordering::Relaxed);
+        assert_eq!(job.bytes_so_far(), 500);
+        let panel = job.panel_detail();
+        assert!(panel.contains(&job.amount_text().unwrap()));
+        assert!(panel.contains(&*t!("ops.state_percent", percent = 50)));
+        assert!(panel.contains(&*t!(
+            "ops.elapsed",
+            time = duration_text(Duration::from_secs(20))
+        )));
         let speed = job.speed_text().expect("a speed");
         let left = t!(
             "ops.eta",

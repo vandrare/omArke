@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.7 (2026-12-16)
+
+### Features
+
+- Show transfer amounts and elapsed time on themed progress bars, honor pause on Linux and retry failed copies and moves
+
 ## 0.13.6 (2026-12-15)
 
 ### Highlights

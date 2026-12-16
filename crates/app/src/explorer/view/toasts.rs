@@ -182,9 +182,9 @@ impl Explorer {
             .find(|job| Arc::ptr_eq(&job.progress, progress))
             .map(|job| {
                 let pause = job.can_pause().then(|| job.paused());
-                (job.toast_lines(), job.fraction(), pause)
+                (job.toast_lines(), job.fraction(), pause, job.queued())
             });
-        if let Some(((status, pace), fraction, pause)) = job {
+        if let Some(((status, pace), fraction, pause, queued)) = job {
             let cancel = Arc::clone(progress);
             return progress_toast(
                 "toast-ops",
@@ -192,6 +192,7 @@ impl Explorer {
                 t!("toast.op_detail", op = op, detail = status).into_owned(),
                 pace,
                 match (fraction, pause) {
+                    _ if queued => Progress::Paused(Some(0.)),
                     (f, Some(true)) => Progress::Paused(f),
                     (Some(f), _) => Progress::Fraction(f),
                     (None, _) => Progress::Indeterminate,
@@ -1043,7 +1044,7 @@ fn toast_body(
                 Progress::None => None,
                 Progress::Indeterminate => Some((0.3, None, false)),
                 Progress::Fraction(f) => Some((f, Some(f), false)),
-                Progress::Paused(f) => Some((f.unwrap_or(0.3), f, true)),
+                Progress::Paused(f) => Some((f.unwrap_or(0.), f, true)),
             }
             .map(|(fraction, known, paused)| progress_bar(fraction, known, paused));
             // A progress toast's time left and speed have their line to themselves, whole in any
@@ -1098,7 +1099,11 @@ fn progress_bar(fraction: f32, known: Option<f32>, paused: bool) -> gpui::Statef
         .min_w_0()
         .h(theme::s_4())
         .rounded(theme::R_FULL)
-        .bg(theme::line())
+        .bg(if paused {
+            theme::line()
+        } else {
+            theme::signal_wash()
+        })
         .overflow_hidden()
         .child(
             div()

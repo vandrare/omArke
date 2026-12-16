@@ -35,17 +35,22 @@ pub(super) fn start_paste<'a>(
     cx: &'a mut TestAppContext,
     shell: &Arc<FakeShell>,
 ) -> (Entity<Explorer>, &'a mut VisualTestContext) {
+    let (source, dest) = if cfg!(windows) {
+        (r"C:\q", r"C:\q2")
+    } else {
+        ("/q", "/q2")
+    };
     let fs = FakeFs::new();
-    fs.insert_dir(r"C:\q", vec![file("a.txt", 1)]);
-    fs.insert_dir(r"C:\q2", vec![]);
-    let (view, cx) = setup(cx, fs, Arc::clone(shell), r"C:\q");
-    wait_until(cx, &view, "load", loaded(r"C:\q"));
+    fs.insert_dir(source, vec![file("a.txt", 1)]);
+    fs.insert_dir(dest, vec![]);
+    let (view, cx) = setup(cx, fs, Arc::clone(shell), source);
+    wait_until(cx, &view, "load", loaded(source));
     cx.simulate_keystrokes("down ctrl-c");
     wait_shell("put on clipboard", || shell.clipboard().is_some());
     view.update(cx, |v, cx| {
-        v.navigate(PathBuf::from(r"C:\q2"), NavKind::New, cx);
+        v.navigate(PathBuf::from(dest), NavKind::New, cx);
     });
-    wait_until(cx, &view, "load q2", loaded(r"C:\q2"));
+    wait_until(cx, &view, "load q2", loaded(dest));
     cx.simulate_keystrokes("ctrl-v");
     wait_until(cx, &view, "paste running", |v| v.running.count() == 1);
     wait_shell("copy started", || !shell.ops().is_empty());

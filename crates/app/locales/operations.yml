@@ -2262,6 +2262,16 @@ ops.rate_other:
   fr: "%{count} éléments/s"
   ko: "%{count}개/초"
   th: "%{count} รายการ/วินาที"
+ops.elapsed:
+  en: "%{time} elapsed"
+  de: "%{time} vergangen"
+  es: "%{time} transcurridos"
+  pt-BR: "%{time} decorridos"
+  ja: "%{time} 経過"
+  ru: "Прошло %{time}"
+  fr: "%{time} écoulées"
+  ko: "%{time} 경과"
+  th: "ผ่านไป %{time}"
 ops.eta:
   en: "about %{time} left"
   de: noch etwa %{time}

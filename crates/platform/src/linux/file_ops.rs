@@ -329,6 +329,7 @@ impl<'a> Run<'a> {
     }
 
     fn cancelled(&self) -> bool {
+        self.progress.wait_if_paused();
         self.progress.cancel.load(Ordering::Relaxed)
     }
 
@@ -655,7 +656,9 @@ impl<'a> Run<'a> {
         }
         let folder = target.parent().unwrap_or_else(|| Path::new("/"));
         let (temp, mut to) = temp_file(folder)?;
-        let written = self.copy_contents(&from, &mut to, meta.len());
+        let written = self
+            .copy_contents(&from, &mut to, meta.len())
+            .and_then(|()| self.check());
         if written.is_ok() {
             keep_attributes(&to, meta, self.rules.file_mode);
         }
@@ -1986,6 +1989,66 @@ mod tests {
         assert!(matches!(result, Ok(OpOutcome::Done)), "{result:?}");
         assert_eq!(fs::read(dest.join("a.txt")).unwrap(), b"new");
         assert_eq!(names(&dest), ["a.txt"]);
+    }
+
+    #[test]
+    fn paused_copy_waits_for_resume_or_cancel() {
+        use std::time::Duration;
+        for cancel in [false, true] {
+            let root = tempfile::tempdir().unwrap();
+            let source = root.path().join("sample");
+            fs::write(&source, b"test payload").unwrap();
+            let dest = root.path().join("out");
+            fs::create_dir(&dest).unwrap();
+            let p = progress();
+            p.pause.set(true);
+            let worker = Arc::clone(&p);
+            let op = copy(&[&source], &dest);
+            let (tx, rx) = std::sync::mpsc::channel();
+            let handle = std::thread::spawn(move || {
+                tx.send(()).unwrap();
+                run(&op, &worker, &no_bin(), &words()).0
+            });
+            rx.recv().unwrap();
+            std::thread::sleep(Duration::from_millis(80));
+            let waiting = !handle.is_finished() && names(&dest).is_empty();
+            if cancel {
+                p.request_cancel();
+            } else {
+                p.pause.set(false);
+            }
+            let outcome = handle.join().unwrap().unwrap();
+            assert!(waiting);
+            if cancel {
+                assert!(matches!(outcome, OpOutcome::Cancelled));
+                assert!(names(&dest).is_empty());
+            } else {
+                assert!(matches!(outcome, OpOutcome::Done));
+                assert_eq!(fs::read(dest.join("sample")).unwrap(), b"test payload");
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "requires a writable OMARKE_TEST_SHARE for a disposable round trip"]
+    fn mounted_share_round_trip() {
+        let share = std::env::var_os("OMARKE_TEST_SHARE").unwrap();
+        let remote = tempfile::Builder::new()
+            .prefix("omarke-transfer-")
+            .tempdir_in(share)
+            .unwrap();
+        let local = tempfile::tempdir().unwrap();
+        let back = tempfile::tempdir().unwrap();
+        let payload = (0..4_194_304).map(|i| (i % 251) as u8).collect::<Vec<_>>();
+        let name = "Test résumé 01.bin";
+        fs::write(local.path().join(name), &payload).unwrap();
+        for (src, dest) in [(local.path(), remote.path()), (remote.path(), back.path())] {
+            let p = progress();
+            let result = run(&copy(&[&src.join(name)], dest), &p, &no_bin(), &words()).0;
+            assert!(matches!(result, Ok(OpOutcome::Done)), "{result:?}");
+            assert_eq!(p.work_done.load(Ordering::Relaxed), payload.len() as u64);
+            assert_eq!(fs::read(dest.join(name)).unwrap(), payload);
+        }
     }
 
     #[test]

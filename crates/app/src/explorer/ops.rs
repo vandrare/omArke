@@ -937,9 +937,6 @@ pub(crate) fn retry_of(op: &FileOp, error: &ShellError) -> Option<FileOp> {
     let ShellError::Items { failed } = error else {
         return None;
     };
-    let FileOp::Delete { paths, recycle } = op else {
-        return None;
-    };
     let again: Vec<PathBuf> = failed
         .iter()
         .filter(|f| {
@@ -955,11 +952,34 @@ pub(crate) fn retry_of(op: &FileOp, error: &ShellError) -> Option<FileOp> {
         })
         .map(|f| f.path.clone())
         .collect();
-    let paths = arke_core::failure::retry_targets(paths, &again);
-    (!paths.is_empty()).then_some(FileOp::Delete {
-        paths,
-        recycle: *recycle,
-    })
+    match op {
+        FileOp::Delete { paths, recycle } => {
+            let paths = arke_core::failure::retry_targets(paths, &again);
+            (!paths.is_empty()).then_some(FileOp::Delete {
+                paths,
+                recycle: *recycle,
+            })
+        }
+        FileOp::Copy { sources, dest } | FileOp::Move { sources, dest } => {
+            // Never turn a destination error into a source, or repeat a partially
+            // copied tree just because a nested item failed.
+            let sources: Vec<_> = sources
+                .iter()
+                .filter(|p| again.contains(p))
+                .cloned()
+                .collect();
+            if sources.is_empty() {
+                return None;
+            }
+            let dest = dest.clone();
+            Some(if matches!(op, FileOp::Move { .. }) {
+                FileOp::Move { sources, dest }
+            } else {
+                FileOp::Copy { sources, dest }
+            })
+        }
+        _ => None,
+    }
 }
 
 /// Why a recycle kept `failure`'s item back for Arke to ask about deleting it permanently, if it
@@ -2990,6 +3010,11 @@ impl Explorer {
     pub(crate) fn retry_op(&mut self, op: FileOp, cx: &mut Context<Self>) {
         self.error = None;
         self.error_action = None;
+        match op {
+            FileOp::Copy { sources, dest } => return self.run_transfer(sources, dest, false, cx),
+            FileOp::Move { sources, dest } => return self.run_transfer(sources, dest, true, cx),
+            _ => {}
+        }
         let announce = match &op {
             FileOp::Delete {
                 paths,
@@ -3688,6 +3713,37 @@ mod tests {
 
     fn failure(path: &str, reason: arke_core::failure::FailReason) -> crate::shell::ItemFailure {
         crate::shell::ItemFailure::new(PathBuf::from(path), reason, "Some reason".into())
+    }
+
+    #[test]
+    fn retry_transfer_only_repeats_failed_sources() {
+        use arke_core::failure::FailReason;
+        let errors = ShellError::Items {
+            failed: vec![
+                failure("src/held", FailReason::InUse),
+                failure("src/lost", FailReason::Gone),
+                failure("src/tree/nested", FailReason::InUse),
+                failure("dest/taken", FailReason::NameTaken),
+            ],
+        };
+        for moving in [false, true] {
+            let transfer = |sources| {
+                let dest = PathBuf::from("dest");
+                if moving {
+                    FileOp::Move { sources, dest }
+                } else {
+                    FileOp::Copy { sources, dest }
+                }
+            };
+            let all = ["src/ok", "src/held", "src/lost", "src/tree"]
+                .map(PathBuf::from)
+                .to_vec();
+            assert_eq!(
+                retry_of(&transfer(all), &errors),
+                Some(transfer(vec!["src/held".into()]))
+            );
+            assert_eq!(retry_of(&transfer(vec!["src/ok".into()]), &errors), None);
+        }
     }
 
     /// Retry takes the selected items that failed (a folder for a failure inside it), and only
