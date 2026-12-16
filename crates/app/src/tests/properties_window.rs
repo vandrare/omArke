@@ -963,3 +963,80 @@ fn the_background_menu_opens_the_folders_window(cx: &mut TestAppContext) {
         ("p - Properties".to_owned(), r"C:\".to_owned())
     );
 }
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn embedded_properties_stay_in_the_workspace(cx: &mut TestAppContext) {
+    use gpui::{Focusable as _, point, px, size};
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![file("a.txt", 42), dir("folder")]);
+    fs.insert_dir("/work/folder", vec![file("note", 12)]);
+    let (ws, cx) = setup_workspace(cx, fs, "/work");
+    let pane = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &pane, "folder", loaded("/work"));
+    cx.simulate_resize(size(px(1100.), px(850.)));
+    click(cx, "name:a.txt");
+    let before = cx.update(|window, cx| window.focused(cx));
+    cx.simulate_keystrokes("alt-enter");
+    cx.run_until_parked();
+    let props = ws.update(cx, |ws, _| {
+        ws.properties_for_test().expect("embedded file dialog")
+    });
+    ready(cx, &props);
+    assert!(properties_windows(cx).is_empty());
+    assert_eq!(props.update(cx, |p, _| p.columns_for_test()), 2);
+    let panel = cx.debug_bounds("properties-panel").expect("panel");
+    assert_eq!(panel.center(), point(px(550.), px(425.)));
+    let focus = props.update(cx, |p, cx| p.focus_handle(cx));
+    for key in ["shift-tab", "tab", "tab", "shift-tab"] {
+        cx.simulate_keystrokes(key);
+        cx.run_until_parked();
+        assert!(cx.update(|window, cx| focus.contains_focused(window, cx)));
+    }
+    let input = props.update(cx, |p, _| p.name_input_for_test());
+    let edit = input.read_with(cx, gpui::Focusable::focus_handle);
+    cx.update(|window, cx| window.focus(&edit, cx));
+    input.update(cx, |i, cx| i.set_text("bad/name", cx));
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("props-name-error").is_some());
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "a.txt");
+    cx.simulate_resize(size(px(590.), px(420.)));
+    cx.run_until_parked();
+    assert_eq!(props.update(cx, |p, _| p.columns_for_test()), 1);
+    let hero = cx.debug_bounds("props-hero").unwrap();
+    cx.simulate_event(gpui::ScrollEvent {
+        position: point(px(270.), px(170.)),
+        delta: gpui::ScrollDelta::Lines(point(0., -2.)),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    assert!(
+        cx.debug_bounds("props-hero")
+            .is_none_or(|now| now.top() < hero.top())
+    );
+    click(cx, "properties-dismiss");
+    assert!(cx.debug_bounds("properties-panel").is_none());
+    assert_eq!(cx.update(|window, cx| window.focused(cx)), before);
+    for dismiss in ["escape", "outside", "ctrl-w", "props-close"] {
+        pane.update(cx, |p, cx| {
+            p.open_properties(vec![("/work/folder".into(), true)], cx)
+        });
+        cx.run_until_parked();
+        let props = ws.update(cx, |ws, _| {
+            ws.properties_for_test().expect("embedded folder dialog")
+        });
+        ready(cx, &props);
+        assert!(properties_windows(cx).is_empty());
+        match dismiss {
+            "outside" => cx.simulate_click(point(px(8.), px(100.)), Modifiers::none()),
+            "props-close" => click(cx, "props-close"),
+            key => cx.simulate_keystrokes(key),
+        }
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("properties-panel").is_none(), "{dismiss}");
+        assert_eq!(cx.windows().len(), 1);
+    }
+}

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.12 (2026-12-16)
+
+### Features
+
+- Show file and folder Properties inside the current omArke window on Linux
+
 ## 0.13.11 (2026-12-16)
 
 ### Features

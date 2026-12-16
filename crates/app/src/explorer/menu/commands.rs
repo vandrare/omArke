@@ -610,10 +610,20 @@ impl Explorer {
 
     /// Arke's own Properties window for `targets` (full path, whether it is a folder).
     pub(crate) fn open_properties(&self, targets: Vec<(PathBuf, bool)>, cx: &mut Context<Self>) {
+        if targets.is_empty() {
+            return;
+        }
+        // Let the menu release focus before capturing the return target.
+        let pane = cx.entity();
         let services = self.services.clone();
-        // Opened once the menu or key press that asked for it is done with this window.
         cx.defer(move |cx| {
-            crate::properties::open(services, targets, cx);
+            if cfg!(target_os = "linux")
+                && let Some(owner) = crate::workspace::Workspace::properties_owner(&pane, cx)
+            {
+                let _ = owner.update(cx, |ws, window, cx| ws.show_properties(targets, window, cx));
+            } else {
+                crate::properties::open(services, targets, cx);
+            }
         });
     }
 }

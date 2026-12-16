@@ -305,7 +305,7 @@ impl Properties {
         ))
     }
 
-    fn title_bar(&self, window: &Window) -> AnyElement {
+    fn title_bar(&self, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let title = window_title(&self.targets);
         div()
             .flex_none()
@@ -315,7 +315,7 @@ impl Properties {
             .child(
                 div()
                     .id("props-titlebar")
-                    .caption_area(WindowControlArea::Drag)
+                    .when(!self.embedded, |d| d.caption_area(WindowControlArea::Drag))
                     .flex_1()
                     .h_full()
                     .px(theme::s_16())
@@ -338,7 +338,37 @@ impl Properties {
                             .child(title),
                     ),
             )
-            .child(div().pr(theme::s_8()).child(caption_buttons(window)))
+            .child(if self.embedded {
+                div()
+                    .id("properties-dismiss")
+                    .debug_selector(|| "properties-dismiss".into())
+                    .a11y_button(t!("window.close"))
+                    .size(theme::h_ctl())
+                    .mr(theme::s_8())
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .rounded(theme::r_8())
+                    .cursor_pointer()
+                    .hover(|s| s.bg(theme::wash_strong()))
+                    .child(
+                        svg()
+                            .path(Icon::WinClose.path())
+                            .size(theme::icon())
+                            .text_color(theme::text()),
+                    )
+                    .on_click(
+                        cx.listener(|this, _: &ClickEvent, window, cx| {
+                            this.close_window(window, cx)
+                        }),
+                    )
+                    .into_any_element()
+            } else {
+                div()
+                    .pr(theme::s_8())
+                    .child(caption_buttons(window))
+                    .into_any_element()
+            })
             .into_any_element()
     }
 
@@ -384,10 +414,22 @@ impl Properties {
                     .child(button(
                         "props-close",
                         t!("props.close"),
-                        cx.listener(|this, _: &ClickEvent, window, _| this.close_window(window)),
+                        cx.listener(|this, _: &ClickEvent, window, cx| this.close_window(window,cx)),
                     )),
             )
             .into_any_element()
+    }
+}
+
+impl Properties {
+    pub(crate) fn panel_size(window: &Window) -> gpui::Size<gpui::Pixels> {
+        let viewport = window.viewport_size();
+        let fit = |available: gpui::Pixels, preferred| {
+            (available - theme::s_16() * 2.)
+                .max(px(1.))
+                .min(theme::scaled_px(preferred))
+        };
+        gpui::size(fit(viewport.width, 800.), fit(viewport.height, 720.))
     }
 }
 
@@ -404,11 +446,16 @@ impl Render for Properties {
         // Screen readers (and the taskbar) name the window by its title: it follows a rename, as
         // the title bar drawn below does.
         let title = window_title(&self.targets);
-        if title != self.shown_title {
+        if !self.embedded && title != self.shown_title {
             window.set_window_title(&title);
             self.shown_title = title;
         }
-        let columns = f32::from(window.bounds().size.width) >= sc(TWO_COLUMNS_FROM);
+        let width = if self.embedded {
+            Self::panel_size(window).width
+        } else {
+            window.bounds().size.width
+        };
+        let columns = f32::from(width) >= sc(TWO_COLUMNS_FROM);
         self.columns.set(if columns { 2 } else { 1 });
         let mut estimate = EST_TITLE + EST_FOOTER + 8. + 32.;
         let body = if self.loaded.is_some() {
@@ -502,7 +549,11 @@ impl Render for Properties {
         };
         // Worked out in sizes at 100%.
         self.estimate.set(sc(estimate));
-        self.fit_window(window, cx);
+        if self.embedded {
+            crate::keynav::set_view(Some(self.scroll.clone()));
+        } else {
+            self.fit_window(window, cx);
+        }
         div()
             .id("properties")
             // The window's keys are here from the start: a screen reader is told it is in the
@@ -512,20 +563,31 @@ impl Render for Properties {
             .track_focus(&self.focus)
             .on_action(cx.listener(Self::close))
             // Tab and Shift+Tab go round the window's controls: the name, the actions, the
-            // links, the check boxes and the buttons (#795). Not `keynav::next`: its scrolling
-            // into view follows the page that set it last, which may be in another window, and
-            // this window is sized to show its content.
-            .on_action(|_: &NextControl, window, cx| window.focus_next(cx))
-            .on_action(|_: &PrevControl, window, cx| window.focus_prev(cx))
+            // links, check boxes and buttons. Embedded sheets have their own focus scope.
+            .on_action(cx.listener(|this, _: &NextControl, window, cx| {
+                if this.embedded {
+                    crate::keynav::next_within(&this.focus, window, cx);
+                } else {
+                    window.focus_next(cx);
+                }
+            }))
+            .on_action(cx.listener(|this, _: &PrevControl, window, cx| {
+                if this.embedded {
+                    crate::keynav::prev_within(&this.focus, window, cx);
+                } else {
+                    window.focus_prev(cx);
+                }
+            }))
             .relative()
             .size_full()
             .flex()
             .flex_col()
-            .bg(theme::frame())
+            .when(self.embedded, |d| d.rounded(theme::r_12()))
+            .bg(if self.embedded { theme::overlay() } else { theme::frame() })
             .ui_font()
             .text_size(theme::fs_13())
             .text_color(theme::text())
-            .child(self.title_bar(window))
+            .child(self.title_bar(window, cx))
             .child(
                 div()
                     .flex_1()
@@ -537,6 +599,7 @@ impl Render for Properties {
                     .child(
                         div()
                             .id("props-scroll")
+                            .track_scroll(&self.scroll)
                             .size_full()
                             .overflow_y_scroll()
                             .p(theme::s_16())
@@ -545,7 +608,7 @@ impl Render for Properties {
             )
             .child(self.footer(cx))
             // Over everything: the edges that resize the window where the system doesn't.
-            .children(crate::chrome::resize_frame(window))
+            .when(!self.embedded, |d| d.children(crate::chrome::resize_frame(window)))
     }
 }
 

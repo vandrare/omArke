@@ -8,7 +8,9 @@ Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland
 
 Choose **Layout spacing** under Settings → Appearance or Settings → Omarchy. Compact, Standard and Comfortable adjust file rows, sidebar rows and control spacing together. Both pages share the same preference.
 
-Use Ctrl+B to collapse the sidebar. Local and network drives keep distinct icons. Hover over a drive for its name. Alt+Enter opens Properties as a dialog attached to the active omArke window. Press Escape to close it.
+Use Ctrl+B to collapse the sidebar. Local and network drives keep distinct icons. Hover over a drive for its name.
+
+Select files or folders and press Alt+Enter or choose **Properties** from the context menu. The panel opens inside the current omArke window. Scroll for more details and use Tab or Shift+Tab to move between controls. Press Escape, click Close or click the dimmed background to dismiss it. Requests from other applications can still open a standalone Properties window.
 
 Choose accent or semantic icons and scale toolbar icons and folder previews independently. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
 

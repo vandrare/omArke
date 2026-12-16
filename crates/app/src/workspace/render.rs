@@ -96,7 +96,7 @@ impl Render for Workspace {
         let root = div().id("workspace").key_context("Workspace");
         // Where no place under the pointer takes a drop, the drag card and the cursor of a drag
         // from another program say so.
-        crate::explorer::report_nothing(root, crate::explorer::drop_policy::Target::Nothing)
+        let content = crate::explorer::report_nothing(root, crate::explorer::drop_policy::Target::Nothing)
             .relative()
             .size_full()
             .flex()
@@ -350,7 +350,13 @@ impl Render for Workspace {
             // Over everything else: the edges that resize the window where the system doesn't.
             .children(crate::chrome::resize_frame(window))
             // Last, so it is what a screen reader finds at the window's bottom edge.
-            .children(self.render_status_line(cx))
+            .children(self.render_status_line(cx));
+        // Keep the modal outside Workspace's keyboard and mouse action handlers.
+        div()
+            .relative()
+            .size_full()
+            .child(content)
+            .children(self.render_properties(window, cx))
     }
 }
 

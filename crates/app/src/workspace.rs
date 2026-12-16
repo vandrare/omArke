@@ -44,6 +44,7 @@ mod palette_overlay;
 mod panes;
 pub(crate) mod pindrop;
 mod place_rename;
+mod properties_dialog;
 mod rail;
 mod recycle_page;
 mod render;
@@ -387,6 +388,7 @@ const MENU_KEYS: &[&str] = &[
 ];
 
 pub(crate) struct Workspace {
+    properties_dialog: Option<properties_dialog::PropertiesDialog>,
     services: Services,
     tabs: Vec<Tab>,
     pub(crate) active: usize,
@@ -582,6 +584,12 @@ impl Workspace {
         // nothing. The keyboard goes to the nearest place that is still there, else the folder
         // (#795). Tests fail instead (`focus_lost`), so each case gets its proper place.
         let focus_lost = cx.on_focus_lost(window, |this: &mut Self, window, cx| {
+            // A transient control (for example Stop counting) can disappear
+            // while focused. Keep subsequent shortcuts in the open modal.
+            if let Some(dialog) = &this.properties_dialog {
+                window.focus(&dialog.view.read(cx).focus_handle(cx), cx);
+                return;
+            }
             let near = window.focus_lost_restore_target(cx);
             // A control that went away inside the page shown (a status line's Fix once fixed)
             // leaves the keyboard on the page, as a dialog keeps it: Tab goes on from there.
@@ -661,6 +669,7 @@ impl Workspace {
             sub_menu: None,
             menu_return: None,
             split_cue: (None, crate::motion::Cue::default()),
+            properties_dialog: None,
             dropdown_window: Rc::default(),
             tab_flash: None,
             opener_run: None,

@@ -189,6 +189,7 @@ impl Properties {
             ),
             _ => (path.to_path_buf(), Vec::new()),
         };
+        cx.emit(super::DismissProperties);
         cx.defer(move |cx| show_in_arke(folder, select, false, cx));
     }
 
@@ -199,6 +200,7 @@ impl Properties {
         };
         let path = row.path.clone();
         if row.entry.is_dir_like() {
+            cx.emit(super::DismissProperties);
             cx.defer(move |cx| show_in_arke(path, Vec::new(), false, cx));
             return;
         }
@@ -214,6 +216,7 @@ impl Properties {
     pub(crate) fn open_in_new_tab(&self, cx: &mut Context<Self>) {
         if let Some(row) = self.single() {
             let path = row.path.clone();
+            cx.emit(super::DismissProperties);
             cx.defer(move |cx| show_in_arke(path, Vec::new(), true, cx));
         }
     }
@@ -326,16 +329,20 @@ impl Properties {
         &mut self,
         _: &CloseProperties,
         window: &mut Window,
-        _: &mut Context<Self>,
+        cx: &mut Context<Self>,
     ) {
-        self.close_window(window);
+        self.close_window(window, cx);
     }
 
     /// Closes the window; a folder still being counted stops with it.
-    pub(super) fn close_window(&self, window: &mut Window) {
+    pub(super) fn close_window(&self, window: &mut Window, cx: &mut Context<Self>) {
         self.cancel.store(true, Ordering::Relaxed);
         self.hash_cancel.store(true, Ordering::Relaxed);
-        window.remove_window();
+        if self.embedded {
+            cx.emit(super::DismissProperties);
+        } else {
+            window.remove_window();
+        }
     }
 }
 

@@ -1,8 +1,7 @@
-//! Arke's own Properties window (Alt+Enter, "Properties" in the menus).
+//! Properties for files and folders. Linux workspaces host this view in a modal.
+//! External requests and standalone views can use a dedicated window.
 //!
-//! One scrolling page in a window of its own (several can be open), built like the main window:
-//! the same material and title bar, cards like the settings page. From the top: what the item is
-//! (a picture or icon, the name, a line or two about it), quick actions, then cards for the
+//! The scrolling page contains a preview, the name, quick actions and cards for the
 //! general facts, the times, attributes and security, and, for folders, drives and several items,
 //! where the space goes. Everything applies the moment it is changed, nothing is written that the
 //! user did not change, and a failure shows under the thing that failed. The pages only Windows
@@ -180,7 +179,12 @@ enum Msg {
     Action(Result<(), String>),
 }
 
+pub(crate) struct DismissProperties;
+impl gpui::EventEmitter<DismissProperties> for Properties {}
+
 pub(crate) struct Properties {
+    embedded: bool,
+    scroll: gpui::ScrollHandle,
     services: Services,
     /// The search index, which answers a folder's space at once when it follows its drive live
     /// (`IndexService::usage_below`); otherwise the folder is walked.
@@ -267,8 +271,19 @@ impl Properties {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
-        // Light or dark, the accent and the material, as the main window has them.
-        crate::workspace::apply_theme(window, cx);
+        Self::build(services, targets, false, window, cx)
+    }
+
+    pub(crate) fn build(
+        services: Services,
+        targets: Vec<(PathBuf, bool)>,
+        embedded: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
+        if !embedded {
+            crate::workspace::apply_theme(window, cx);
+        }
         let (tx, rx) = flume::unbounded::<Msg>();
         let name = match targets.as_slice() {
             [(path, _)] => leaf(path),
@@ -305,22 +320,30 @@ impl Properties {
             ),
             // Clicking elsewhere applies the name, like pressing Enter.
             cx.on_blur(&input_focus, window, |this, _, cx| this.commit_name(cx)),
-            cx.observe_window_appearance(window, |_, window, cx| {
-                crate::workspace::apply_theme(window, cx);
-                window.refresh();
-            }),
-            cx.observe_window_bounds(window, |this, window, cx| this.bounds_changed(window, cx)),
-            // A control that goes away with the keyboard on it (Unblock once done, Stop once the
-            // count ends) leaves nothing focused, and then Tab has nowhere to start: the window
-            // takes the keyboard back (#795).
-            cx.on_focus_lost(window, |this, window, cx| {
-                crate::workspace::focus_lost(window);
-                window.focus(&this.focus, cx);
-            }),
         ];
+        if !embedded {
+            subscriptions.extend([
+                cx.observe_window_appearance(window, |_, window, cx| {
+                    crate::workspace::apply_theme(window, cx);
+                    window.refresh();
+                }),
+                cx.observe_window_bounds(window, |this, window, cx| {
+                    this.bounds_changed(window, cx)
+                }),
+                // A control that goes away with the keyboard on it (Unblock once done, Stop once the
+                // count ends) leaves nothing focused, and then Tab has nowhere to start: the window
+                // takes the keyboard back (#795).
+                cx.on_focus_lost(window, |this, window, cx| {
+                    crate::workspace::focus_lost(window);
+                    window.focus(&this.focus, cx);
+                }),
+            ]);
+        }
         // Whether the folder is a favorite (its action's label), and the size units.
         subscriptions.extend(crate::redraw::follow(crate::redraw::Stores::SETTINGS, cx));
         let this = Self {
+            embedded,
+            scroll: gpui::ScrollHandle::new(),
             services,
             index: crate::global_search::GlobalSearch::local_service(cx),
             table_times: crate::settings::SettingsStore::global(cx)
