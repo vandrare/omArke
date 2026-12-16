@@ -5,8 +5,8 @@
 use std::rc::Rc;
 
 use gpui::{
-    AnimationExt, AnyElement, App, ClickEvent, Context, Div, MouseButton, MouseDownEvent,
-    SharedString, Stateful, div, prelude::*, px, svg,
+    AnyElement, App, ClickEvent, Context, Div, MouseButton, MouseDownEvent, SharedString, Stateful,
+    div, prelude::*, px, svg,
 };
 use rust_i18n::t;
 
@@ -21,24 +21,112 @@ use crate::workspace::Workspace;
 use crate::workspace::arrange;
 use crate::workspace::sidebar_keys::NavRow;
 
+/// Each heading has its own clock so toggling one never finishes another's slide.
+#[derive(Default)]
+pub(super) struct SectionMotion {
+    cue: crate::motion::Cue,
+    #[cfg(test)]
+    fixed: Option<f32>,
+    from: f32,
+    // Last expanded row range in the upper or lower scroll list.
+    rows: std::cell::Cell<(bool, usize, usize)>,
+    heights: Rc<std::cell::RefCell<Vec<gpui::Pixels>>>,
+}
+
+impl SectionMotion {
+    fn progress(&self, sidebar: &Sidebar) -> Option<f32> {
+        if !crate::motion::enabled() {
+            return None;
+        }
+        #[cfg(test)]
+        if self.fixed.is_some() {
+            return self.fixed;
+        }
+        sidebar.cue_progress(&self.cue)
+    }
+
+    fn fraction(&self, collapsed: bool, t: f32) -> f32 {
+        let target = if collapsed { 0. } else { 1. };
+        self.from + (target - self.from) * crate::motion::ease_out_soft(t)
+    }
+}
+
+fn slot(section: SidebarSection) -> usize {
+    match section {
+        SidebarSection::Favorites => 0,
+        SidebarSection::ThisPc => 1,
+        SidebarSection::Network => 2,
+        _ => unreachable!("only collapsible headings animate"),
+    }
+}
+
 impl Sidebar {
-    /// The rows of `section` from `start` on: just expanded by its heading, they drop in under it
-    /// like a folder's in the tree.
-    pub(in crate::workspace) fn drop_in(
+    #[cfg(test)]
+    pub(crate) fn set_section_progress(&mut self, section: SidebarSection, progress: Option<f32>) {
+        let motion = &mut self.section_motion[slot(section)];
+        motion.fixed = progress;
+        motion.cue = Default::default();
+    }
+
+    pub(super) fn section_body(
         &self,
         section: SidebarSection,
         items: &mut Vec<AnyElement>,
-        start: usize,
+        start: Option<usize>,
     ) {
-        let (cued, cue) = &self.section_cue;
-        if *cued != Some(section) {
-            return;
+        let motion = &self.section_motion[slot(section)];
+        if let Some(first) = start {
+            motion.rows.set((self.keys.below.get(), first, items.len()));
         }
-        let Some(t) = self.cue_progress(cue) else {
+        let Some(t) = motion.progress(self) else {
             return;
         };
-        let rows: Vec<AnyElement> = items.drain(start..).collect();
-        items.extend(crate::motion::drop_in(rows, t));
+        let open = motion.fraction(start.is_none(), t);
+        let gap = theme::s_2();
+        let mut heights = motion.heights.borrow_mut();
+        let Some(first) = start else {
+            // Closed rows immediately leave keyboard navigation and hit testing.
+            let full = heights.iter().fold(px(0.), |sum, h| sum + *h + gap);
+            let remaining = full * open - gap;
+            if remaining > px(0.) {
+                items.push(div().flex_none().h(remaining).into_any_element());
+            }
+            return;
+        };
+        // Keep one scroll item per row and stable element IDs throughout the reveal.
+        // Measure the unclipped child as tile grids and drive rows can differ in height.
+        heights.resize(items.len() - first, theme::h_row_side());
+        let mut remaining = heights.iter().fold(px(0.), |sum, h| sum + *h + gap) * open;
+        let rows = items.split_off(first);
+        for (ix, row) in rows.into_iter().enumerate() {
+            let visible = remaining.clamp(px(0.), heights[ix] + gap);
+            remaining -= visible;
+            let measured = Rc::clone(&motion.heights);
+            let inner = div().relative().flex_none().child(row).child(
+                gpui::canvas(
+                    move |bounds, _, _| {
+                        if let Some(h) = measured.borrow_mut().get_mut(ix) {
+                            *h = bounds.size.height;
+                        }
+                    },
+                    |_, _, _, _| (),
+                )
+                .absolute()
+                .size_full(),
+            );
+            items.push(
+                div()
+                    .flex()
+                    .flex_col()
+                    .flex_none()
+                    .overflow_hidden()
+                    .h((visible - gap).max(px(0.)))
+                    .mb(visible.min(gap) - gap)
+                    .opacity(open)
+                    .child(inner)
+                    .into_any_element(),
+            );
+        }
     }
 
     /// A section's heading. A click collapses the section to it or expands it again
@@ -53,30 +141,14 @@ impl Sidebar {
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
         let (id, title) = section_id(section);
-        let (cued, cue) = &self.section_cue;
-        let turning = (*cued == Some(section) && cue.live_at(std::time::Instant::now()))
-            .then(|| cue.serial());
-        let turn = move |t: f32| {
-            gpui::Transformation::rotate(gpui::percentage(if collapsed {
-                0.25 * (1. - t)
-            } else {
-                0.25 * t
-            }))
-        };
+        let motion = &self.section_motion[slot(section)];
+        let progress = motion.progress(self);
+        let open = motion.fraction(collapsed, progress.unwrap_or(1.));
         let glyph = svg()
             .path(Icon::ChevronRight.path())
             .size(theme::icon_sm())
-            .text_color(theme::text_subtle());
-        let glyph = match turning {
-            Some(serial) => glyph
-                .with_animation(
-                    gpui::ElementId::Name(format!("{id}-chev-{serial}").into()),
-                    crate::motion::fast(),
-                    move |s, t| s.with_transformation(turn(t)),
-                )
-                .into_any_element(),
-            None => glyph.with_transformation(turn(1.)).into_any_element(),
-        };
+            .text_color(theme::text_subtle())
+            .with_transformation(gpui::Transformation::rotate(gpui::percentage(0.25 * open)));
         let header = div()
             .id(id)
             .debug_selector(move || id.to_owned())
@@ -109,7 +181,7 @@ impl Sidebar {
                             .flex()
                             .flex_none()
                             .items_center()
-                            .when(!collapsed, |d| {
+                            .when(!collapsed && progress.is_none(), |d| {
                                 d.invisible().group_hover(id, gpui::Styled::visible)
                             })
                             .child(glyph),
@@ -154,8 +226,33 @@ impl Sidebar {
     /// Collapses a section or expands it again (remembered). This PC expanded again catches up
     /// with the current folder.
     pub(super) fn toggle_section(&mut self, section: SidebarSection, cx: &mut Context<Self>) {
-        self.section_cue.0 = Some(section);
-        self.section_cue.1.fire();
+        let collapsed = SettingsStore::global(cx)
+            .read(cx)
+            .settings
+            .is_collapsed(section);
+        let motion = &mut self.section_motion[slot(section)];
+        if crate::motion::enabled() {
+            let progress = motion.cue.progress();
+            motion.from = motion.fraction(collapsed, progress.unwrap_or(1.));
+            if !collapsed && progress.is_none() {
+                let (below, first, end) = motion.rows.get();
+                let scroll = if below {
+                    &self.places_below_scroll
+                } else {
+                    &self.places_scroll
+                };
+                *motion.heights.borrow_mut() = (first..end)
+                    .map(|ix| {
+                        scroll
+                            .bounds_for_item(ix)
+                            .map_or_else(theme::h_row_side, |b| b.size.height)
+                    })
+                    .collect();
+            }
+            motion.cue.fire();
+        } else {
+            motion.cue = Default::default();
+        }
         SettingsStore::global(cx).update(cx, |s, cx| {
             s.update(|st| st.toggle_collapsed(section), cx);
         });

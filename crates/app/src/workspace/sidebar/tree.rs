@@ -815,6 +815,7 @@ impl Sidebar {
         );
         // Collapsed to its heading; adding a location stays one click away.
         if collapsed {
+            self.section_body(SidebarSection::Network, out, None);
             return;
         }
         let start = out.len();
@@ -1055,7 +1056,7 @@ impl Sidebar {
                 cx,
             );
         }
-        self.drop_in(SidebarSection::Network, out, start);
+        self.section_body(SidebarSection::Network, out, Some(start));
     }
 
     fn render_device(

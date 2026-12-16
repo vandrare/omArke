@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.10 (2026-12-16)
+
+### Features
+
+- Smooth sidebar section transitions and respect Linux desktop animation preferences
+
 ## 0.13.9 (2026-12-16)
 
 ### Features

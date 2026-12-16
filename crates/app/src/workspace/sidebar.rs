@@ -484,7 +484,7 @@ pub(crate) struct Sidebar {
     /// (`Workspace::keep_rows_under_tiles_still`).
     pub(super) grid_height: std::cell::Cell<Option<f32>>,
     /// A section heading was just clicked: its chevron turns and, expanding, its rows drop in.
-    pub(super) section_cue: (Option<crate::settings::SidebarSection>, crate::motion::Cue),
+    section_motion: [sections::SectionMotion; 3],
     /// The Shelf row was just clicked: the same for its items.
     pub(super) shelf_cue: crate::motion::Cue,
     /// A cue drawn in the sidebar is still playing: the sidebar's `render` asks for the next
@@ -638,7 +638,7 @@ impl Sidebar {
             tile_rows: std::cell::Cell::new(0),
             tiles_item: std::cell::Cell::new(0),
             grid_height: std::cell::Cell::new(None),
-            section_cue: (None, crate::motion::Cue::default()),
+            section_motion: Default::default(),
             shelf_cue: crate::motion::Cue::default(),
             frame_wanted: std::cell::Cell::new(false),
             keys: super::sidebar_keys::SidebarKeys::default(),
@@ -822,11 +822,6 @@ impl Sidebar {
     /// Whether the full sidebar is open over the collapsed one.
     pub(crate) const fn peek_open(&self) -> bool {
         self.peek.is_open()
-    }
-
-    /// Sets the cue of the section heading last clicked playing or not.
-    pub(crate) fn set_section_cue_playing(&mut self, playing: bool) {
-        self.section_cue.1.set_playing_for_test(playing);
     }
 
     /// Changes each time expanding the sidebar plays its slide.

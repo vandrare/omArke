@@ -287,9 +287,11 @@ impl Sidebar {
                     let offset = items.len();
                     let (pins, start) = self.render_pins(current, rule || home_above, offset, cx);
                     items.extend(pins);
-                    if let Some(start) = start {
-                        self.drop_in(SidebarSection::Favorites, &mut items, offset + start);
-                    }
+                    self.section_body(
+                        SidebarSection::Favorites,
+                        &mut items,
+                        start.map(|i| offset + i),
+                    );
                     pins_end = Some(items.len());
                 }
                 Item::RecycleBin => {
@@ -340,7 +342,9 @@ impl Sidebar {
                     if !this_pc_collapsed {
                         let start = items.len();
                         self.render_this_pc(places, current, network_hidden, &mut items, cx);
-                        self.drop_in(SidebarSection::ThisPc, &mut items, start);
+                        self.section_body(SidebarSection::ThisPc, &mut items, Some(start));
+                    } else {
+                        self.section_body(SidebarSection::ThisPc, &mut items, None);
                     }
                 }
                 Item::Network => {

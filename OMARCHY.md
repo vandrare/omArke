@@ -8,6 +8,8 @@ Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland
 
 Choose accent or semantic icons, scale toolbar icons and folder previews independently, or enable compact layout. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
 
+Favorites, This PC and Network expand and collapse smoothly. To skip animations, disable desktop animations in the GTK settings. omArke reads `org.gnome.desktop.interface enable-animations` during its background settings refresh when GSettings is available.
+
 Press F4 to open or hide a tmux shell in the current folder. It retains its working directory while hidden. Use the external terminal for full-screen tools and advanced keyboard input. Open in Codex is available from folder and sidebar menus when enabled and Codex is installed.
 
 ### Network shares

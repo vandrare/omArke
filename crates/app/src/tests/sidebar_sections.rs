@@ -259,41 +259,122 @@ fn sections_collapse_independently(cx: &mut TestAppContext) {
     );
 }
 
+#[gpui::test]
+fn collapsed_favorites_leave_the_keyboard_walk_immediately(cx: &mut TestAppContext) {
+    let (ws, cx) = window(cx);
+    change(cx, |st| st.favorites = Some(vec![p("a")]));
+    refresh(cx);
+    let expanded = super::sidebar_keys::walk_down(&ws, cx);
+    assert!(
+        expanded.iter().any(|key| key.starts_with("tile-")),
+        "{expanded:?}"
+    );
+    crate::motion::force_for_test(true);
+    let heading = bounds(cx, "pin-list-label").center();
+    click(cx, heading);
+    ws.update(cx, |ws, cx| {
+        ws.sidebar().update(cx, |sidebar, _| {
+            sidebar.set_section_progress(SidebarSection::Favorites, Some(0.25));
+        })
+    });
+    refresh(cx);
+    let closing = super::sidebar_keys::walk_down(&ws, cx);
+    crate::motion::force_for_test(false);
+    assert!(
+        closing.iter().any(|key| key == "section-pin-list-label"),
+        "{closing:?}"
+    );
+    assert!(
+        closing.iter().all(|key| !key.starts_with("tile-")),
+        "{closing:?}"
+    );
+}
+
+#[gpui::test]
+fn favorites_slide_and_reduced_motion_skips_the_transition(cx: &mut TestAppContext) {
+    let (ws, cx) = window(cx);
+    change(cx, |st| {
+        st.favorites = Some(vec![p("a"), p("b")]);
+        st.pinned = vec![p("c")];
+    });
+    refresh(cx);
+    let heading = bounds(cx, "pin-list-label").center();
+    let open = bounds(cx, "this-pc-header").top();
+    let midway = |cx: &mut VisualTestContext| {
+        ws.update(cx, |ws, cx| {
+            ws.sidebar().update(cx, |sidebar, _| {
+                sidebar.set_section_progress(SidebarSection::Favorites, Some(0.25));
+            })
+        });
+        refresh(cx);
+        bounds(cx, "this-pc-header").top()
+    };
+    crate::motion::force_for_test(true);
+    click(cx, heading);
+    let closing = midway(cx);
+    assert!(!drawn(cx, "pin-row-0"));
+    crate::motion::force_for_test(false);
+    refresh(cx);
+    let closed = bounds(cx, "this-pc-header").top();
+    assert!(
+        closed < closing && closing < open,
+        "{closed:?} < {closing:?} < {open:?}"
+    );
+    crate::motion::force_for_test(true);
+    click(cx, heading);
+    let opening = midway(cx);
+    assert!(
+        closed < opening && opening < open,
+        "{closed:?} < {opening:?} < {open:?}"
+    );
+    crate::motion::force_for_test(false);
+    refresh(cx);
+    assert_eq!(bounds(cx, "this-pc-header").top(), open);
+}
+
 /// A row dropping in under a heading that was just expanded takes a click made during the
 /// transition, even when the press comes while it plays and the release after it ended: the rows
 /// are styled in place, never wrapped in an animation that is taken away again (that mounted them
 /// anew, and the release found no press).
 #[gpui::test]
-#[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_click_during_the_drop_in_still_lands(cx: &mut TestAppContext) {
     crate::motion::force_for_test(true);
+    let (folder, root) = if cfg!(windows) {
+        (r"C:\w", r"C:\")
+    } else {
+        ("/work", "/")
+    };
     let fs = FakeFs::new();
-    fs.insert_many(r"C:\w", 1);
+    fs.insert_many(root, 1);
+    fs.insert_many(folder, 1);
     let shell = Arc::new(FakeShell::default());
     shell.extra_places.lock().push(crate::shell::Place {
-        label: "Local Disk (C:)".into(),
-        path: PathBuf::from(r"C:\"),
+        label: "Test Drive".into(),
+        path: PathBuf::from(root),
         kind: crate::shell::PlaceKind::Drive {
             remote: false,
             space: None,
         },
     });
-    let (ws, cx) = setup_workspace_with(cx, fs, shell, r"C:\w");
+    let (ws, cx) = setup_workspace_with(cx, fs, shell, folder);
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
-    wait_until(cx, &view, "load", loaded(r"C:\w"));
+    wait_until(cx, &view, "load", |v| {
+        loaded(folder)(v) && v.places.iter().any(|p| p.label == "Test Drive")
+    });
     cx.simulate_resize(gpui::size(px(1200.), px(900.)));
     change(cx, |st| st.toggle_collapsed(SidebarSection::ThisPc));
     refresh(cx);
-    let drive = "sidebar Local Disk (C:)";
+    let drive = "sidebar Test Drive";
     assert!(!drawn(cx, drive), "This PC starts collapsed");
 
     let at = bounds(cx, "this-pc-header").center();
     click(cx, at);
     assert!(!collapsed(cx, SidebarSection::ThisPc));
-    // Drawn mid-transition (the cue's clock is real time, so it is set going again here).
+    // Hold the animation halfway through for a deterministic press.
     ws.update(cx, |ws, cx| {
-        ws.sidebar()
-            .update(cx, |sidebar, _| sidebar.set_section_cue_playing(true));
+        ws.sidebar().update(cx, |sidebar, _| {
+            sidebar.set_section_progress(SidebarSection::ThisPc, Some(0.5))
+        });
     });
     cx.update(|window, _| window.refresh());
     cx.run_until_parked();
@@ -307,8 +388,9 @@ fn a_click_during_the_drop_in_still_lands(cx: &mut TestAppContext) {
     });
     // Over before the release, and drawn so.
     ws.update(cx, |ws, cx| {
-        ws.sidebar()
-            .update(cx, |sidebar, _| sidebar.set_section_cue_playing(false));
+        ws.sidebar().update(cx, |sidebar, _| {
+            sidebar.set_section_progress(SidebarSection::ThisPc, None)
+        });
     });
     refresh(cx);
     cx.simulate_event(MouseUpEvent {
@@ -318,7 +400,7 @@ fn a_click_during_the_drop_in_still_lands(cx: &mut TestAppContext) {
         click_count: 1,
     });
     cx.run_until_parked();
-    wait_until(cx, &view, "the drive opens", loaded(r"C:\"));
+    wait_until(cx, &view, "the drive opens", loaded(root));
     crate::motion::force_for_test(false);
 }
 

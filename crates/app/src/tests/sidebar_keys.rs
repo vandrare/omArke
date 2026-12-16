@@ -237,7 +237,7 @@ fn f6_lands_on_the_nearest_folder_above_when_the_current_one_is_hidden(cx: &mut 
 }
 
 /// Every row the cursor reaches walking down from the first one (F6, Home, then Down).
-fn walk_down(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<String> {
+pub(super) fn walk_down(ws: &Entity<Workspace>, cx: &mut VisualTestContext) -> Vec<String> {
     key(cx, "f6");
     key(cx, "home");
     let mut seen = Vec::new();

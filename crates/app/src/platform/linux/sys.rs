@@ -124,7 +124,7 @@ pub(crate) fn restore_window(window: WindowRef) {
     }
 }
 
-/// Re-reads the desktop's settings Arke follows: its UI and monospace fonts, through the desktop
+/// Refreshes the desktop animation setting and the UI and monospace fonts through the desktop
 /// portal (`arke_platform::linux::desktop`). On a thread of its own, as the portal may be slow to
 /// start or missing; a change shows when each window next syncs its look (on activation). The
 /// first read starts with fontconfig's own fonts, ready before the first window draws, so it never
@@ -143,6 +143,19 @@ pub(crate) fn refresh_ui_settings() {
             if !READ.swap(true, Ordering::AcqRel) {
                 let fonts = arke_platform::linux::desktop::fontconfig_fonts();
                 crate::theme::set_system_fonts(fonts.ui.as_deref(), fonts.mono.as_deref());
+            }
+            // GTK desktops expose this preference even without a settings portal.
+            // Leave the current preference alone if the schema or tool is missing.
+            if let Ok(output) = std::process::Command::new("gsettings")
+                .args(["get", "org.gnome.desktop.interface", "enable-animations"])
+                .output()
+                && output.status.success()
+            {
+                match output.stdout.trim_ascii() {
+                    b"true" => crate::motion::set_system_setting(true),
+                    b"false" => crate::motion::set_system_setting(false),
+                    _ => {}
+                }
             }
             let fonts = arke_platform::linux::desktop::fonts();
             if crate::theme::set_system_fonts(fonts.ui.as_deref(), fonts.mono.as_deref()) {
