@@ -17,6 +17,8 @@
 //! for all also that Continue starts it. The keyboard stays where it is: moved to Continue, a
 //! second Enter would replace files before that was heard.
 
+mod comparison;
+
 use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::ops::Range;
@@ -105,6 +107,7 @@ enum Press {
 
 /// The open dialog.
 struct Dialog {
+    previews: Rc<comparison::Snippets>,
     ask: Box<Ask>,
     /// One per conflict, in the list's order.
     choices: Vec<Choice>,
@@ -257,6 +260,7 @@ impl Explorer {
             }
             let (title, body) = question(&ask);
             let open = Dialog {
+                previews: Rc::default(),
                 choices: vec![Choice::KeepBoth; ask.scan.conflicts.len()],
                 ask,
                 cursor: 0,
@@ -568,7 +572,17 @@ impl Explorer {
         )
         .track_scroll(&open.scroll)
         .size_full();
-        let list_h = row_h() * count.min(ROWS_SHOWN) as f32;
+        let comparison = (viewport.height >= theme::scaled_px(540.)
+            && viewport.width >= theme::scaled_px(480.))
+        .then(|| open.ask.scan.conflicts.get(open.cursor))
+        .flatten()
+        .map(|conflict| comparison::panel(self, open, conflict, cx));
+        let list_h = row_h()
+            * count.min(if comparison.is_some() {
+                ROWS_SHOWN - 2
+            } else {
+                ROWS_SHOWN
+            }) as f32;
         // A click with the mouse hands the keyboard back to the dialog, so Enter still runs Go
         // after picking a choice for all; from the keyboard the button keeps it, as Tab left it.
         let all = |id: &'static str, choice: Choice, label: String| {
@@ -657,6 +671,7 @@ impl Explorer {
                         t!("conflict.all_skip").into_owned(),
                     )),
             )
+            .children(comparison)
             .child(
                 div()
                     .id("conflict-list")

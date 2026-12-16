@@ -695,3 +695,96 @@ fn every_button_of_the_conflict_dialog_works_from_the_keyboard(cx: &mut TestAppC
     assert!(!asking(&view, cx));
     assert_eq!(settled(&shell).len(), 1);
 }
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn conflict_previews_follow_the_selection_and_escape_cancels(cx: &mut TestAppContext) {
+    let tmp = tempfile::tempdir().unwrap();
+    let src = tmp.path().join("src");
+    let dst = tmp.path().join("dst");
+    let fs = FakeFs::new();
+    for dir in [&src, &dst] {
+        std::fs::create_dir(dir).unwrap();
+        fs.insert_dir(
+            dir,
+            vec![dated("note.txt", 4, 1000), dated("other.png", 9, 2000)],
+        );
+        let text = if dir == &src { "left" } else { "right" };
+        std::fs::write(dir.join("note.txt"), text).unwrap();
+        fs.set_content(dir.join("note.txt"), text.as_bytes().to_vec());
+        fs.set_content(
+            dir.join("other.png"),
+            if dir == &src {
+                png_bytes(120, 60)
+            } else {
+                png_bytes(60, 120)
+            },
+        );
+    }
+    let shell = Arc::new(FakeShell::default());
+    let start = src.to_str().unwrap();
+    let (view, cx) = setup(cx, fs, Arc::clone(&shell), start);
+    wait_until(cx, &view, "load", loaded(start));
+    cx.simulate_resize(gpui::size(gpui::px(1100.), gpui::px(800.)));
+    cx.update(|_, cx| {
+        crate::settings::SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(
+                |st| {
+                    st.show_thumbnails = true;
+                    st.network_thumbnails = true;
+                },
+                cx,
+            )
+        });
+    });
+    view.update(cx, |v, cx| {
+        v.run_transfer(
+            vec![src.join("note.txt"), src.join("other.png")],
+            dst.clone(),
+            false,
+            cx,
+        )
+    });
+    wait_until(cx, &view, "asks", |v| v.conflict_rows().is_some());
+    let end = std::time::Instant::now() + Duration::from_secs(5);
+    while cx.debug_bounds("conflict-excerpt-1").is_none() {
+        assert!(std::time::Instant::now() < end, "missing comparison text");
+        cx.update(|w, _| w.refresh());
+        cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let left = cx.debug_bounds("conflict-preview-0").unwrap();
+    let right = cx.debug_bounds("conflict-preview-1").unwrap();
+    assert!(left.right() <= right.left());
+    assert!(cx.debug_bounds("conflict-excerpt-0").is_some());
+    cx.simulate_keystrokes("down");
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("conflict-excerpt-0").is_none());
+    let end = std::time::Instant::now() + Duration::from_secs(5);
+    while ["conflict-image-0", "conflict-image-1"]
+        .iter()
+        .any(|id| cx.debug_bounds(id).is_none())
+    {
+        assert!(
+            std::time::Instant::now() < end,
+            "missing image previews: {:?}",
+            loaded_media(&view, cx)
+        );
+        cx.update(|w, _| w.refresh());
+        cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    cx.simulate_resize(gpui::size(gpui::px(740.), gpui::px(480.)));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("conflict-preview-0").is_none());
+    assert!(cx.debug_bounds("conflict-row-0").is_some());
+    cx.simulate_keystrokes("ctrl-2");
+    assert!(rows(&view, cx).iter().all(|r| r.2 == Choice::Replace));
+    cx.simulate_keystrokes("escape");
+    wait_until(cx, &view, "cancelled", |v| v.running.count() == 0);
+    assert!(settled(&shell).is_empty());
+    assert_eq!(
+        std::fs::read_to_string(dst.join("note.txt")).unwrap(),
+        "right"
+    );
+}

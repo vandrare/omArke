@@ -50,6 +50,8 @@ impl Choice {
 /// One side of a conflict, as listed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Side {
+    pub(crate) kind: Option<EntryKind>,
+    pub(crate) attributes: u32,
     pub(crate) is_dir: bool,
     pub(crate) size: u64,
     pub(crate) modified: Option<SystemTime>,
@@ -58,6 +60,8 @@ pub(crate) struct Side {
 impl Side {
     fn of(entry: &Entry) -> Self {
         Self {
+            kind: Some(entry.kind),
+            attributes: entry.attributes,
             is_dir: entry.is_dir_like(),
             size: entry.size,
             modified: entry.modified,
@@ -66,6 +70,8 @@ impl Side {
 
     /// An item that couldn't be read: shown as a file with nothing known about it.
     const UNKNOWN: Self = Self {
+        kind: None,
+        attributes: 0,
         is_dir: false,
         size: 0,
         modified: None,
@@ -75,6 +81,8 @@ impl Side {
 /// An item whose name is taken where it goes.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Conflict {
+    /// The actual item compared, including the spelling on disk or an earlier source.
+    pub(crate) compared: PathBuf,
     /// The item being copied or moved.
     pub(crate) source: PathBuf,
     /// Its place from the destination: its name, or `Docs\a.txt` inside a folder that merges.
@@ -267,6 +275,7 @@ impl Scanner<'_> {
         }
         let (incoming, existing) = (Side::of(incoming), Side::of(existing));
         let conflict = Conflict {
+            compared: target,
             source: source.to_path_buf(),
             rel: Arc::from(rel),
             incoming,
@@ -342,7 +351,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
         taken: HashMap::from([(home.clone(), there.lowered().collect())]),
     };
     // What earlier items of this operation put into the destination, by name as it matches them.
-    let mut given: HashMap<String, Side> = HashMap::new();
+    let mut given: HashMap<String, (&Path, Side)> = HashMap::new();
     let mut nodes = Vec::new();
     for source in sources {
         if scanner.cancelled() {
@@ -365,9 +374,10 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
         let entry = fs.stat(source).ok();
         let side = entry.as_ref().map_or(Side::UNKNOWN, Side::of);
         let key = there.key(&name);
-        if let Some(earlier) = given.get(&key).copied() {
+        if let Some((path, earlier)) = given.get(&key).copied() {
             // Another item of this operation takes the name first.
             let conflict = Conflict {
+                compared: path.to_owned(),
                 source: source.clone(),
                 rel: Arc::from(name.as_str()),
                 incoming: side,
@@ -377,7 +387,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
             nodes.push(scanner.ask(conflict, dest));
             continue;
         }
-        given.insert(key, side);
+        given.insert(key, (source, side));
         match (there.get(&name), &entry) {
             (None, _) => {
                 scanner.take(dest, &name);
@@ -392,6 +402,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
             // The item can't be read: asked about as a whole, kept as both or skipped.
             (Some(existing), None) => {
                 let conflict = Conflict {
+                    compared: dest.join(&*existing.name),
                     source: source.clone(),
                     rel: Arc::from(name.as_str()),
                     incoming: side,
@@ -1025,6 +1036,7 @@ mod tests {
     #[test]
     fn earlier_answers_hold_only_for_the_same_conflicts() {
         let conflict = |size: u64| Conflict {
+            compared: PathBuf::from("dest/a.txt"),
             source: PathBuf::from(r"C:\src\a.txt"),
             rel: Arc::from("a.txt"),
             incoming: Side::of(&file("a.txt", 1, 10)),

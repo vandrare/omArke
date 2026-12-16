@@ -24,6 +24,14 @@ Use **Name server** to customize the sidebar heading. Apply a blank name to rest
 
 After saving a share, click **Auto reconnect off** to enable silent retries. omArke checks saved mounts when a window opens and periodically while it remains open. It retries missing opted-in shares at most once a minute, without prompting for credentials. If a login or host key needs confirmation, use **Reconnect**. Auto reconnect preferences live in `auto-shares.json` alongside the bookmarks. Forgetting a bookmark or unmounting it through omArke disables its retries. Disable retries first if you plan to unmount elsewhere.
 
+## Comparing files before replacing them
+
+When copying or moving into a folder with matching names, select a conflict with a click or the Up and Down keys. The left card shows the incoming item and the right card shows the item it conflicts with. Each includes the path, size and modified date when available.
+
+The comparison shows thumbnails for supported media or a short excerpt for text and code. Disabled previews, unavailable files and unsupported types use icons. Network locations follow the network thumbnail preference. Enlarge a small window to reveal the comparison.
+
+Choose **Keep Both**, **Replace** or **Skip** for each item, or use the buttons for all eligible items. Press Escape to cancel before any replacement.
+
 ## Sessions
 
 Enable session restoration to reopen tabs and splits. Keep folder memory enabled for scroll positions. The default file manager switch is optional. Installing alone leaves existing folder associations and Hyprland shortcuts intact.

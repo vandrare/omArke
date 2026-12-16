@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.8 (2026-12-16)
+
+### Features
+
+- Compare thumbnails and text excerpts side by side before replacing files
+
 ## 0.13.7 (2026-12-16)
 
 ### Features
