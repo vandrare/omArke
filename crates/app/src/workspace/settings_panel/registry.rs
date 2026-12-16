@@ -763,10 +763,15 @@ pub(super) static ROWS: &[Row] = &[
     ))),
     Row::new(
         (P::Omarchy, G::Desktop, 80),
-        "om-compact",
-        "om.compact",
-        super::desktop::compact,
-    ),
+        "om-spacing",
+        "om.spacing",
+        super::desktop::spacing,
+    )
+    .words(&["compact", "comfortable", "standard", "density"])
+    .holds(plain!(density, |s| label_of(
+        &appearance::density_options(),
+        &s.density
+    ))),
     Row::new(
         (P::Omarchy, G::Desktop, 90),
         "om-terminal_app",

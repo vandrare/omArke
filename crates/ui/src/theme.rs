@@ -230,10 +230,9 @@ scaled!(h_row_tight, 28.);
 // List row height (comfortable).
 scaled!(h_row_comfortable, 40.);
 
-/// Sidebar rows (folders, places, tabs, the Shelf, Home and Settings): compact rows in compact
-/// density (#438), the standard height otherwise. Section headings keep [`h_row`].
+/// Sidebar rows and section headings follow the selected layout spacing.
 pub fn h_row_side() -> Pixels {
-    by_room(24., 32., 32.)
+    by_room(24., 32., 36.)
 }
 
 /// The strip between two sidebar sections, a hairline across its middle: a little more room

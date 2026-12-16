@@ -898,8 +898,7 @@ fn shift_alt_arrows_move_a_favorite_in_the_sidebar(cx: &mut TestAppContext) {
     assert_eq!(cursor(&ws, cx).as_deref(), Some(r"tree-1-C:\work"));
 }
 
-/// The sidebar's rows follow the density like the file list (#438): compact rows in compact
-/// density, the standard height otherwise (comfortable keeps it, as before).
+/// Sidebar and file rows follow all three spacing presets.
 #[gpui::test]
 #[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn sidebar_rows_follow_the_density(cx: &mut TestAppContext) {
@@ -910,7 +909,7 @@ fn sidebar_rows_follow_the_density(cx: &mut TestAppContext) {
     for (density, side, list) in [
         (Density::Compact, 24., 21.),
         (Density::Standard, 32., 32.),
-        (Density::Comfortable, 32., 40.),
+        (Density::Comfortable, 36., 40.),
     ] {
         cx.update(|_, cx| {
             crate::settings::SettingsStore::global(cx)

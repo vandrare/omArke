@@ -1267,7 +1267,7 @@ settings.ui_scale:
   ko: "인터페이스 배율"
   th: "ขนาดอินเทอร์เฟซ"
 settings.list_density:
-  en: List density
+  en: Layout spacing
   de: Listendichte
   es: Densidad de la lista
   pt-BR: Densidade da lista
@@ -4374,8 +4374,8 @@ om.toolbar_pct:
   en: "Toolbar icon size"
 om.preview_pct:
   en: "Folder preview size"
-om.compact:
-  en: "Compact layout"
+om.spacing:
+  en: "Layout spacing"
 om.terminal_app:
   en: "External terminal"
 om.codex_menu:

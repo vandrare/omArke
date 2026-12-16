@@ -49,6 +49,13 @@ pub(crate) fn open(
     let bounds = start_bounds(source.as_ref(), cx);
     let opened = cx.open_window(
         WindowOptions {
+            // A file manager request belongs to the active window. Standalone
+            // requests can arrive through the resident service without a parent.
+            kind: if cfg!(target_os = "linux") && source.is_some() {
+                gpui::WindowKind::Dialog
+            } else {
+                gpui::WindowKind::Normal
+            },
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             // The bounds are in that monitor's pixels (#466). Without it gpui reads them as the main
             // monitor's, and with another scale the window opens there or at a wrong size.

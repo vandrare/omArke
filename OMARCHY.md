@@ -6,7 +6,11 @@ This guide covers the Linux build from the main branch of [vandrare/omArke](http
 
 Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland rounding. The system palette comes from `~/.local/state/omarchy/current/theme/colors.toml` or the corresponding XDG state directory. The theme-set hook repaints the launcher icon. A launcher that caches icons may need to be reopened.
 
-Choose accent or semantic icons, scale toolbar icons and folder previews independently, or enable compact layout. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
+Choose **Layout spacing** under Settings → Appearance or Settings → Omarchy. Compact, Standard and Comfortable adjust file rows, sidebar rows and control spacing together. Both pages share the same preference.
+
+Use Ctrl+B to collapse the sidebar. Local and network drives keep distinct icons. Hover over a drive for its name. Alt+Enter opens Properties as a dialog attached to the active omArke window. Press Escape to close it.
+
+Choose accent or semantic icons and scale toolbar icons and folder previews independently. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
 
 Favorites, This PC and Network expand and collapse smoothly. To skip animations, disable desktop animations in the GTK settings. omArke reads `org.gnome.desktop.interface enable-animations` during its background settings refresh when GSettings is available.
 

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.11 (2026-12-16)
+
+### Features
+
+- Open Properties as a dialog, show drive icons in the collapsed sidebar and unify spacing presets
+
 ## 0.13.10 (2026-12-16)
 
 ### Features

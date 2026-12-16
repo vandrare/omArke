@@ -1,6 +1,6 @@
 //! The collapsed sidebar (#91, #122): a narrow column of icons, toggled with Ctrl+B or the button at
 //! its top. Home, the quick access folders, the pinned folders, the Recycle Bin and the Shelf, the
-//! drives (as their letters), the vertical tabs and Settings stay one click away, with their names
+//! drives (as icons), the vertical tabs and Settings stay one click away, with their names
 //! on hover.
 //!
 //! Resting the pointer at the window's left edge, beside the column's buttons, opens the full
@@ -9,7 +9,7 @@
 //! to one of them, opened it by accident (#1154). Clicking the Shelf opens it the same way, since
 //! its items need the full width.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::time::Duration;
 
 use gpui::{
@@ -146,12 +146,6 @@ fn divider() -> AnyElement {
         .my(theme::s_4())
         .bg(theme::line())
         .into_any_element()
-}
-
-/// "C:" for `C:\`; the root's own text otherwise.
-fn drive_letter(root: &Path) -> String {
-    let text = root.to_string_lossy();
-    text.trim_end_matches('\\').to_owned()
 }
 
 impl Workspace {
@@ -818,8 +812,23 @@ impl Sidebar {
                 Item::Shelf if !super::sidebar::section_hidden(SidebarSection::Shelf, cx) => {
                     places.push(self.rail_shelf(cx));
                 }
-                Item::ThisPc if !super::sidebar::section_hidden(SidebarSection::ThisPc, cx) => {
-                    let drives = self.rail_drives(cx);
+                Item::ThisPc | Item::Network => {
+                    let section = if *section == Item::Network {
+                        SidebarSection::Network
+                    } else {
+                        SidebarSection::ThisPc
+                    };
+                    if super::sidebar::section_hidden(section, cx) {
+                        continue;
+                    }
+                    let mut drives = self.rail_drives(section == SidebarSection::Network, cx);
+                    // As in the expanded sidebar, keep mounted shares under This PC
+                    // when the separate Network section is hidden.
+                    if section == SidebarSection::ThisPc
+                        && super::sidebar::section_hidden(SidebarSection::Network, cx)
+                    {
+                        drives.extend(self.rail_drives(true, cx));
+                    }
                     if !drives.is_empty() {
                         places.push(divider());
                         places.extend(drives);
@@ -1187,8 +1196,8 @@ impl Sidebar {
         .into_any_element()
     }
 
-    /// The drives, local and network, as their letters.
-    fn rail_drives(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    /// Mount paths stay out of the narrow rail. Names remain accessible on hover.
+    fn rail_drives(&self, remote: bool, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let current = self.here(cx);
         let Some(view) = self.props.view.clone() else {
             return Vec::new();
@@ -1203,7 +1212,7 @@ impl Sidebar {
                 .iter()
                 // Not one taken off the sidebar on its own (#670).
                 .filter(|p| {
-                    matches!(p.kind, PlaceKind::Drive { .. }) && !settings.is_place_hidden(&p.path)
+                    matches!(p.kind, PlaceKind::Drive { remote: network, .. } if network == remote) && !settings.is_place_hidden(&p.path)
                 })
                 .map(|place| {
                     let label = crate::place_names::place_label(names, place);
@@ -1216,17 +1225,26 @@ impl Sidebar {
             .enumerate()
             .map(|(ix, (path, label))| {
                 let here = current.as_deref() == Some(path.as_path());
-                let letter = div()
-                    .text_size(theme::fs_12())
-                    .font_weight(gpui::FontWeight::MEDIUM)
-                    .text_color(if here {
-                        theme::text()
-                    } else {
-                        theme::text_muted()
-                    })
-                    .child(drive_letter(&path))
+                let kind = if remote { Icon::NetDrive } else { Icon::Drive };
+                let color = if here {
+                    theme::text()
+                } else {
+                    theme::text_muted()
+                };
+                let glyph = crate::assets::drive_icon(kind, theme::icon(), color, &path);
+                let id = if remote {
+                    "rail-network-drive"
+                } else {
+                    "rail-drive"
+                };
+                let icon = div()
+                    .debug_selector(move || format!("{id}-icon-{ix}"))
+                    .flex_none()
+                    .size(theme::icon())
+                    .overflow_hidden()
+                    .child(glyph)
                     .into_any_element();
-                self.rail_folder(("rail-drive", ix), letter, &label, path, here, cx)
+                self.rail_folder((id, ix), icon, &label, path, here, cx)
             })
             .collect()
     }

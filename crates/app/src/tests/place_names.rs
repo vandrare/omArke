@@ -560,6 +560,61 @@ fn copy_path_in_the_sidebar_follows_the_setting(cx: &mut TestAppContext) {
 
 #[cfg(target_os = "linux")]
 #[gpui::test]
+fn collapsed_mounts_use_icons_at_each_spacing(cx: &mut TestAppContext) {
+    use crate::settings::{Density, SidebarSection};
+    let fs = FakeFs::new();
+    fs.insert_dir("/", Vec::new());
+    let shell = Arc::new(FakeShell::default());
+    for (label, path, remote) in [
+        (
+            "Backup",
+            "/run/media/user/an-external-volume-with-a-long-name",
+            false,
+        ),
+        (
+            "Temp",
+            "/run/user/1000/gvfs/smb-share:server=nas,share=temp",
+            true,
+        ),
+    ] {
+        shell.extra_places.lock().push(Place {
+            label: label.into(),
+            path: path.into(),
+            kind: PlaceKind::Drive {
+                remote,
+                space: None,
+            },
+        });
+    }
+    let (ws, cx) = setup_workspace_with(cx, fs, shell, "/");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "mounts", |v| {
+        loaded("/")(v) && v.places.iter().any(|p| p.label == "Temp")
+    });
+    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(900.)));
+    for density in [Density::Compact, Density::Standard, Density::Comfortable] {
+        change(cx, move |st| {
+            st.sidebar_collapsed = true;
+            st.density = density;
+        });
+        refresh(cx);
+        for (button, icon) in [
+            ("rail Backup", "rail-drive-icon-0"),
+            ("rail Temp", "rail-network-drive-icon-0"),
+        ] {
+            let button = cx.debug_bounds(button).expect(button);
+            let icon = cx.debug_bounds(icon).expect(icon);
+            assert_eq!(icon.size.width, crate::theme::icon());
+            assert!(button.left() <= icon.left() && icon.right() <= button.right());
+        }
+    }
+    change(cx, |st| st.set_hidden(SidebarSection::Network, true));
+    refresh(cx);
+    assert!(cx.debug_bounds("rail Temp").is_some());
+}
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
 fn file_system_menu_excludes_format_and_cleanup(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
     fs.insert_dir("/", Vec::new());

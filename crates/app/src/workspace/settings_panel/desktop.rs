@@ -5,7 +5,7 @@ use super::{
 };
 use crate::{
     assets::Icon,
-    settings::{Accent, Density, StartLocation, ThemeMode},
+    settings::{Accent, StartLocation, ThemeMode},
     theme,
 };
 use gpui::{AnyElement, Context};
@@ -125,19 +125,18 @@ pub(super) fn preview_pct(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEl
         ),
     )
 }
-pub(super) fn compact(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
-    let s = p.s;
+pub(super) fn spacing(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     card(
         Icon::Density,
-        "Compact layout",
-        None,
-        switch("om-compact", s.density == Density::Compact, |s| {
-            s.density = if s.density == Density::Compact {
-                Density::Standard
-            } else {
-                Density::Compact
-            };
-        }),
+        "Layout spacing",
+        Some("Adjust file rows, sidebar items and the space between controls.".into()),
+        choice(
+            "om-spacing",
+            &super::appearance::density_options(),
+            p.s.density,
+            |s, value| s.density = value,
+            p.ui,
+        ),
     )
 }
 pub(super) fn terminal_app(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {

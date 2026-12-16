@@ -13,7 +13,7 @@
 
 ## Make it fit your desktop
 
-Open **Settings → Omarchy** to follow the system palette, accent, font and Hyprland rounding. Adjust toolbar icons and preview sizes separately, or turn on compact layout.
+Open **Settings → Omarchy** to follow the system palette, accent, font and Hyprland rounding. Adjust toolbar icons and preview sizes separately. Choose Compact, Standard or Comfortable under **Layout spacing**.
 
 ![The Omarchy settings page with theme, icon, layout and terminal controls](docs/screenshots/omarchy.png)
 
