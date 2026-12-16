@@ -58,6 +58,10 @@ icons![
     Refresh => "refresh",
     Bolt => "bolt",
     ChevronRight => "chevron-right",
+    Eject => "cypher-eject",
+    UsbFormat => "cypher-usb-format",
+    Disconnect => "cypher-disconnect",
+    Reconnect => "cypher-reconnect",
     Drive => "drive",
     NetDrive => "net-drive",
     Close => "close",
@@ -286,10 +290,78 @@ fn ring_svg(path: &str) -> Option<String> {
     ))
 }
 
+// Keep command artwork separate from file illustrations and window controls.
+#[cfg(target_os = "linux")]
+macro_rules! command_icons {
+    ($($icon:ident => $name:literal),* $(,)?) => {
+        const COMMANDS: &[(Icon, &str, &[u8])] = &[$((
+            Icon::$icon, concat!("cypher/action-", $name, ".svg"),
+            include_bytes!(concat!("../assets/cypher/action-", $name, ".svg")))),*];
+    };
+}
+
+#[cfg(target_os = "linux")]
+command_icons! {
+    Copy => "copy",
+    Cut => "cut",
+    Paste => "paste",
+    Rename => "rename",
+    Trash => "trash",
+    Info => "info",
+    Search => "search",
+    Terminal => "terminal",
+    Theme => "theme",
+    Settings => "settings",
+    Menu => "menu",
+    Sidebar => "sidebar",
+    TabsTop => "tabs-top",
+    WindowStart => "window-start",
+    Density => "density",
+    Bolt => "bolt",
+    ViewList => "view-list",
+    ViewGrid => "view-grid",
+    Split => "split",
+    TabOpen => "tab-open",
+    CopyPath => "copy-path",
+    Pin => "pin",
+    Drive => "drive",
+    Globe => "globe",
+    Zip => "zip",
+    Refresh => "refresh",
+    Open => "open",
+}
+
+impl Icon {
+    /// Shared mask and sizing for Settings, menu rows and command strips.
+    pub fn command(self, enabled: bool, danger: bool) -> gpui::Svg {
+        use gpui::prelude::*;
+        let path = self.path();
+        #[cfg(target_os = "linux")]
+        let path = if self == Icon::Explorer {
+            "cypher/folder-open.svg"
+        } else {
+            path
+        };
+        #[cfg(target_os = "linux")]
+        let path = COMMANDS
+            .iter()
+            .find(|(icon, _, _)| *icon == self)
+            .map_or(path, |(_, path, _)| *path);
+        gpui::svg()
+            .path(path)
+            .size(crate::theme::icon())
+            .flex_none()
+            .text_color(crate::theme::command_color(self, enabled, danger))
+    }
+}
+
 impl AssetSource for Assets {
     fn load(&self, path: &str) -> Result<Option<Cow<'static, [u8]>>> {
         #[cfg(target_os = "linux")]
         if let Some(name) = path.strip_prefix("cypher/") {
+            if let Some((_, _, data)) = COMMANDS.iter().find(|(_, key, _)| *key == path) {
+                return Ok(Some(Cow::Borrowed(*data)));
+            }
             let data: &'static [u8] = match name {
                 "preview-back.svg" => include_bytes!("../assets/cypher/preview-back.svg"),
                 "preview-pocket.svg" => include_bytes!("../assets/cypher/preview-pocket.svg"),
@@ -344,6 +416,40 @@ impl AssetSource for Assets {
 mod tests {
     use super::*;
     use crate::theme;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn command_masks_are_distinct_and_embedded() {
+        for (index, (icon, path, data)) in COMMANDS.iter().enumerate() {
+            assert!(
+                !COMMANDS[..index]
+                    .iter()
+                    .any(|(i, p, _)| i == icon || p == path)
+            );
+            assert_eq!(Assets.load(path).unwrap().unwrap().as_ref(), *data);
+            assert!(
+                std::str::from_utf8(data)
+                    .unwrap()
+                    .contains(r#"viewBox="0 0 24 24""#)
+            );
+        }
+        for icon in [
+            Icon::UsbFormat,
+            Icon::Eject,
+            Icon::Disconnect,
+            Icon::Reconnect,
+        ] {
+            assert!(Assets.load(icon.path()).unwrap().is_some());
+        }
+        assert_eq!(
+            theme::command_color(Icon::UsbFormat, true, true),
+            theme::danger()
+        );
+        assert_eq!(
+            theme::command_color(Icon::Trash, false, true),
+            theme::text_disabled()
+        );
+    }
 
     /// The progress ring's layers load for every length it can be drawn with, and nothing else.
     #[test]

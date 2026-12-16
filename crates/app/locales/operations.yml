@@ -106,7 +106,7 @@ confirm.cancel:
   ko: "취소"
   th: "ยกเลิก"
 confirm.recycle_title:
-  en: "Move to the Recycle Bin?"
+  en: "Move to Trash?"
   de: In den Papierkorb verschieben?
   es: "¿Mover a la Papelera de reciclaje?"
   pt-BR: Mover para a Lixeira?
@@ -116,7 +116,7 @@ confirm.recycle_title:
   ko: "휴지통으로 이동하시겠습니까?"
   th: "ย้ายไปยังถังรีไซเคิลหรือไม่?"
 confirm.recycle_one:
-  en: "“%{name}” will be moved to the Recycle Bin."
+  en: "“%{name}” will be moved to Trash."
   de: "„%{name}“ wird in den Papierkorb verschoben."
   es: "“%{name}” se moverá a la Papelera de reciclaje."
   pt-BR: "“%{name}” será movido para a Lixeira."
@@ -126,7 +126,7 @@ confirm.recycle_one:
   ko: "“%{name}”을(를) 휴지통으로 이동합니다."
   th: "“%{name}” จะถูกย้ายไปยังถังรีไซเคิล"
 confirm.recycle_many:
-  en: "%{count} items will be moved to the Recycle Bin."
+  en: "%{count} items will be moved to Trash."
   de: "%{count} Elemente werden in den Papierkorb verschoben."
   es: "%{count} elementos se moverán a la Papelera de reciclaje."
   pt-BR: "%{count} itens serão movidos para a Lixeira."
@@ -136,7 +136,7 @@ confirm.recycle_many:
   ko: "항목 %{count}개를 휴지통으로 이동합니다."
   th: "%{count} รายการจะถูกย้ายไปยังถังรีไซเคิล"
 confirm.recycle_ok:
-  en: "Move to Recycle Bin"
+  en: "Move to Trash"
   de: In den Papierkorb verschieben
   es: Mover a la Papelera de reciclaje
   pt-BR: Mover para a Lixeira
@@ -448,7 +448,7 @@ fail.too_long:
   ko: "“%{name}”의 경로가 너무 깁니다"
   th: "พาธของ “%{name}” ยาวเกินไป"
 fail.no_recycle_bin:
-  en: "“%{name}” can't go to the Recycle Bin"
+  en: "“%{name}” can't go to Trash"
   de: "„%{name}“ kann nicht in den Papierkorb verschoben werden"
   es: "“%{name}” no se puede enviar a la Papelera de reciclaje"
   pt-BR: "“%{name}” não pode ir para a Lixeira"
@@ -458,7 +458,7 @@ fail.no_recycle_bin:
   ko: "“%{name}”은(는) 휴지통으로 이동할 수 없습니다"
   th: "“%{name}” ไม่สามารถย้ายไปยังถังรีไซเคิลได้"
 fail.too_big_for_bin:
-  en: "“%{name}” is too big for the Recycle Bin"
+  en: "“%{name}” is too big for Trash"
   de: "„%{name}“ ist zu groß für den Papierkorb"
   es: "“%{name}” es demasiado grande para la Papelera de reciclaje"
   pt-BR: "“%{name}” é grande demais para a Lixeira"
@@ -468,7 +468,7 @@ fail.too_big_for_bin:
   ko: "“%{name}”은(는) 휴지통에 넣기에는 너무 큽니다"
   th: "“%{name}” ใหญ่เกินกว่าจะใส่ในถังรีไซเคิล"
 fail.bad_name:
-  en: "The Recycle Bin can't take the name “%{name}”"
+  en: "Trash can't take the name “%{name}”"
   de: Der Papierkorb kann den Namen „%{name}“ nicht aufnehmen
   es: La Papelera de reciclaje no admite el nombre “%{name}”
   pt-BR: A Lixeira não aceita o nome “%{name}”
@@ -478,7 +478,7 @@ fail.bad_name:
   ko: "휴지통에서 “%{name}”(이)라는 이름을 사용할 수 없습니다"
   th: "ถังรีไซเคิลรับชื่อ “%{name}” ไม่ได้"
 fail.bad_name_inside:
-  en: "“%{name}” contains names the Recycle Bin can't take (ending in a period or space, or like “con”)"
+  en: "“%{name}” contains names Trash can't take"
   de: "„%{name}“ enthält Namen, die der Papierkorb nicht aufnehmen kann (mit Punkt oder Leerzeichen am Ende oder wie „con“)"
   es: "“%{name}” contiene nombres que la Papelera de reciclaje no admite (que terminan en punto o espacio, o como “con”)"
   pt-BR: "“%{name}” contém nomes que a Lixeira não aceita (terminados em ponto ou espaço, ou como “con”)"
@@ -568,7 +568,7 @@ fail.stopped:
   ko: "끝나기 전에 중지되었습니다"
   th: "หยุดก่อนเสร็จสิ้น"
 fail.partly_deleted:
-  en: "“%{name}” was only partly deleted; what's left of it is still in the Recycle Bin"
+  en: "“%{name}” was only partly deleted; what's left of it is still in Trash"
   de: "„%{name}“ wurde nur teilweise gelöscht; der Rest befindet sich noch im Papierkorb"
   es: "“%{name}” solo se eliminó en parte; lo que queda sigue en la Papelera de reciclaje"
   pt-BR: "“%{name}” foi excluído só em parte; o que sobrou ainda está na Lixeira"
@@ -668,7 +668,7 @@ fail.why_too_long:
   ko: "경로가 너무 김"
   th: "พาธยาวเกินไป"
 fail.why_no_bin:
-  en: can't go to the Recycle Bin
+  en: can't go to Trash
   de: kann nicht in den Papierkorb verschoben werden
   es: no se puede enviar a la Papelera de reciclaje
   pt-BR: não pode ir para a Lixeira
@@ -678,7 +678,7 @@ fail.why_no_bin:
   ko: "휴지통으로 이동할 수 없음"
   th: "ย้ายไปยังถังรีไซเคิลไม่ได้"
 fail.why_bad_name:
-  en: names the Recycle Bin can't take
+  en: names Trash can't take
   de: Namen, die der Papierkorb nicht aufnehmen kann
   es: nombres que la Papelera de reciclaje no admite
   pt-BR: nomes que a Lixeira não aceita
@@ -798,7 +798,7 @@ confirm.gap:
   ko: " "
   th: ""
 confirm.no_bin_one:
-  en: "“%{name}” is on a drive without a Recycle Bin, so it will be permanently deleted. This can't be undone."
+  en: "“%{name}” is on a drive that does not support Trash, so it will be permanently deleted. This can't be undone."
   de: "„%{name}“ befindet sich auf einem Laufwerk ohne Papierkorb und wird endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
   es: "“%{name}” está en una unidad sin Papelera de reciclaje, por lo que se eliminará permanentemente. Esta acción no se puede deshacer."
   pt-BR: "“%{name}” está em uma unidade sem Lixeira, então será excluído permanentemente. Isso não pode ser desfeito."
@@ -808,7 +808,7 @@ confirm.no_bin_one:
   ko: "“%{name}”은(는) 휴지통이 없는 드라이브에 있으므로 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
   th: "“%{name}” อยู่บนไดรฟ์ที่ไม่มีถังรีไซเคิล จึงจะถูกลบถาวร ไม่สามารถเลิกทำได้"
 confirm.no_bin_many:
-  en: "%{count} items are on a drive without a Recycle Bin, so they will be permanently deleted. This can't be undone."
+  en: "%{count} items are on a drive that does not support Trash, so they will be permanently deleted. This can't be undone."
   de: "%{count} Elemente befinden sich auf einem Laufwerk ohne Papierkorb und werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden."
   es: "%{count} elementos están en una unidad sin Papelera de reciclaje, por lo que se eliminarán permanentemente. Esta acción no se puede deshacer."
   pt-BR: "%{count} itens estão em uma unidade sem Lixeira, então serão excluídos permanentemente. Isso não pode ser desfeito."
@@ -818,7 +818,7 @@ confirm.no_bin_many:
   ko: "항목 %{count}개가 휴지통이 없는 드라이브에 있으므로 영구적으로 삭제됩니다. 이 작업은 되돌릴 수 없습니다."
   th: "%{count} รายการอยู่บนไดรฟ์ที่ไม่มีถังรีไซเคิล จึงจะถูกลบถาวร ไม่สามารถเลิกทำได้"
 confirm.too_big_one:
-  en: "“%{name}” is too big for the Recycle Bin, so it can only be deleted permanently. This can't be undone."
+  en: "“%{name}” is too big for Trash, so it can only be deleted permanently. This can't be undone."
   de: "„%{name}“ ist zu groß für den Papierkorb und kann nur endgültig gelöscht werden. Dies kann nicht rückgängig gemacht werden."
   es: "“%{name}” es demasiado grande para la Papelera de reciclaje, por lo que solo se puede eliminar permanentemente. Esta acción no se puede deshacer."
   pt-BR: "“%{name}” é grande demais para a Lixeira, então só pode ser excluído permanentemente. Isso não pode ser desfeito."
@@ -828,7 +828,7 @@ confirm.too_big_one:
   ko: "“%{name}”은(는) 휴지통에 넣기에는 너무 커서 영구적으로만 삭제할 수 있습니다. 이 작업은 되돌릴 수 없습니다."
   th: "“%{name}” ใหญ่เกินกว่าจะใส่ในถังรีไซเคิล จึงลบได้แบบถาวรเท่านั้น ไม่สามารถเลิกทำได้"
 confirm.too_big_many:
-  en: "%{count} items are too big for the Recycle Bin, so they can only be deleted permanently. This can't be undone."
+  en: "%{count} items are too big for Trash, so they can only be deleted permanently. This can't be undone."
   de: "%{count} Elemente sind zu groß für den Papierkorb und können nur endgültig gelöscht werden. Dies kann nicht rückgängig gemacht werden."
   es: "%{count} elementos son demasiado grandes para la Papelera de reciclaje, por lo que solo se pueden eliminar permanentemente. Esta acción no se puede deshacer."
   pt-BR: "%{count} itens são grandes demais para a Lixeira, então só podem ser excluídos permanentemente. Isso não pode ser desfeito."
@@ -888,7 +888,7 @@ confirm.lossy_move:
   ko: "속성 없이 이동"
   th: "ย้ายโดยไม่มีคุณสมบัติเหล่านั้น"
 confirm.no_bin_others_one:
-  en: "The other item goes to the Recycle Bin."
+  en: "The other item goes to Trash."
   de: Das andere Element kommt in den Papierkorb.
   es: El otro elemento va a la Papelera de reciclaje.
   pt-BR: O outro item vai para a Lixeira.
@@ -898,7 +898,7 @@ confirm.no_bin_others_one:
   ko: "나머지 항목은 휴지통으로 이동합니다."
   th: "อีกรายการหนึ่งจะถูกย้ายไปยังถังรีไซเคิล"
 confirm.no_bin_others_other:
-  en: "The other %{count} items go to the Recycle Bin."
+  en: "The other %{count} items go to Trash."
   de: Die anderen %{count} Elemente kommen in den Papierkorb.
   es: Los otros %{count} elementos van a la Papelera de reciclaje.
   pt-BR: Os outros %{count} itens vão para a Lixeira.
@@ -1008,7 +1008,7 @@ notice.paths_copied_other:
   ko: "경로 %{count}개를 복사했습니다"
   th: "คัดลอก %{count} พาธแล้ว"
 notice.recycled_one:
-  en: "Moved to Recycle Bin"
+  en: "Moved to Trash"
   de: In den Papierkorb verschoben
   es: Movido a la Papelera de reciclaje
   pt-BR: Movido para a Lixeira
@@ -1018,7 +1018,7 @@ notice.recycled_one:
   ko: "휴지통으로 이동했습니다"
   th: "ย้ายไปยังถังรีไซเคิลแล้ว"
 notice.recycled_other:
-  en: "Moved %{count} items to Recycle Bin"
+  en: "Moved %{count} items to Trash"
   de: "%{count} Elemente in den Papierkorb verschoben"
   es: "%{count} elementos movidos a la Papelera de reciclaje"
   pt-BR: "%{count} itens movidos para a Lixeira"
@@ -1500,7 +1500,7 @@ op.move:
   ko: "이동"
   th: "ย้าย"
 op.recycle:
-  en: "Move to Recycle Bin"
+  en: "Move to Trash"
   de: In den Papierkorb verschieben
   es: Mover a la Papelera de reciclaje
   pt-BR: Mover para a Lixeira
@@ -1733,7 +1733,7 @@ error.auto_retry:
   ko: " · 서버가 다시 연결되면 자동으로 열립니다"
   th: " · จะเปิดอัตโนมัติเมื่อเซิร์ฟเวอร์กลับมาใช้งานได้"
 recycle.title:
-  en: "Recycle Bin"
+  en: "Trash"
   de: Papierkorb
   es: Papelera de reciclaje
   pt-BR: Lixeira
@@ -1743,7 +1743,7 @@ recycle.title:
   ko: "휴지통"
   th: "ถังรีไซเคิล"
 recycle.search_placeholder:
-  en: "Search Recycle Bin (Ctrl+F)"
+  en: "Search Trash (Ctrl+F)"
   de: "Papierkorb durchsuchen (Strg+F)"
   es: "Buscar en la Papelera de reciclaje (Ctrl+F)"
   pt-BR: "Pesquisar na Lixeira (Ctrl+F)"
@@ -1763,7 +1763,7 @@ recycle.loading:
   ko: "로드하는 중…"
   th: "กำลังโหลด…"
 recycle.empty:
-  en: "The Recycle Bin is empty"
+  en: "Trash is empty"
   de: Der Papierkorb ist leer
   es: La Papelera de reciclaje está vacía
   pt-BR: A Lixeira está vazia
@@ -1863,7 +1863,7 @@ recycle.restore_all:
   ko: "모두 복원"
   th: "กู้คืนทั้งหมด"
 recycle.empty_bin:
-  en: "Empty Recycle Bin"
+  en: "Empty Trash"
   de: Papierkorb leeren
   es: Vaciar la Papelera de reciclaje
   pt-BR: Esvaziar Lixeira
@@ -2013,7 +2013,7 @@ recycle.confirm_purge_many:
   ko: "항목 %{count}개를 영구적으로 삭제합니다. 이 작업은 되돌릴 수 없습니다."
   th: "%{count} รายการจะถูกลบถาวร การดำเนินการนี้เลิกทำไม่ได้"
 recycle.confirm_empty_title:
-  en: "Empty the Recycle Bin?"
+  en: "Empty Trash?"
   de: Papierkorb leeren?
   es: "¿Vaciar la Papelera de reciclaje?"
   pt-BR: Esvaziar a Lixeira?
@@ -2133,7 +2133,7 @@ ops.subject_many:
   ko: "“%{name}” 외 %{op}(항목 %{count}개)"
   th: "%{op} “%{name}” และอื่นๆ (%{count} รายการ)"
 ops.recycle_one:
-  en: "Move “%{name}” to Recycle Bin"
+  en: "Move “%{name}” to Trash"
   de: "„%{name}“ in den Papierkorb verschieben"
   es: Mover “%{name}” a la Papelera de reciclaje
   pt-BR: Mover “%{name}” para a Lixeira
@@ -2143,7 +2143,7 @@ ops.recycle_one:
   ko: "“%{name}”을(를) 휴지통으로 이동"
   th: "ย้าย “%{name}” ไปยังถังรีไซเคิล"
 ops.recycle_many:
-  en: "Move “%{name}” and others to Recycle Bin (%{count} items)"
+  en: "Move “%{name}” and others to Trash (%{count} items)"
   de: "„%{name}“ und weitere in den Papierkorb verschieben (%{count} Elemente)"
   es: Mover “%{name}” y otros a la Papelera de reciclaje (%{count} elementos)
   pt-BR: Mover “%{name}” e outros para a Lixeira (%{count} itens)

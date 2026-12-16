@@ -31,7 +31,7 @@ pub(super) fn palette(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElemen
 pub(super) fn accent(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     let s = p.s;
     card(
-        Icon::Theme,
+        Icon::Accent,
         "Follow Omarchy accent",
         None,
         switch("om-accent", s.accent == Accent::Windows, |s| {
@@ -46,7 +46,7 @@ pub(super) fn accent(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement
 pub(super) fn font(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     let s = p.s;
     card(
-        Icon::Settings,
+        Icon::Font,
         "Follow desktop font",
         Some("Turn off to keep the current font or choose another under Appearance.".into()),
         switch("om-font", s.font.is_empty(), |s| {
@@ -74,10 +74,10 @@ pub(super) fn semantic_icons(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> An
     card(
         Icon::Folder,
         "Icon style",
-        Some("Use theme colors to distinguish file types.".into()),
+        Some("Use the accent for all icons or theme colors for file types and commands.".into()),
         choice(
             "om-semantic_icons",
-            &[(false, "Monochrome".into()), (true, "Semantic".into())],
+            &[(false, "Accent".into()), (true, "Semantic".into())],
             s.semantic_icons,
             |s, v| s.semantic_icons = v,
             p.ui,

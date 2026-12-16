@@ -468,13 +468,7 @@ impl Explorer {
                             .relative()
                             .flex_none()
                             .size(theme::icon())
-                            .child(svg().path(glyph.path()).size(theme::icon()).text_color(
-                                if enabled {
-                                    theme::text()
-                                } else {
-                                    theme::text_disabled()
-                                },
-                            ))
+                            .child(glyph.command(enabled, glyph == Icon::Trash))
                             .children(
                                 button_key(item.access, menu.cues)
                                     .map(|key| key_badge(key, enabled, command)),
@@ -663,7 +657,7 @@ impl Explorer {
         let key = level * LEVEL_STRIDE + ix;
         let geometry = Rc::clone(&menu.geometry);
         let popups = menu.group.clone();
-        let mark = marks.then(|| row_mark(icon, glyph, checked));
+        let mark = marks.then(|| row_mark(icon, glyph, checked, enabled));
         // Chevrons point left when this level's submenu opens to the left, and in a level that
         // itself opened to the left.
         let chevron_left = menu
@@ -947,7 +941,12 @@ impl RowParts {
 
 /// Icon or check mark on the left of a row. If any row in a level has one, the whole level reserves
 /// the space.
-fn row_mark(icon: Option<MenuIcon>, glyph: Option<Icon>, checked: bool) -> gpui::Div {
+fn row_mark(
+    icon: Option<MenuIcon>,
+    glyph: Option<Icon>,
+    checked: bool,
+    enabled: bool,
+) -> gpui::Div {
     div()
         .size(theme::icon())
         .flex_none()
@@ -955,20 +954,12 @@ fn row_mark(icon: Option<MenuIcon>, glyph: Option<Icon>, checked: bool) -> gpui:
         .items_center()
         .justify_center()
         .children(icon.map(|icon| img(icon.shown()).size(theme::icon())))
-        .children(glyph.filter(|_| !checked).map(|glyph| {
-            svg()
-                .path(glyph.path())
-                .size(theme::icon())
-                .text_color(theme::text_muted())
-        }))
-        .when(checked, |d| {
-            d.child(
-                svg()
-                    .path(Icon::Check.path())
-                    .size(theme::icon())
-                    .text_color(theme::text_muted()),
-            )
-        })
+        .children(
+            glyph
+                .filter(|_| !checked)
+                .map(|glyph| glyph.command(enabled, glyph == Icon::Trash)),
+        )
+        .when(checked, |d| d.child(Icon::Check.command(enabled, false)))
 }
 
 /// Chevron at the right of submenu rows; points left when the submenu opens to the left.

@@ -200,7 +200,7 @@ impl MenuRow {
         } = self;
         let enabled = !disabled;
         let selector = selector.unwrap_or_else(|| id.to_string());
-        let mark_column = marks.then(|| mark(checked, icon, icon_element, enabled));
+        let mark_column = marks.then(|| mark(checked, icon, icon_element, enabled, danger));
         let has_detail = detail.is_some();
         let mut el = div()
             .id(id)
@@ -255,8 +255,14 @@ impl MenuRow {
 }
 
 /// The mark column: a check, or the row's icon.
-fn mark(checked: bool, icon: Option<Icon>, icon_element: Option<AnyElement>, enabled: bool) -> Div {
-    let glyph = move |icon: Icon| mark_glyph(icon, enabled);
+fn mark(
+    checked: bool,
+    icon: Option<Icon>,
+    icon_element: Option<AnyElement>,
+    enabled: bool,
+    danger: bool,
+) -> Div {
+    let glyph = move |icon: Icon| icon.command(enabled, danger);
     div()
         .size(theme::icon())
         .flex_none()
@@ -280,14 +286,6 @@ fn quieter(color: gpui::Rgba, enabled: bool) -> gpui::Rgba {
     } else {
         theme::text_disabled()
     }
-}
-
-/// An icon in the mark column.
-fn mark_glyph(icon: Icon, enabled: bool) -> gpui::Svg {
-    svg()
-        .path(icon.path())
-        .size(theme::icon())
-        .text_color(quieter(theme::text_muted(), enabled))
 }
 
 fn detail_text(detail: SharedString, enabled: bool) -> Div {

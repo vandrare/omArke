@@ -705,14 +705,7 @@ fn network_row(
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(title.clone(), spoken))
         })
-        .child(row_icon(
-            icon,
-            if dimmed {
-                theme::text_disabled()
-            } else {
-                theme::text_muted()
-            },
-        ))
+        .child(row_icon(icon, !dimmed))
         .child(
             row_text(title, state.map(|text| row_desc(Cow::Owned(text))))
                 .when(dimmed, |d| d.text_color(theme::text_muted())),

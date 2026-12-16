@@ -1056,6 +1056,32 @@ fn accent_for(color: Rgba, palette: &Palette) -> (Rgba, Rgba) {
     (signal, on)
 }
 
+/// Command icons share the desktop palette. Disabled commands never look actionable.
+pub fn command_color(icon: Icon, enabled: bool, destructive: bool) -> Rgba {
+    if !enabled {
+        return text_disabled();
+    }
+    if destructive {
+        return danger();
+    }
+    if !cfg!(target_os = "linux") {
+        return text_muted();
+    }
+    if SEMANTIC.load(Ordering::Relaxed) {
+        let index = match icon {
+            Icon::Paste | Icon::Restore | Icon::Reconnect | Icon::Check => 7,
+            Icon::Drive | Icon::Eject | Icon::Zip | Icon::Folder | Icon::FolderPlus => 8,
+            Icon::NetDrive | Icon::Globe | Icon::Disconnect | Icon::Link | Icon::Cloud => 9,
+            Icon::Theme | Icon::Accent | Icon::Image => 10,
+            Icon::Terminal | Icon::Bolt | Icon::Settings | Icon::Density => 11,
+            Icon::Copy | Icon::CopyPath | Icon::Cut | Icon::Rename => 12,
+            _ => return signal(),
+        };
+        return readable(desktop_color(index, signal()), 3.);
+    }
+    signal()
+}
+
 /// Current icon accent in RGB for the file-art cache.
 pub fn icon_rgb() -> u32 {
     pack(signal())

@@ -64,7 +64,7 @@ pub(super) fn update_route(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> Any
         .flex()
         .items_center()
         .gap(theme::s_16())
-        .child(super::rows::row_icon(Icon::Globe, theme::text_muted()))
+        .child(super::rows::row_icon(Icon::Globe, true))
         .child(
             div()
                 .flex_1()

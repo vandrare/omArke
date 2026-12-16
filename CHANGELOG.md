@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.13 (2026-12-16)
+
+### Features
+
+- Unify Settings and menu icons with theme colors, distinct drive actions and Linux Trash labels
+
 ## 0.13.12 (2026-12-16)
 
 ### Features

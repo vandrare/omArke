@@ -269,7 +269,7 @@ pub(super) fn row_with(
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(title.clone(), spoken))
         })
-        .child(row_icon(icon, theme::text_muted()))
+        .child(row_icon(icon, true))
         .child(row_text(title, desc))
         .children(reset)
         .child(div().flex_none().child(control))
@@ -332,7 +332,7 @@ pub(super) fn wrapping_card(
         .when(a11y, |d| {
             d.child(crate::a11y::described_scope(title.clone(), spoken))
         })
-        .child(row_icon(icon, theme::text_muted()))
+        .child(row_icon(icon, true))
         .child(row_text(title, desc.map(row_desc)).min_w(gpui::relative(1. / 3.)))
         .children(reset)
         .child(div().min_w_0().child(control))
@@ -341,19 +341,13 @@ pub(super) fn wrapping_card(
 }
 
 /// Icon centered in the fixed icon column.
-pub(in crate::workspace) fn row_icon(icon: Icon, color: gpui::Rgba) -> gpui::Div {
+pub(in crate::workspace) fn row_icon(icon: Icon, enabled: bool) -> gpui::Div {
     div()
         .w(icon_col())
         .flex_none()
         .flex()
         .justify_center()
-        .child(
-            svg()
-                .path(icon.path())
-                .flex_none()
-                .size(theme::icon())
-                .text_color(color),
-        )
+        .child(icon.command(enabled, false))
 }
 
 /// Title and an optional second line.
@@ -748,7 +742,7 @@ pub(in crate::workspace) fn expander_spoken(
                 .gap(theme::s_16())
                 .cursor_pointer()
                 .hover(|s| s.bg(theme::wash()))
-                .child(row_icon(icon, theme::text_muted()))
+                .child(row_icon(icon, true))
                 .child(row_text(title, Some(row_desc(desc))))
                 .children(reset)
                 .child(div().flex_none().child(summary))

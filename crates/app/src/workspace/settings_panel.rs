@@ -420,17 +420,7 @@ fn nav_category(
                 .hover(|s| s.bg(theme::wash()).text_color(theme::text()))
         })
         .when(compact, |d| d.tooltip(super::tooltip(title.clone())))
-        .child(
-            svg()
-                .path(def.icon.path())
-                .flex_none()
-                .size(theme::icon())
-                .text_color(if on {
-                    theme::text()
-                } else {
-                    theme::text_subtle()
-                }),
-        )
+        .child(def.icon.command(true, false))
         .when(!compact, |d| {
             d.child(
                 div()

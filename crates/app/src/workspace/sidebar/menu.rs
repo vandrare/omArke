@@ -7,7 +7,7 @@ use std::rc::Rc;
 use arke_core::filetype::FileKind;
 use gpui::{
     AnimationExt, AnyElement, App, ClickEvent, Context, KeyDownEvent, MouseDownEvent,
-    MouseMoveEvent, Pixels, Point, SharedString, Window, canvas, div, prelude::*, px, svg,
+    MouseMoveEvent, Pixels, Point, SharedString, Window, canvas, div, prelude::*, px,
 };
 use rust_i18n::t;
 
@@ -56,7 +56,8 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::RenamePlace(_) | A::RenameFavorite(_) | A::RenameTab(_) => Icon::Rename,
         A::Codex(_) | A::OpenTerminal(_) => Icon::Terminal,
         A::FolderColor(_) => Icon::Theme,
-        A::Shares | A::ManageServer(_) | A::ReconnectShare(_) => Icon::NetDrive,
+        A::Shares | A::ManageServer(_) => Icon::NetDrive,
+        A::ReconnectShare(_) => Icon::Reconnect,
         A::RenameServer(_) => Icon::Rename,
         A::OpenInExplorer(_) => Icon::Explorer,
         A::CopyPath(_) => Icon::CopyPath,
@@ -66,12 +67,12 @@ pub(super) const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
         A::RevealFile(_) | A::ShelfReveal(_) | A::HistoryJump { .. } | A::TimelineStep { .. } => {
             Icon::Folder
         }
-        A::EjectDrive(_) => Icon::ArrowUp,
+        A::EjectDrive(_) => Icon::Eject,
         #[cfg(target_os = "linux")]
-        A::FormatUsb { .. } => Icon::Drive,
+        A::FormatUsb { .. } => Icon::UsbFormat,
         A::FormatDrive(_) => Icon::Drive,
         A::DiskCleanup(_) | A::EmptyRecycleBin => Icon::Trash,
-        A::DisconnectDrive(_) => Icon::Power,
+        A::DisconnectDrive(_) => Icon::Disconnect,
         A::MapDrive => Icon::NetDrive,
         A::ToggleSearchNetwork(_) => Icon::Search,
         A::RequireSecure(_) => Icon::Globe,
@@ -1140,14 +1141,7 @@ impl Workspace {
                     d.child(kind_icon(FileKind::Folder, theme::icon()))
                 })
                 .children(glyph.map(|glyph| {
-                    svg()
-                        .path(glyph.path())
-                        .size(theme::icon())
-                        .text_color(if enabled {
-                            theme::text_muted()
-                        } else {
-                            theme::text_disabled()
-                        })
+                    glyph.command(enabled, matches!(glyph, Icon::Trash | Icon::UsbFormat))
                 }));
             let submenu = opens_submenu(&action);
             let opens_left = open.is_some_and(|(_, left)| left);

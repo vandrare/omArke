@@ -12,7 +12,7 @@ Use Ctrl+B to collapse the sidebar. Local and network drives keep distinct icons
 
 Select files or folders and press Alt+Enter or choose **Properties** from the context menu. The panel opens inside the current omArke window. Scroll for more details and use Tab or Shift+Tab to move between controls. Press Escape, click Close or click the dimmed background to dismiss it. Requests from other applications can still open a standalone Properties window.
 
-Choose accent or semantic icons and scale toolbar icons and folder previews independently. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
+Under **Settings → Omarchy → Icon style**, choose **Accent** for a single theme color or **Semantic** to distinguish command groups and file types. Settings and context menus share the same icons. Destructive commands use the danger color and disabled commands stay muted. Toolbar icons and folder previews scale independently. Cycle a folder's color from its context menu to return to the default. Folder previews retain their original content colors.
 
 Favorites, This PC and Network expand and collapse smoothly. To skip animations, disable desktop animations in the GTK settings. omArke reads `org.gnome.desktop.interface enable-animations` during its background settings refresh when GSettings is available.
 

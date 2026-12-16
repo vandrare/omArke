@@ -435,7 +435,7 @@ settings.font:
   ko: "글꼴"
   th: "แบบอักษร"
 settings.font_sample:
-  en: "omArke File Explorer Aa 123"
+  en: "omArke Aa 123"
   de: Arke Datei-Explorer Aa 123
   es: Arke Explorador de archivos Aa 123
   pt-BR: Arke Explorador de Arquivos Aa 123
@@ -2459,7 +2459,7 @@ settings.swipe_nav_desc:
   ko: "터치패드에서 두 손가락으로 왼쪽 또는 오른쪽으로 살짝 밉니다"
   th: "ปัดไปทางซ้ายหรือขวาด้วยสองนิ้วบนทัชแพด"
 settings.fast_recycle:
-  en: "Fast Recycle Bin"
+  en: "Move large folders to Trash in the background"
   de: Schneller Papierkorb
   es: Papelera de reciclaje rápida
   pt-BR: Lixeira rápida
@@ -2489,7 +2489,7 @@ settings.fast_copy:
   ko: "빠른 복사"
   th: "คัดลอกแบบเร็ว"
 settings.fast_copy_desc:
-  en: "Copies several files at once on local SSDs; Windows handles the rest"
+  en: "Copies several files at once on local SSDs"
   de: "Kopiert auf lokalen SSDs mehrere Dateien gleichzeitig; den Rest übernimmt Windows"
   es: "Copia varios archivos a la vez en SSD locales; Windows se encarga del resto"
   pt-BR: "Copia vários arquivos ao mesmo tempo em SSDs locais; o Windows cuida do resto"
@@ -2599,7 +2599,7 @@ settings.start_session:
   ko: "마지막 탭"
   th: "แท็บล่าสุด"
 settings.confirm_recycle:
-  en: "Ask before moving to the Recycle Bin"
+  en: "Ask before moving to Trash"
   de: Vor dem Verschieben in den Papierkorb fragen
   es: Preguntar antes de mover a la Papelera de reciclaje
   pt-BR: Perguntar antes de mover para a Lixeira
@@ -4108,7 +4108,7 @@ settings.group_programs:
   ko: "다른 프로그램"
   th: "โปรแกรมอื่น"
 settings.recycle_pinned:
-  en: "Recycle Bin in the sidebar"
+  en: "Trash in the sidebar"
   de: "Papierkorb in der Seitenleiste"
   es: "Papelera de reciclaje en la barra lateral"
   pt-BR: "Lixeira na barra lateral"

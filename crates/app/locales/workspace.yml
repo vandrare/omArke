@@ -331,7 +331,7 @@ sidebar.favorite_removed:
   ko: "즐겨찾기에서 제거했습니다"
   th: "ลบออกจากรายการโปรดแล้ว"
 sidebar.recycle_on_home:
-  en: "The Recycle Bin is on the Home page now, next to the drives."
+  en: "Trash is on the Home page now, next to the drives."
   de: Der Papierkorb befindet sich jetzt auf der Startseite, neben den Laufwerken.
   es: La Papelera de reciclaje ahora está en la página Inicio, junto a las unidades.
   pt-BR: A Lixeira agora fica na Página Inicial, ao lado das unidades.

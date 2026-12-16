@@ -459,10 +459,7 @@ impl Render for MenuRowPreview {
             .ui_font()
             .text_size(theme::fs_14())
             .text_color(theme::text())
-            .child(super::settings_panel::row_icon(
-                self.row.icon,
-                theme::text_muted(),
-            ))
+            .child(super::settings_panel::row_icon(self.row.icon, true))
             .child(
                 div()
                     .flex_1()
@@ -630,14 +627,7 @@ fn pref_row(ix: usize, pref: &'static MenuPref, s: &Settings) -> AnyElement {
         .items_center()
         .gap(theme::s_16())
         .when(ix > 0, |d| d.border_t_1().border_color(theme::line()))
-        .child(super::settings_panel::row_icon(
-            pref.icon,
-            if on {
-                theme::text_muted()
-            } else {
-                theme::text_disabled()
-            },
-        ))
+        .child(super::settings_panel::row_icon(pref.icon, on))
         .child(
             div()
                 .flex_1()
@@ -898,10 +888,7 @@ fn open_with_card(
             .flex()
             .items_end()
             .gap(theme::s_16())
-            .child(beside_field(div()).child(super::settings_panel::row_icon(
-                Icon::Plus,
-                theme::text_muted(),
-            )))
+            .child(beside_field(div()).child(super::settings_panel::row_icon(Icon::Plus, true)))
             .child(super::settings_panel::row_text(
                 t!("openwith.add").into_owned().into(),
                 Some(field),
@@ -922,7 +909,7 @@ fn open_with_card(
 
 /// One app row in the settings row format: icon, name plus path, control on the right.
 fn app_row(name: String, path: Option<String>, control: AnyElement) -> AnyElement {
-    let icon = super::settings_panel::row_icon(Icon::OpenWith, theme::text_muted());
+    let icon = super::settings_panel::row_icon(Icon::OpenWith, true);
     div()
         .min_h(super::settings_panel::card_min_h())
         .px(theme::s_16())
@@ -1113,15 +1100,10 @@ fn preview_item(row: Option<PreviewRow>) -> AnyElement {
             .into_any_element();
     };
     let key = row.key;
-    let mark = div()
-        .size(theme::icon_sm())
-        .flex_none()
-        .children(row.icon.map(|i| {
-            svg()
-                .path(i.path())
-                .size(theme::icon_sm())
-                .text_color(theme::text_muted())
-        }));
+    let mark = div().size(theme::icon_sm()).flex_none().children(
+        row.icon
+            .map(|i| i.command(true, i == Icon::Trash).size(theme::icon_sm())),
+    );
     div()
         .when_some(key, |d, key| {
             d.debug_selector(move || format!("menu-preview {key}"))
@@ -1177,12 +1159,7 @@ fn preview_actions() -> AnyElement {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(
-                    svg()
-                        .path(i.path())
-                        .size(theme::icon_sm())
-                        .text_color(theme::text_muted()),
-                )
+                .child(i.command(true, i == Icon::Trash).size(theme::icon_sm()))
         }))
         .into_any_element()
 }
