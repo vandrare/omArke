@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.9 (2026-12-16)
+
+### Features
+
+- Show cached share and reconnect details in Network sidebar tooltips
+
 ## 0.13.8 (2026-12-16)
 
 ### Features

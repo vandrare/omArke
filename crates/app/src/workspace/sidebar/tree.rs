@@ -378,7 +378,19 @@ impl Sidebar {
             self.place_rename_box(path)
         };
         // A drive: what the number on the right is, as File Explorer's navigation pane tells.
-        let space_tip = space.as_ref().map(|s| s.bytes);
+        let share = if depth == 0 && !favorite {
+            self.network
+                .iter()
+                .find(|row| row.path.as_deref() == Some(path))
+                .cloned()
+                .map(|mut row| {
+                    row.space = row.space.or_else(|| space.as_ref().map(|s| s.bytes));
+                    row
+                })
+        } else {
+            None
+        };
+        let space_tip = space.as_ref().filter(|_| share.is_none()).map(|s| s.bytes);
         let indent = tree_indent() * depth as f32;
         let key = tree_key(favorite, depth, path);
         if !here
@@ -505,6 +517,9 @@ impl Sidebar {
                         });
                     }),
                 )
+                .when_some(share, |d, row| d.tooltip(move |_, cx| {
+                    cx.new(|_| Tooltip(share_tip(&row, false).into())).into()
+                }))
                 .when_some(space_tip, |d, (free, total)| {
                     d.tooltip(move |_, cx| {
                         let text = t!(
@@ -849,6 +864,8 @@ impl Sidebar {
             } else {
                 ("Partial", theme::text_muted())
             };
+            let tip: SharedString =
+                server_tip(server, shares.len(), &self.network, &self.retrying).into();
             let key = server.to_string();
             let mut items: Vec<super::SidebarRow> = vec![
                 (
@@ -875,6 +892,7 @@ impl Sidebar {
             out.push(
                 div()
                     .id(SharedString::from(format!("server-{server}")))
+                    .tooltip(move |_, cx| cx.new(|_| Tooltip(tip.clone())).into())
                     .on_mouse_down(
                         MouseButton::Right,
                         cx.listener(move |_, e: &MouseDownEvent, _, cx| {
@@ -946,6 +964,7 @@ impl Sidebar {
                     );
                 }
                 for row in offline {
+                    let tip: SharedString = share_tip(row, self.retrying.contains(&row.uri)).into();
                     let address = row.uri.clone();
                     let label = row
                         .uri
@@ -955,6 +974,7 @@ impl Sidebar {
                     out.push(
                         div()
                             .id(SharedString::from(format!("offline-{}", row.uri)))
+                            .tooltip(move |_, cx| cx.new(|_| Tooltip(tip.clone())).into())
                             .pl_6()
                             .py_1()
                             .cursor_pointer()
@@ -1632,9 +1652,99 @@ fn row_look() -> crate::motion::Look {
     }
 }
 
+// Use only the sidebar snapshot. A mount is no guarantee of reachability.
+fn server_tip(
+    server: &str,
+    mounted: usize,
+    network: &[crate::assets::Share],
+    retrying: &std::collections::HashSet<String>,
+) -> String {
+    let saved = network
+        .iter()
+        .filter(|row| row.server == server && row.saved);
+    let auto = saved.clone().filter(|row| row.auto).count();
+    let retries = saved
+        .clone()
+        .filter(|row| row.path.is_none() && retrying.contains(&row.uri))
+        .count();
+    format!(
+        "{server}\nMounted: {mounted} · Saved: {}\nAuto-reconnect: {auto} · Reconnecting: {retries}\nRight-click to manage connections",
+        saved.count()
+    )
+}
+
+fn share_tip(row: &crate::assets::Share, retrying: bool) -> String {
+    // Strip userinfo from the authority only. An @ in the share name is valid.
+    let mut text = row.uri.split_once("://").map_or_else(
+        || row.server.clone(),
+        |(scheme, rest)| {
+            let (authority, path) = rest.split_at(rest.find('/').unwrap_or(rest.len()));
+            let host = authority.rsplit('@').next().unwrap_or_default();
+            format!("{scheme}://{host}{path}")
+        },
+    );
+    let mounted = row.path.is_some();
+    text.push_str(if mounted {
+        "\nMounted"
+    } else if retrying {
+        "\nReconnecting…"
+    } else {
+        "\nUnmounted"
+    });
+    if row.saved {
+        text.push_str(if row.auto {
+            " · Saved · Auto-reconnect on"
+        } else {
+            " · Saved · Auto-reconnect off"
+        });
+    }
+    if mounted {
+        if let Some((free, total)) = row.space {
+            text.push('\n');
+            text.push_str(&t!(
+                "home.space",
+                free = arke_core::format::format_size(free),
+                total = arke_core::format::format_size(total)
+            ));
+        }
+    } else if !retrying {
+        text.push_str("\nClick to reconnect");
+    }
+    text
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn network_tooltips_use_cached_mount_and_retry_state() {
+        let mut row = crate::assets::Share {
+            uri: "smb://user@nas:445/team@work".into(),
+            server: "nas".into(),
+            path: None,
+            saved: true,
+            auto: true,
+            state: "Offline".into(),
+            space: Some((1024, 2048)),
+        };
+        let retries = std::collections::HashSet::from([row.uri.clone()]);
+        let tip = server_tip("nas", 0, std::slice::from_ref(&row), &retries);
+        assert!(tip.contains("Mounted: 0 · Saved: 1"));
+        assert!(tip.contains("Auto-reconnect: 1 · Reconnecting: 1"));
+        assert!(server_tip("other", 0, std::slice::from_ref(&row), &retries).contains("Saved: 0"));
+        assert_eq!(
+            share_tip(&row, true),
+            "smb://nas:445/team@work\nReconnecting… · Saved · Auto-reconnect on"
+        );
+        assert!(share_tip(&row, false).ends_with("Click to reconnect"));
+        row.path = Some("/mnt/team".into());
+        let mounted = share_tip(&row, false);
+        assert!(mounted.contains("Mounted"));
+        row.space = None;
+        assert_eq!(mounted.lines().count(), 3);
+        assert_eq!(share_tip(&row, false).lines().count(), 2);
+    }
 
     fn place(path: &str, kind: PlaceKind) -> Place {
         Place {

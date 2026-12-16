@@ -16,6 +16,8 @@ Open **Network → +** or **Settings → Network shares → Manage** to connect 
 
 The dialog lists SMB servers advertised by the desktop alongside saved and mounted servers. Select a server to browse its shares, or enter `smb://server` and click **Connect**. Select a share to fill in the address, then click **Connect**. If the server restricts browsing, enter the full share address directly.
 
+Hover over a server in Network to see its address, mounted and saved share counts, and reconnect activity. Hover over a share for its mount status and available space when known. These details come from the last refresh. A mount can remain listed while a server sleeps.
+
 Right-click a server heading in Network to rename it, manage saved connections, reconnect a saved share or disconnect a mounted share. System-managed mounts must be unmounted outside omArke.
 
 Mounted shares appear under their server in the sidebar. The dialog shows free space when available. **Save** keeps addresses in `$XDG_CONFIG_HOME/omarke/shares.json` (normally `~/.config/omarke/shares.json`). Use the desktop authentication prompt for passwords and keyring options. **Forget** removes the bookmark and leaves the mount alone. Right-click a GVFS share to unmount it. System-managed mounts remain under system control.
