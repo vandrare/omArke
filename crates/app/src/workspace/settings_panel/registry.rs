@@ -541,10 +541,14 @@ pub(super) static ROWS: &[Row] = &[
     Row::new(
         (P::General, G::Startup, 30),
         "keep-running",
-        "settings.keep_running",
+        if cfg!(target_os = "linux") {
+            "settings.last_window"
+        } else {
+            "settings.keep_running"
+        },
         startup::keep_running,
     )
-    .words(&["background"])
+    .words(&["background", "quit", "exit", "last window", "Ctrl+Q"])
     .windows()
     .holds(on_off!(keep_running)),
     Row::new(

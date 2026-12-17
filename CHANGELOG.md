@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.16 (2026-12-17)
+
+### Features
+
+- Quit on last window by default on Linux and add background mode selection and Ctrl+Q
+
 ## 0.13.15 (2026-12-17)
 
 ### Fixes

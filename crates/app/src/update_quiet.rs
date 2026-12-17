@@ -529,13 +529,21 @@ pub(crate) fn quit(reason: QuitReason, cx: &mut App) {
 /// Quits, noting why for [`on_quit`].
 pub(crate) fn quit_now(reason: QuitReason, cx: &mut App) {
     note_quit(reason);
+    #[cfg(test)]
+    cx.set_global(TestQuit);
     cx.quit();
 }
 
-/// Whether Arke was told to quit (tests: there `cx.quit` does nothing).
+// GPUI's fake platform ignores quit. Track each test app independently so another
+// app's process-wide quit reason cannot satisfy a transfer or shortcut assertion.
 #[cfg(test)]
-pub(crate) fn quit_noted() -> bool {
-    QUIT_REASON.load(Ordering::Relaxed) != 0
+struct TestQuit;
+#[cfg(test)]
+impl gpui::Global for TestQuit {}
+
+#[cfg(test)]
+pub(crate) fn quit_noted(cx: &gpui::TestAppContext) -> bool {
+    cx.read(|cx| cx.has_global::<TestQuit>())
 }
 
 /// Notes why Arke is about to quit.

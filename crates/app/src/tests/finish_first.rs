@@ -71,7 +71,7 @@ fn waits(cx: &mut TestAppContext) {
         cx.executor().advance_clock(finish_first::POLL);
         cx.run_until_parked();
     }
-    assert!(!update_quiet::quit_noted(), "the copy still runs");
+    assert!(!update_quiet::quit_noted(cx), "the copy still runs");
 }
 
 /// Closing the last window lets the copy finish, then Arke quits.
@@ -83,7 +83,7 @@ fn closing_the_last_window_finishes_the_copy_first(cx: &mut TestAppContext) {
     waits(cx);
     assert_eq!(shell.ops().len(), 0);
     go.send(()).unwrap();
-    until(cx, "quits", |_| update_quiet::quit_noted());
+    until(cx, "quits", |cx| update_quiet::quit_noted(cx));
     assert_eq!(shell.ops().len(), 1, "copied");
     assert!(cx.windows().is_empty(), "nothing to show: no window");
 }
@@ -98,7 +98,7 @@ fn tray_quit_closes_the_windows_and_finishes_the_copy(cx: &mut TestAppContext) {
     assert!(cx.windows().is_empty());
     waits(cx);
     go.send(()).unwrap();
-    until(cx, "quits", |_| update_quiet::quit_noted());
+    until(cx, "quits", |cx| update_quiet::quit_noted(cx));
 }
 
 /// The installer's `--quit` leaves the window open on the running copy, then quits.
@@ -111,7 +111,7 @@ fn the_installer_waits_for_the_copy(cx: &mut TestAppContext) {
     assert_eq!(cx.windows().len(), 1);
     assert!(cx.update(|cx| finish_first::waiting(cx)));
     go.send(()).unwrap();
-    until(cx, "quits", |_| update_quiet::quit_noted());
+    until(cx, "quits", |cx| update_quiet::quit_noted(cx));
 }
 
 /// A copy that fails with no window open opens one to say so, and Arke stays until it closes.
@@ -134,7 +134,7 @@ fn a_failure_without_a_window_opens_one(cx: &mut TestAppContext) {
     });
     assert!(failed, "the operation list has the failure");
     close_windows(cx);
-    until(cx, "quits", |_| update_quiet::quit_noted());
+    until(cx, "quits", |cx| update_quiet::quit_noted(cx));
 }
 
 /// A name taken in the destination, found after the last window closed, is asked about in a new
@@ -158,5 +158,54 @@ fn a_question_without_a_window_opens_one(cx: &mut TestAppContext) {
             })
     });
     assert!(shell.settled.lock().is_empty(), "nothing copied unasked");
-    assert!(!update_quiet::quit_noted());
+    assert!(!update_quiet::quit_noted(cx));
+}
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn ctrl_q_quits_even_with_background_mode_enabled(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![]);
+    let (_ws, cx) = setup_workspace(cx, fs, "/work");
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |store, _| store.settings.keep_running = true);
+        crate::resident_service::quit_with_last_window(true, cx);
+    });
+    cx.dispatch_action(crate::workspace::OpenSettings);
+    cx.run_until_parked();
+    assert!(!update_quiet::quit_noted(cx));
+    assert!(cx.debug_bounds("keep-running").is_some());
+    cx.simulate_keystrokes("ctrl-q");
+    cx.run_until_parked();
+    assert!(update_quiet::quit_noted(cx));
+}
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn last_window_choice_controls_background_residency(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![]);
+    let (_ws, cx) = setup_workspace(cx, fs, "/work");
+    cx.update(|_, cx| crate::resident_service::quit_with_last_window(true, cx));
+    cx.dispatch_action(crate::workspace::OpenSettings);
+    cx.run_until_parked();
+    assert!(!settings(cx).keep_running);
+    click_drawn(cx, "keep-running");
+    cx.simulate_keystrokes("down enter");
+    cx.run_until_parked();
+    assert!(settings(cx).keep_running);
+    close_windows(cx);
+    assert!(cx.windows().is_empty());
+    assert!(!update_quiet::quit_noted(cx));
+}
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn default_last_window_close_quits_without_transfers(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![]);
+    let (_ws, cx) = setup_workspace(cx, fs, "/work");
+    cx.update(|_, cx| crate::resident_service::quit_with_last_window(true, cx));
+    close_windows(cx);
+    assert!(update_quiet::quit_noted(cx));
 }

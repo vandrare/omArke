@@ -181,9 +181,6 @@ pub(super) fn default_app(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyEl
         None,
         switch("om-default_app", s.open_folders_in_arke, |s| {
             s.open_folders_in_arke = !s.open_folders_in_arke;
-            if s.open_folders_in_arke {
-                s.keep_running = true;
-            };
         }),
     )
 }

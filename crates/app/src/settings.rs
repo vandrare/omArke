@@ -1405,7 +1405,7 @@ impl Default for Settings {
             default_view: ViewMode::default(),
             default_icon_size: IconSize::default(),
             remember_folder_views: true,
-            keep_running: true,
+            keep_running: !cfg!(target_os = "linux"),
             open_folders_in_arke: false,
             win_e_opens_arke: false,
             single_window: true,
@@ -2186,12 +2186,15 @@ fn parse_settings(bytes: &[u8], path: &Path) -> Option<Settings> {
 /// Schema version of the settings file, written in it as `version`. A file without one is version
 /// 0: written by 0.11.0 or earlier, or by any version that doesn't know the key and so drops it.
 /// Raising it means adding the step to [`MIGRATIONS`].
-const SETTINGS_VERSION: u32 = 2;
+const SETTINGS_VERSION: u32 = 3;
 
 /// The migrations, in order: `MIGRATIONS[n]` brings a version-n file to version n + 1. Each gets
 /// the file's bytes (without a BOM) for keys that are no longer fields.
-const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] =
-    [Settings::migrate_to_1, Settings::migrate_to_2];
+const MIGRATIONS: [fn(&mut Settings, &[u8]); SETTINGS_VERSION as usize] = [
+    Settings::migrate_to_1,
+    Settings::migrate_to_2,
+    Settings::migrate_to_3,
+];
 
 /// Reads a settings file's contents (without a BOM): the fields, leniently, then the migrations
 /// from the file's version up to this one. Shared by the settings file and imported backups.
@@ -2297,6 +2300,13 @@ impl Settings {
             if let Some(root) = path.to_str().and_then(bare_drive_root) {
                 *path = root;
             }
+        }
+    }
+
+    // Linux previously inherited the Windows default, including when set as the default file manager.
+    fn migrate_to_3(&mut self, _bytes: &[u8]) {
+        if cfg!(target_os = "linux") {
+            self.keep_running = false;
         }
     }
 
@@ -3384,10 +3394,10 @@ mod tests {
         assert!(
             old.show_extensions
                 && old.show_thumbnails
-                && old.keep_running
+                && old.keep_running != cfg!(target_os = "linux")
                 && old.fast_recycle
                 && old.fast_copy,
-            "new switches default to on"
+            "missing switches use platform defaults"
         );
         assert!(
             !old.open_folders_in_arke,
@@ -4230,6 +4240,20 @@ mod tests {
             assert_eq!(saved, as_0_11_0_wrote(&expected));
             assert_eq!(load(&path), Some(loaded));
         }
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_background_mode_is_opt_in_after_upgrade() {
+        assert!(!Settings::default().keep_running);
+        let mut upgraded = decode(br#"{"version":2,"keep_running":true}"#).unwrap();
+        assert!(!upgraded.keep_running);
+        upgraded.keep_running = true;
+        assert!(
+            decode(&serde_json::to_vec(&upgraded).unwrap())
+                .unwrap()
+                .keep_running
+        );
     }
 
     /// The migrations run for a file below this version only; a file of this version or later

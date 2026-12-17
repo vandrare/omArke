@@ -11,6 +11,12 @@ Drag a heading to reorder sections or click it to collapse or expand the section
 - **Storage & network** shows used capacity and low-space warnings when available. Saved shares use cached connection status. Click a disconnected share to reconnect. Hiding Network in the sidebar hides saved shares here while keeping mapped drives accessible.
 - **Recent files** shows the five newest entries. Choose **View all** to see up to ten, then **Show fewer** to return to five.
 
+## Closing omArke
+
+Under **Settings → General → Startup and background**, choose what happens when the last window closes. **Quit omArke** is the Linux default, including after upgrading from 0.13.15. **Keep running in background** speeds up reopening. Choosing omArke as the default file manager leaves this preference unchanged.
+
+Click **×** or use your window manager’s close shortcut (Super+W on Omarchy) to close one window. Press **Ctrl+Q** to quit all windows in either mode. Active file operations finish before exit. If no window is open, run `omarke --quit` in a terminal.
+
 ## Desktop integration
 
 Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland rounding. The system palette comes from `~/.local/state/omarchy/current/theme/colors.toml` or the corresponding XDG state directory. The theme-set hook repaints the launcher icon. A launcher that caches icons may need to be reopened.

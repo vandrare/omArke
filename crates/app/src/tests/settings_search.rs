@@ -220,7 +220,11 @@ fn every_page_is_searched(cx: &mut TestAppContext) {
                 "settings.language",
                 AUTOSTART,
                 "settings.tray",
-                "settings.keep_running",
+                if cfg!(target_os = "linux") {
+                    "settings.last_window"
+                } else {
+                    "settings.keep_running"
+                },
                 "backup.title",
                 "settings.reset_all",
             ],

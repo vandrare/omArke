@@ -55,6 +55,23 @@ pub(super) fn tray_icon(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElem
 }
 
 pub(super) fn keep_running(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyElement {
+    if cfg!(target_os = "linux") {
+        return card(
+            Icon::Power,
+            t!("settings.last_window"),
+            Some(t!("settings.linux_background_desc")),
+            choice(
+                "keep-running",
+                &[
+                    (false, t!("settings.quit_app")),
+                    (true, t!("settings.keep_running")),
+                ],
+                p.s.keep_running,
+                |st, keep| st.keep_running = keep,
+                p.ui,
+            ),
+        );
+    }
     // Run as administrator or another account alone, this copy never stays in the background
     // (#1118): said, so the switch doesn't seem to do nothing.
     let alone = cx.has_global::<crate::explorer::AdminAlone>();

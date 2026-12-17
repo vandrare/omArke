@@ -2279,7 +2279,13 @@ settings.tray_missing:
   ko: "이 데스크톱은 지금 알림 영역 아이콘을 표시하지 않습니다. GNOME에는 AppIndicator 확장이 필요하며, 사용할 수 있게 되면 아이콘이 나타납니다."
   th: "ขณะนี้เดสก์ท็อปนี้ไม่แสดงไอคอนในพื้นที่แจ้งเตือน GNOME ต้องใช้ส่วนขยาย AppIndicator ไอคอนจะปรากฏทันทีที่มีพื้นที่แจ้งเตือน"
 settings.keep_running:
-  en: "Keep running after closing windows"
+  en: "Keep running in background"
+settings.last_window:
+  en: "When the last window closes"
+settings.quit_app:
+  en: "Quit omArke"
+settings.linux_background_desc:
+  en: "Background mode speeds up reopening. Ctrl+Q quits in either mode after transfers finish."
   de: Nach dem Schließen der Fenster weiterlaufen
   es: Seguir en ejecución al cerrar las ventanas
   pt-BR: Continuar em execução após fechar as janelas
