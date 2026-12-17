@@ -41,11 +41,25 @@ pub const DECORATIONS: gpui::WindowDecorations = gpui::WindowDecorations::Client
 /// Which caption area the left button went down in, so its release there is a click and a move
 /// from it drags the window. One pointer: one press at a time across all windows.
 #[cfg(not(windows))]
-static PRESSED: parking_lot::Mutex<Option<WindowControlArea>> = parking_lot::Mutex::new(None);
+struct CaptionPress {
+    area: WindowControlArea,
+    start: gpui::Point<gpui::Pixels>,
+    window: gpui::WindowId,
+}
 
 #[cfg(not(windows))]
-fn pressed() -> parking_lot::MutexGuard<'static, Option<WindowControlArea>> {
+static PRESSED: parking_lot::Mutex<Option<CaptionPress>> = parking_lot::Mutex::new(None);
+
+#[cfg(not(windows))]
+fn pressed() -> parking_lot::MutexGuard<'static, Option<CaptionPress>> {
     PRESSED.lock()
+}
+
+/// Ignore small pointer drift while holding a title bar or its search field.
+pub fn window_drag_started(delta: gpui::Point<gpui::Pixels>, cx: &gpui::App) -> bool {
+    let threshold = cx.drag_threshold();
+    let minimum = gpui::px(if cfg!(target_os = "linux") { 6. } else { 0. });
+    delta.x.abs() > threshold.width.max(minimum) || delta.y.abs() > threshold.height.max(minimum)
 }
 
 /// What the system does for `area` on Windows, done here from the mouse events. The press isn't
@@ -60,16 +74,24 @@ fn drive_area<E: InteractiveElement>(element: E, area: WindowControlArea) -> E {
                     *pressed() = None;
                     window.zoom_window();
                 } else {
-                    *pressed() = Some(area);
+                    *pressed() = Some(CaptionPress {
+                        area,
+                        start: e.position,
+                        window: window.window_handle().window_id(),
+                    });
                 }
             },
         )
-        .on_mouse_move(move |e: &MouseMoveEvent, window: &mut Window, _| {
+        .on_mouse_move(move |e: &MouseMoveEvent, window: &mut Window, cx| {
             if area != WindowControlArea::Drag || e.pressed_button != Some(MouseButton::Left) {
                 return;
             }
             let mut pressed = pressed();
-            if *pressed == Some(WindowControlArea::Drag) {
+            if pressed.as_ref().is_some_and(|p| {
+                p.area == area
+                    && p.window == window.window_handle().window_id()
+                    && window_drag_started(e.position - p.start, cx)
+            }) {
                 *pressed = None;
                 drop(pressed);
                 // The compositor moves the window from here; the release never comes back.
@@ -79,7 +101,9 @@ fn drive_area<E: InteractiveElement>(element: E, area: WindowControlArea) -> E {
         .on_mouse_up(
             MouseButton::Left,
             move |_: &MouseUpEvent, window: &mut Window, _| {
-                if pressed().take() != Some(area) {
+                if !pressed().take().is_some_and(|p| {
+                    p.area == area && p.window == window.window_handle().window_id()
+                }) {
                     return;
                 }
                 match area {

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.15 (2026-12-17)
+
+### Fixes
+
+- Ignore pointer drift when holding the title bar or search field
+
 ## 0.13.14 (2026-12-17)
 
 ### Features

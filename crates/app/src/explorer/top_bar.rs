@@ -931,9 +931,7 @@ impl Explorer {
             self.top_row.search_press = None;
             return;
         }
-        let moved = e.position - start;
-        let threshold = cx.drag_threshold();
-        if moved.x.abs() <= threshold.width && moved.y.abs() <= threshold.height {
+        if !crate::chrome::window_drag_started(e.position - start, cx) {
             return;
         }
         self.top_row.search_press = None;

@@ -794,3 +794,15 @@ fn pinned_tab_names(cx: &mut TestAppContext, strip: TabStripPlace) {
         );
     }
 }
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn holding_title_bar_ignores_pointer_drift(cx: &mut TestAppContext) {
+    let (_ws, _view, cx) = open_in_title(cx, 1500., NavPlace::SidebarTop);
+    for by in [0., 1., -5.] {
+        drag_by(cx, "title-drag", by);
+        assert_eq!(cx.window_moves(), 0);
+    }
+    drag_by(cx, "title-drag", 20.);
+    assert_eq!(cx.window_moves(), 1);
+}
