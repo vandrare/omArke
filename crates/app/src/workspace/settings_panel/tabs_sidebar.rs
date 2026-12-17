@@ -144,3 +144,36 @@ pub(super) fn recycle_pinned(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> An
         }),
     )
 }
+
+pub(super) fn home_favorites(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::KfHome,
+        t!("settings.home_favorites"),
+        None,
+        switch("home-favorites", p.s.home_favorites, |s| {
+            s.home_favorites = !s.home_favorites
+        }),
+    )
+}
+
+pub(super) fn home_recent_folders(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Folder,
+        t!("settings.home_recent_folders"),
+        None,
+        switch("home-recent-folders", p.s.home_recent_folders, |s| {
+            s.home_recent_folders = !s.home_recent_folders
+        }),
+    )
+}
+
+pub(super) fn home_storage(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Drive,
+        t!("settings.home_storage"),
+        None,
+        switch("home-storage", p.s.home_storage, |s| {
+            s.home_storage = !s.home_storage
+        }),
+    )
+}

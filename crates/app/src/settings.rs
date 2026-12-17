@@ -52,6 +52,38 @@ pub(crate) enum PinSlot {
     List(usize),
 }
 
+/// Home has an independent order and separate collapse state from the sidebar.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub(crate) enum HomeBlock {
+    Favorites,
+    Folders,
+    Storage,
+    Files,
+}
+
+impl HomeBlock {
+    pub(crate) const ALL: [Self; 4] = [Self::Favorites, Self::Folders, Self::Storage, Self::Files];
+
+    pub(crate) fn ordered(saved: &[Self]) -> Vec<Self> {
+        let mut order = Vec::with_capacity(4);
+        for &block in saved.iter().chain(Self::ALL.iter()) {
+            if !order.contains(&block) {
+                order.push(block);
+            }
+        }
+        order
+    }
+
+    pub(crate) fn move_to(saved: &[Self], source: Self, target: Self) -> Vec<Self> {
+        let mut order = Self::ordered(saved);
+        let dest = order.iter().position(|b| *b == target).unwrap();
+        order.retain(|b| *b != source);
+        order.insert(dest, source);
+        order
+    }
+}
+
 /// A sidebar section. Favorites, the Windows folders, This PC and Network collapse to their
 /// heading; Home and the Recycle Bin (their rows) never collapse, nor do the tabs. Every one but
 /// the tabs can be hidden (#323); the tiles belong to Favorites. The Shelf hides but doesn't
@@ -950,6 +982,11 @@ pub(crate) struct Settings {
     pub(crate) remember_commands: bool,
     /// Home lists the files recently used (Windows' own list), unless this is off (#710 #1021).
     pub(crate) home_recent_files: bool,
+    pub(crate) home_order: Vec<HomeBlock>,
+    pub(crate) home_collapsed: Vec<HomeBlock>,
+    pub(crate) home_favorites: bool,
+    pub(crate) home_recent_folders: bool,
+    pub(crate) home_storage: bool,
     /// Network locations added to global search by the user. One index each; the last index is used when offline.
     pub(crate) search_network: Vec<PathBuf>,
     /// Also add network drives and recently opened shares to global search automatically.
@@ -1308,6 +1345,11 @@ impl Default for Settings {
             remember_folders: true,
             remember_commands: true,
             home_recent_files: true,
+            home_order: Vec::new(),
+            home_collapsed: Vec::new(),
+            home_favorites: true,
+            home_recent_folders: true,
+            home_storage: true,
             net_places: Vec::new(),
             net_places_removed: Vec::new(),
             remote_places: Vec::new(),

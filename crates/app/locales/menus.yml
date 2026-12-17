@@ -2465,3 +2465,10 @@ access.empty_bin:
   fr: "V"
   ko: "E"
   th: "E"
+
+access.codex:
+  en: "X"
+access.shares:
+  en: "V"
+access.folder_color:
+  en: "Y"

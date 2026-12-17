@@ -4386,3 +4386,12 @@ om.default_app:
   en: "Use omArke as default file manager"
 om.shares:
   en: Network shares
+
+settings.home_favorites:
+  en: "Favorites on Home"
+
+settings.home_recent_folders:
+  en: "Recent folders on Home"
+
+settings.home_storage:
+  en: "Storage and network on Home"

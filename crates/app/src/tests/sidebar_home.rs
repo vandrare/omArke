@@ -101,19 +101,28 @@ fn pin_folders_favorites_and_expand_the_tree(cx: &mut TestAppContext) {
 
 /// Home lists only the ten most recent files, newest first, even if the shell returns more.
 #[gpui::test]
-#[cfg_attr(not(windows), ignore = "written with Windows paths")]
+#[cfg(any(windows, target_os = "linux"))]
 fn home_lists_the_ten_most_recent_files(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
-    fs.insert_dir(r"C:\t", vec![file("a.txt", 1)]);
+    fs.insert_dir(
+        if cfg!(windows) { r"C:\t" } else { "/work" },
+        vec![file("a.txt", 1)],
+    );
     let shell = Arc::new(FakeShell::default());
     let now = SystemTime::now();
     *shell.recent.lock() = (0..15)
         .map(|i| crate::home::RecentFile {
-            path: PathBuf::from(format!(r"C:\docs\file{i}.txt")),
+            path: PathBuf::from(if cfg!(windows) { r"C:\docs" } else { "/docs" })
+                .join(format!("file{i}.txt")),
             used: now - Duration::from_secs(60 * i),
         })
         .collect();
-    let (_ws, cx) = setup_workspace_with(cx, fs, Arc::clone(&shell), r"C:\t");
+    let (_ws, cx) = setup_workspace_with(
+        cx,
+        fs,
+        Arc::clone(&shell),
+        if cfg!(windows) { r"C:\t" } else { "/work" },
+    );
     // Tall enough that every row is on the page.
     cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(1600.)));
     screen::connect(cx);
@@ -137,6 +146,15 @@ fn home_lists_the_ten_most_recent_files(cx: &mut TestAppContext) {
         std::thread::sleep(Duration::from_millis(10));
     };
     assert_eq!(*shell.recent_limit.lock(), Some(crate::home::RECENT_MAX));
+    #[cfg(target_os = "linux")]
+    let listed = {
+        assert_eq!(listed.len(), 5);
+        click_drawn(cx, "home-more-files");
+        let full = rows(cx);
+        click_drawn(cx, "home-more-files");
+        assert_eq!(rows(cx), listed);
+        full
+    };
     assert_eq!(listed.len(), 10, "{listed:?}");
     assert_eq!(listed[0], "file0.txt");
     assert_eq!(listed[9], "file9.txt");

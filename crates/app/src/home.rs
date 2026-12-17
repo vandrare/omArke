@@ -1,8 +1,6 @@
-//! Home page: a page title, then the favorites (the sidebar's, as large cards), drives with
-//! capacity, network locations, and the most recent files (Windows' own recent list).
-//!
-//! Recent files load in the background from the shortcut targets without touching the targets, so
-//! network files can't stall it.
+//! Home groups favorites, recent folders, storage and network, and recent files.
+//! Section order and disclosure are saved separately from sidebar preferences.
+//! Folder history and network cards use cached records. Recent files load in the background.
 //!
 //! The keyboard (#322), as on File Explorer's Home: Tab brings it to the page and a ring shows
 //! the picked card, or the first one. The arrow keys move between the cards of a section (Up and
@@ -38,7 +36,7 @@ use crate::explorer::{DropPlace, TakesDrops as _, path_icon, spawn_thread};
 use crate::key_reorder::KeyMove;
 use crate::page_filter::{FilterPage, FilterTarget, SearchBox, SearchBoxEvent};
 use crate::press_guard::is_double_click;
-use crate::settings::{SettingsStore, SidebarSection};
+use crate::settings::{HomeBlock, SettingsStore, SidebarSection};
 use crate::shell::{Place, PlaceKind, Shell};
 use crate::text_input::TextInput;
 use crate::theme::{self, UiFont as _};
@@ -99,9 +97,9 @@ enum Spot {
 /// The part of the page a spot is in: Left and Right stay inside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Section {
+    Folders,
     Favorites,
     Drives,
-    Network,
     Recent,
 }
 
@@ -266,7 +264,7 @@ fn usage_h() -> gpui::Pixels {
 }
 /// Recent file row height (name over folder).
 fn recent_row_h() -> gpui::Pixels {
-    crate::theme::scaled_px(48.)
+    theme::scaled_px(44.) + theme::paper_gap()
 }
 /// A favorite as the sidebar shows it: folder, its name (a name of its own first) and icon.
 pub(crate) type Favorite = (PathBuf, String, Icon);
@@ -340,11 +338,15 @@ pub(crate) struct RecentFile {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum HomeEvent {
+    Reconnect(String),
     /// Open the folder in the current tab (drive, network location)
     OpenFolder(PathBuf),
     /// Open the folder in a new tab (middle click or Ctrl+click), in the background unless
     /// `activate` (Ctrl+Shift+click); Home stays then.
-    OpenInNewTab { path: PathBuf, activate: bool },
+    OpenInNewTab {
+        path: PathBuf,
+        activate: bool,
+    },
     /// Go to the file's folder and select it
     Reveal(PathBuf),
     /// Open the Recycle Bin page (listed here only while it is unpinned from the sidebar).
@@ -368,9 +370,15 @@ pub(crate) enum HomeEvent {
     RenameFavorite(PathBuf),
     /// A favorite card dragged over another: the favorite goes to slot `to` of the favorites, as
     /// a tile dragged in the sidebar (Home shows the same favorites).
-    MoveFavorite { path: PathBuf, to: usize },
+    MoveFavorite {
+        path: PathBuf,
+        to: usize,
+    },
     /// Something was typed in Home's search box: the tab searches `scope` for it (#559).
-    Search { scope: Scope, text: String },
+    Search {
+        scope: Scope,
+        text: String,
+    },
 }
 
 /// How much bigger a dragged card is drawn under the pointer: lifted off the grid, as the
@@ -458,6 +466,9 @@ pub(crate) struct HomePage {
     recent: Option<Vec<RecentFile>>,
     /// File Explorer's "Show recently used files" is on; off hides the recent section.
     show_recent: bool,
+    all_files: bool,
+    network: Vec<crate::assets::Share>,
+    retrying: std::collections::HashSet<String>,
     /// The sidebar's places, shared with the pane they come from (see `Explorer::places`).
     places: Arc<[Place]>,
     /// The sidebar's favorites, in its order with its names (edited there, not here).
@@ -642,6 +653,9 @@ impl HomePage {
             shell,
             recent: None,
             show_recent: true,
+            all_files: false,
+            network: Vec::new(),
+            retrying: Default::default(),
             places,
             favorites,
             favorite_images: HashMap::new(),
@@ -870,20 +884,6 @@ impl HomePage {
 
     /// Section heading, the same for every section: a heading screen readers can jump to, as
     /// Settings' are.
-    fn section(title: impl Into<SharedString>) -> impl IntoElement {
-        let title = title.into();
-        div()
-            .id(SharedString::from(format!("home-section {title}")))
-            .a11y(gpui::Role::Heading, title.clone())
-            .aria_level(2)
-            .pt(theme::s_24())
-            .pb(theme::s_8())
-            .px(theme::s_4())
-            .text_size(theme::fs_15())
-            .font_weight(theme::FW_STRONG)
-            .child(title)
-    }
-
     fn time_label(&self, used: SystemTime) -> String {
         match ago(SystemTime::now(), used) {
             Ago::JustNow => t!("home.just_now").into_owned(),
@@ -915,7 +915,13 @@ impl HomePage {
         if recent.is_empty() {
             return note(t!("home.no_recent").into_owned());
         }
-        let rows = recent.iter().enumerate().map(|(ix, file)| {
+        let limit = if self.all_files || !cfg!(target_os = "linux") {
+            RECENT_MAX
+        } else {
+            5
+        };
+        let named = self.named_places();
+        let rows = recent.iter().take(limit).enumerate().map(|(ix, file)| {
             let name = file
                 .path
                 .file_name()
@@ -923,7 +929,7 @@ impl HomePage {
             let folder = file
                 .path
                 .parent()
-                .map_or_default(|p| short_folder(p, &self.named_places()));
+                .map_or_default(|p| short_folder(p, &named));
             let open = file.path.clone();
             let reveal = file.path.clone();
             let menu_path = file.path.clone();
@@ -1077,7 +1083,12 @@ impl HomePage {
                     path: path.clone(),
                     activate: e.modifiers().shift,
                 }),
-                _ if recent_click_opens(crate::prefs::single_click(), e.click_count()) => {
+                _ if if matches!(event, HomeEvent::Reconnect(_)) {
+                    e.click_count() == 1
+                } else {
+                    recent_click_opens(crate::prefs::single_click(), e.click_count())
+                } =>
+                {
                     cx.emit(event.clone());
                 }
                 _ => {
@@ -1302,21 +1313,26 @@ impl HomePage {
             HomeEvent::OpenFolder(path) => Some(path.clone()),
             _ => None,
         };
-        let detail = space
-            .map(|(free, total)| {
-                t!(
-                    "home.space",
-                    free = format_size(free),
-                    total = format_size(total)
-                )
-                .into_owned()
-            })
-            .or(detail);
-        let used = space.map(|(free, total)| {
-            if total == 0 {
-                0.
+        let space = space.filter(|(_, total)| *total > 0);
+        let capacity = space.map(|(free, total)| {
+            t!(
+                "home.space",
+                free = format_size(free),
+                total = format_size(total)
+            )
+            .into_owned()
+        });
+        let used = space.map(|(free, total)| 1. - free.min(total) as f32 / total as f32);
+        let detail = match (detail, capacity) {
+            (Some(status), Some(bytes)) => Some(format!("{status} · {bytes}")),
+            (status, bytes) => status.or(bytes),
+        };
+        let low = used.is_some_and(|fraction| fraction > theme::USAGE_DANGER);
+        let detail = detail.map(|text| {
+            if low {
+                format!("Low space · {text}")
             } else {
-                1. - free as f32 / total as f32
+                text
             }
         });
         // A locked BitLocker drive wears a lock (#623).
@@ -1328,6 +1344,10 @@ impl HomePage {
         };
         let card = div()
             .id(id)
+            .debug_selector(move || card_key(id))
+            .when_some(detail.clone(), |d, tip| {
+                d.tooltip(crate::workspace::tooltip(tip))
+            })
             .a11y_lazy(gpui::Role::Button, || {
                 crate::a11y::item_label(&text, &[detail.as_deref().unwrap_or_default()])
             })
@@ -1351,13 +1371,36 @@ impl HomePage {
                     .flex()
                     .flex_col()
                     .gap(theme::s_4())
-                    .child(card_label(label))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap(theme::s_4())
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .overflow_hidden()
+                                    .child(card_label(label)),
+                            )
+                            .children(used.map(|fraction| {
+                                div()
+                                    .flex_none()
+                                    .text_size(theme::fs_12())
+                                    .text_color(theme::usage_fill(fraction))
+                                    .child(format!("{:.0}%", fraction * 100.))
+                            })),
+                    )
                     .children(used.map(usage_bar))
                     .children(detail.map(|d| {
                         div()
                             .truncate()
                             .text_size(theme::fs_12())
-                            .text_color(theme::text_subtle())
+                            .text_color(if low {
+                                theme::danger()
+                            } else {
+                                theme::text_subtle()
+                            })
                             .child(d)
                     })),
             );
@@ -1737,6 +1780,7 @@ impl HomePage {
     }
 }
 
+mod sections;
 impl Render for HomePage {
     #[expect(
         clippy::too_many_lines,
@@ -1765,150 +1809,7 @@ impl Render for HomePage {
             self.reveal.set(true);
         }
         self.spots.borrow_mut().clear();
-        // The recent files, unless Windows' own list is off or Settings hides them (#710 #1021).
-        let show_recent = self.show_recent
-            && SettingsStore::global(cx)
-                .read(cx)
-                .settings
-                .home_recent_files;
-        // Favorites hidden in the sidebar (#323) are hidden here too (#539); collapsed is not.
-        let favorites_hidden = SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .is_hidden(SidebarSection::Favorites);
-        let quick: Vec<AnyElement> = if favorites_hidden {
-            Vec::new()
-        } else {
-            self.favorites
-                .iter()
-                .enumerate()
-                .map(|(ix, (path, label, icon))| self.quick_card(ix, path, label, *icon, cx))
-                .collect()
-        };
-        // Network hidden in the sidebar (#584) hides the block here too, as for Favorites (#539);
-        // the mapped drives then stay in reach among the drives, as the sidebar keeps them under
-        // This PC (#387). Collapsed is not hidden.
-        let network_hidden = SettingsStore::global(cx)
-            .read(cx)
-            .settings
-            .is_hidden(SidebarSection::Network);
-        let places = Arc::clone(&self.places);
-        let mut drives: Vec<AnyElement> = places
-            .iter()
-            .filter_map(|p| drive_card_space(p, network_hidden).map(|space| (p, space)))
-            .enumerate()
-            .map(|(ix, (p, space))| {
-                let id = ("home-drive", ix);
-                let path = p.path.clone();
-                let card = Self::place_card(
-                    id,
-                    self.card_picked(id),
-                    Icon::Drive,
-                    CardName::Text(p.label.clone()),
-                    None,
-                    space,
-                    HomeEvent::OpenFolder(p.path.clone()),
-                    cx,
-                );
-                self.key_spot(
-                    card,
-                    || {
-                        KeySpot::new(
-                            Spot::Card(card_key(id)),
-                            Section::Drives,
-                            Open::Event(HomeEvent::OpenFolder(path.clone())),
-                            Some((MenuOf::Place, path)),
-                        )
-                    },
-                    cx,
-                )
-                .into_any_element()
-            })
-            .collect();
-        if !SettingsStore::global(cx).read(cx).settings.recycle_pinned {
-            let id = ("home-recycle", 0);
-            let card = Self::place_card(
-                id,
-                self.card_picked(id),
-                Icon::Trash,
-                CardName::Text(t!("recycle.title").into_owned()),
-                None,
-                None,
-                HomeEvent::OpenRecycle,
-                cx,
-            );
-            let card = self.key_spot(
-                card,
-                || {
-                    KeySpot::new(
-                        Spot::Card(card_key(id)),
-                        Section::Drives,
-                        Open::Event(HomeEvent::OpenRecycle),
-                        None,
-                    )
-                },
-                cx,
-            );
-            drives.push(card.into_any_element());
-        }
-        // Network: mapped drives and recently opened shares
-        let mut net: Vec<(String, PathBuf)> = self
-            .places
-            .iter()
-            .filter(|p| !network_hidden && matches!(p.kind, PlaceKind::Drive { remote: true, .. }))
-            .map(|p| {
-                (
-                    crate::place_names::place_label(&self.names, p),
-                    p.path.clone(),
-                )
-            })
-            .collect();
-        for share in self.shares.iter().filter(|_| !network_hidden) {
-            if !net.iter().any(|(_, p)| arke_core::path::same(p, share)) {
-                let label = crate::place_names::shown_name(&self.names, share)
-                    .unwrap_or_else(|| share.display().to_string());
-                net.push((label, share.clone()));
-            }
-        }
-        let net: Vec<AnyElement> = net
-            .into_iter()
-            .enumerate()
-            .map(|(ix, (label, path))| {
-                // The path under the name, unless the name already is the path, or it is a
-                // mapped drive's `Z:\`, whose letter the name already ends with.
-                let detail = (label != path.display().to_string()
-                    && crate::place_names::drive_letter(&path).is_none())
-                .then(|| path.display().to_string());
-                let id = ("home-net", ix);
-                let card = Self::place_card(
-                    id,
-                    self.card_picked(id),
-                    Icon::NetDrive,
-                    self.card_name(&path, label),
-                    detail,
-                    None,
-                    HomeEvent::OpenFolder(path.clone()),
-                    cx,
-                );
-                self.key_spot(
-                    card,
-                    || {
-                        KeySpot::new(
-                            Spot::Card(card_key(id)),
-                            Section::Network,
-                            Open::Event(HomeEvent::OpenFolder(path.clone())),
-                            Some((MenuOf::Place, path)),
-                        )
-                    },
-                    cx,
-                )
-                .into_any_element()
-            })
-            .collect();
-        let cards =
-            |items: Vec<AnyElement>| div().flex().flex_wrap().gap(theme::s_12()).children(items);
-        let has_quick = !quick.is_empty();
-        let has_net = !net.is_empty();
+        let sections = self.home_sections(cx);
         let page = div()
             .id("home-scroll")
             .key_context(CONTEXT)
@@ -1962,20 +1863,7 @@ impl Render for HomePage {
                             .max_w(page_max_w())
                             .flex()
                             .flex_col()
-                            // No heading: the path bar above the page already says "Home" (#479).
-                            .when(has_quick, |d| {
-                                d.child(Self::section(t!("sidebar.favorites")))
-                                    .child(cards(quick))
-                            })
-                            .child(Self::section(t!("home.drives")))
-                            .child(cards(drives))
-                            .when(has_net, |d| {
-                                d.child(Self::section(t!("home.network"))).child(cards(net))
-                            })
-                            .when(show_recent, |d| {
-                                d.child(Self::section(t!("home.recent")))
-                                    .child(self.render_recent(cx))
-                            }),
+                            .children(sections),
                     ),
             );
         // The picked card is gone (a favorite removed, a drive unplugged): the ring goes back to

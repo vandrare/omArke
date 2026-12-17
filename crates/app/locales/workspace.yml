@@ -451,7 +451,7 @@ home.recent:
   ko: "최근 파일"
   th: "ไฟล์ล่าสุด"
 home.drives:
-  en: Drives
+  en: "Storage & network"
   de: Laufwerke
   es: Unidades
   pt-BR: Unidades

@@ -134,12 +134,10 @@ fn access_name(label: &str, action: &SidebarAction) -> Option<&'static str> {
         A::ToggleSearchNetwork(_) => "search_net",
         A::ForgetShare(_) | A::ForgetRemote(_) => "forget",
         A::RequireSecure(_) => "secure",
-        A::Codex(_)
-        | A::Shares
-        | A::ManageServer(_)
-        | A::RenameServer(_)
-        | A::ReconnectShare(_)
-        | A::FolderColor(_) => return None,
+        A::Codex(_) => "codex",
+        A::Shares => "shares",
+        A::FolderColor(_) => "folder_color",
+        A::ManageServer(_) | A::RenameServer(_) | A::ReconnectShare(_) => return None,
         A::OpenTerminal(_) => "terminal",
         A::OpenInExplorer(_) => "open_explorer",
         A::CopyPath(_) => "copy_path",

@@ -2,6 +2,15 @@
 
 This guide covers the Linux build from the main branch of [vandrare/omArke](https://github.com/vandrare/omArke).
 
+## Customize Home
+
+Drag a heading to reorder sections or click it to collapse or expand the section. omArke remembers the layout. Choose which sections appear under **Settings → Sidebar and Home**.
+
+- **Favorites** uses the same names and icons as the sidebar.
+- **Recent folders** shows up to six distinct folders when folder history is enabled. It skips favorites and drive roots.
+- **Storage & network** shows used capacity and low-space warnings when available. Saved shares use cached connection status. Click a disconnected share to reconnect. Hiding Network in the sidebar hides saved shares here while keeping mapped drives accessible.
+- **Recent files** shows the five newest entries. Choose **View all** to see up to ten, then **Show fewer** to return to five.
+
 ## Desktop integration
 
 Open Settings → Omarchy to follow the desktop theme, accent, font and Hyprland rounding. The system palette comes from `~/.local/state/omarchy/current/theme/colors.toml` or the corresponding XDG state directory. The theme-set hook repaints the launcher icon. A launcher that caches icons may need to be reopened.

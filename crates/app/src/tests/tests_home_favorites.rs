@@ -513,3 +513,54 @@ fn a_drive_in_use_offers_only_retry_without_a_system_eject(cx: &mut TestAppConte
     });
     assert_eq!(labels, [t!("toast.retry").into_owned()]);
 }
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn home_sections_drag_collapse_and_follow_visibility(cx: &mut TestAppContext) {
+    use crate::settings::HomeBlock;
+    use gpui::{Modifiers, MouseButton, point, px};
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![dir("a"), dir("b")]);
+    let (ws, cx) = setup_workspace(cx, fs, "/work");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded("/work"));
+    cx.simulate_resize(gpui::size(px(1200.), px(1200.)));
+    change(cx, |s| {
+        s.favorites = Some(vec!["/work/a".into()]);
+        s.recent = vec!["/work/b".into(), "/work/a".into()];
+    });
+    open_home(cx, false);
+    refresh(cx);
+    assert!(cx.debug_bounds("home-folder-0").is_some());
+    assert!(cx.debug_bounds("home-folder-1").is_none());
+    click_drawn(cx, "home-section-Folders");
+    refresh(cx);
+    assert!(settings(cx).home_collapsed.contains(&HomeBlock::Folders));
+    assert!(cx.debug_bounds("home-folder-0").is_none());
+    let from = cx.debug_bounds("home-section-Storage").unwrap().center();
+    let to = cx.debug_bounds("home-section-Favorites").unwrap().center();
+    cx.simulate_mouse_down(from, MouseButton::Left, Modifiers::none());
+    cx.simulate_mouse_move(
+        from + point(px(10.), px(2.)),
+        Some(MouseButton::Left),
+        Modifiers::none(),
+    );
+    refresh(cx);
+    cx.simulate_mouse_move(to, Some(MouseButton::Left), Modifiers::none());
+    refresh(cx);
+    cx.simulate_mouse_up(to, MouseButton::Left, Modifiers::none());
+    refresh(cx);
+    assert_eq!(settings(cx).home_order.first(), Some(&HomeBlock::Storage));
+    assert!(
+        cx.debug_bounds("home-section-Storage").unwrap().top()
+            < cx.debug_bounds("home-section-Favorites").unwrap().top()
+    );
+    change(cx, |s| s.home_storage = false);
+    refresh(cx);
+    assert!(cx.debug_bounds("home-section-Storage").is_none());
+    let saved = settings(cx);
+    let back: Settings = serde_json::from_slice(&serde_json::to_vec(&saved).unwrap()).unwrap();
+    assert_eq!(back.home_order, saved.home_order);
+    assert_eq!(back.home_collapsed, saved.home_collapsed);
+    assert!(!back.home_storage);
+}

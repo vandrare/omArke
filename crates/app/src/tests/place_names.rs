@@ -908,9 +908,7 @@ fn a_mapped_drive_moves_under_this_pc_while_network_is_hidden(cx: &mut TestAppCo
     assert!(row(cx).top() > cx.debug_bounds("network-header").unwrap().top());
 }
 
-/// Hiding the sidebar's Network section takes Home's "Network locations" block with it (#584): the
-/// recent share goes, and the mapped drive stays in reach among the drives, as the sidebar keeps it
-/// under This PC. Showing the section again brings the block back.
+/// Hiding Network removes shares but keeps mapped drives in the storage grid.
 #[gpui::test]
 fn home_follows_hidden_network(cx: &mut TestAppContext) {
     use crate::settings::SidebarSection;
@@ -921,16 +919,14 @@ fn home_follows_hidden_network(cx: &mut TestAppContext) {
         |cx: &mut VisualTestContext| cx.debug_bounds(r"home-card \\nas\docs").is_some();
     let drive = r"home-card docs (\\nas) (Z:)";
     assert!(share_drawn(cx), "the recent share is listed");
-    let under_network = cx.debug_bounds(drive).expect("the mapped drive is listed");
+    assert!(cx.debug_bounds(drive).is_some());
+    assert!(cx.debug_bounds("home-net-0").is_some());
 
     change(cx, |st| st.set_hidden(SidebarSection::Network, true));
     refresh(cx);
     assert!(!share_drawn(cx), "hidden in the sidebar: no share on Home");
-    let among_drives = cx.debug_bounds(drive).expect("the mapped drive stays");
-    assert!(
-        among_drives.top() < under_network.top(),
-        "now among the drives, above where the network block was"
-    );
+    assert!(cx.debug_bounds(drive).is_some(), "the mapped drive stays");
+    assert!(cx.debug_bounds("home-net-0").is_none());
 
     change(cx, |st| st.set_hidden(SidebarSection::Network, false));
     refresh(cx);

@@ -1153,6 +1153,30 @@ pub(super) static ROWS: &[Row] = &[
     .words(&["recycle bin", "favorites"])
     .holds(on_off!(recycle_pinned)),
     Row::new(
+        (P::SidebarHome, G::Sidebar, 41),
+        "home-favorites",
+        "settings.home_favorites",
+        tabs_sidebar::home_favorites,
+    )
+    .words(&["home", "sections"])
+    .holds(on_off!(home_favorites)),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 42),
+        "home-recent-folders",
+        "settings.home_recent_folders",
+        tabs_sidebar::home_recent_folders,
+    )
+    .words(&["home", "sections"])
+    .holds(on_off!(home_recent_folders)),
+    Row::new(
+        (P::SidebarHome, G::Sidebar, 43),
+        "home-storage",
+        "settings.home_storage",
+        tabs_sidebar::home_storage,
+    )
+    .words(&["home", "sections"])
+    .holds(on_off!(home_storage)),
+    Row::new(
         (P::SidebarHome, G::Sidebar, 50),
         "home-recent-files",
         "settings.home_recent_files",

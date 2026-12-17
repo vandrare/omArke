@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.14 (2026-12-17)
+
+### Features
+
+- Personalize Home with recent folders, storage usage and cached network status
+
 ## 0.13.13 (2026-12-16)
 
 ### Features

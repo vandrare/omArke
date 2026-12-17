@@ -296,6 +296,15 @@ impl Workspace {
         let view = cx.new(|cx| {
             let mut page = HomePage::new(shell, places, favorites, shares, window, cx);
             page.set_drop_tab(under);
+            let sidebar = self.sidebar.read(cx);
+            page.sync_network(&sidebar.network, &sidebar.retrying);
+            cx.observe(&self.sidebar, |home, sidebar, cx| {
+                let sidebar = sidebar.read(cx);
+                if home.sync_network(&sidebar.network, &sidebar.retrying) {
+                    cx.notify();
+                }
+            })
+            .detach();
             page
         });
         let events = cx.subscribe_in(&view, window, Self::on_home_event);
@@ -326,6 +335,12 @@ impl Workspace {
     ) {
         // Right click on a card or a recent file: its menu, Home stays.
         match event {
+            HomeEvent::Reconnect(uri) => {
+                if !self.sidebar.read(cx).retrying.contains(uri) {
+                    self.connect_server(uri, window, cx);
+                }
+                return;
+            }
             HomeEvent::PlaceMenu { path, position } => {
                 let items = self.tree_menu(path, 0, cx);
                 self.open_sidebar_menu(*position, items, cx);
@@ -393,6 +408,7 @@ impl Workspace {
             | HomeEvent::FileMenu { .. }
             | HomeEvent::RenameFavorite(_)
             | HomeEvent::MoveFavorite { .. }
+            | HomeEvent::Reconnect(_)
             | HomeEvent::Search { .. } => {}
             HomeEvent::Reveal(path) => {
                 let (Some(parent), Some(name)) = (path.parent(), path.file_name()) else {
@@ -448,6 +464,7 @@ impl Workspace {
             | HomeEvent::FileMenu { .. }
             | HomeEvent::RenameFavorite(_)
             | HomeEvent::MoveFavorite { .. }
+            | HomeEvent::Reconnect(_)
             | HomeEvent::Search { .. } => {
                 return false;
             }
