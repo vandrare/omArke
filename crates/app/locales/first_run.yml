@@ -66,7 +66,7 @@ update.auto:
   ko: "자동으로 업데이트"
   th: "อัปเดตอัตโนมัติ"
 update.auto_desc:
-  en: "Checks about once an hour and downloads in the background; installs the next time omArke restarts"
+  en: "Checks GitHub about once an hour and downloads signed updates in the background. Installs on restart."
   de: Sucht etwa einmal pro Stunde und lädt im Hintergrund herunter; installiert beim nächsten Neustart von Arke
   es: Comprueba aproximadamente una vez por hora y descarga en segundo plano; se instala al reiniciar Arke
   pt-BR: Verifica cerca de uma vez por hora e baixa em segundo plano; instala na próxima vez que o Arke reiniciar

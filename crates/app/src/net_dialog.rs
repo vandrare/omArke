@@ -94,6 +94,7 @@ struct PendingKey {
     reason = "independent switches of one dialog: key or password, remember, busy, leaving"
 )]
 pub(crate) struct NetDialog {
+    pub(crate) share_backend: fn(&str, &str) -> std::io::Result<Vec<u8>>,
     shares: Vec<crate::assets::Share>,
     naming: Option<String>,
     managed_server: Option<String>,
@@ -218,6 +219,7 @@ impl NetDialog {
         };
         window.focus(&first, cx);
         let mut dialog = Self {
+            share_backend: crate::assets::share_request,
             shares: vec![],
             naming: None,
             managed_server: None,
@@ -249,7 +251,7 @@ impl NetDialog {
             pending_redirect: None,
             _inputs: inputs,
         };
-        if dialog.linux_map() {
+        if dialog.linux_map() && !cfg!(test) {
             dialog.share_action("list", String::new(), cx);
             dialog.discover(String::new(), cx);
         }
@@ -431,8 +433,9 @@ impl NetDialog {
         self.error = None;
         cx.notify();
         let (tx, rx) = flume::bounded(1);
+        let request = self.share_backend;
         crate::explorer::spawn_thread("network-share", move || {
-            let _ = tx.send(crate::assets::share_request(action, &value));
+            let _ = tx.send(request(action, &value));
         });
         cx.spawn(async move |this, cx| {
             let Ok(result) = rx.recv_async().await else {
@@ -1550,7 +1553,11 @@ impl Render for NetDialog {
             .when(is_map && !linux, |d| d.child(self.render_protocols(cx)))
             .child(div().text_color(theme::text_muted()).child(intro))
             .when(self.naming.is_some(),|d|d.child(field(&self.host,window,cx)))
-            .when(linux && self.naming.is_none(),|d|d.child(field(&self.folder,window,cx)).child(self.share_rows(cx)))
+            .when(linux && self.naming.is_none(), |d| {
+                d.child(label("Server address"))
+                    .child(field(&self.folder, window, cx))
+                    .child(self.share_rows(cx))
+            })
             .when(!remote && !linux, |d| d.child(self.render_smb_fields(window, cx)))
             .when(remote, |d| d.child(self.render_remote_fields(window, cx)))
             .when(crate::a11y::active(), |d| {

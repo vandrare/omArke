@@ -343,7 +343,13 @@ fn main() {
     });
     let channel = env_or("ARKE_CHANNEL", || "dev".into());
     let commit = env_or("ARKE_COMMIT", git_commit);
-    let repo = env_or("ARKE_RELEASES_REPO", String::new);
+    let repo = env_or("ARKE_RELEASES_REPO", || {
+        if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux") {
+            "vandrare/omArke".into()
+        } else {
+            String::new()
+        }
+    });
     println!(
         "cargo:rustc-env=OMARKE_DISPLAY_VERSION={}",
         display_version(&manifest, &version)

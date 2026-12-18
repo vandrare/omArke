@@ -203,6 +203,14 @@ pub fn run() -> std::process::ExitCode {
     if let Some(code) = platform::sys::admin_helper(&args) {
         return code;
     }
+    #[cfg(target_os = "linux")]
+    if args.get(1).map(String::as_str) == Some("--check-updates") {
+        return update::linux::check_command();
+    }
+    #[cfg(target_os = "linux")]
+    if args.get(1).map(String::as_str) == Some("--rollback") {
+        return update::linux::rollback_command();
+    }
     if args.get(1).map(String::as_str) == Some(cli::VERSION_ARG) {
         return cli::print_version();
     }

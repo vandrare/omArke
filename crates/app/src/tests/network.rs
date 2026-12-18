@@ -111,9 +111,55 @@ fn a_folder_shortcut_to_itself_is_listed(cx: &mut TestAppContext) {
     });
 }
 
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn smb_address_retries_and_opens_the_mounted_folder(cx: &mut TestAppContext) {
+    use crate::net_dialog::NetDialogKind;
+    let fs = FakeFs::new();
+    fs.insert_dir("/work", vec![]);
+    fs.insert_dir("/mounted", vec![file("readme", 1)]);
+    let (ws, cx) = setup_workspace(cx, fs, "/work");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded("/work"));
+    cx.simulate_resize(gpui::size(gpui::px(1200.), gpui::px(900.)));
+    super::screen::connect(cx);
+    cx.update(|window, cx| {
+        ws.update(cx, |ws, cx| {
+            ws.open_net_dialog(NetDialogKind::Map { letters: vec![] }, None, window, cx);
+            ws.net_dialog_for_test().unwrap().update(cx, |dialog, _| {
+                dialog.share_backend = |action, address| match (action, address) {
+                    ("connect", "smb://nas/missing") => {
+                        Err(std::io::Error::other("Share unavailable"))
+                    }
+                    ("connect", "smb://nas/media") => Ok(br#""/mounted""#.to_vec()),
+                    _ => Err(std::io::Error::other("Unexpected request")),
+                };
+            });
+        });
+    });
+    cx.run_until_parked();
+    assert!(in_dialog(&Screen::read(cx), &t!("net.password")).is_none());
+    type_in(cx, "Server address", "smb://nas/missing");
+    cx.simulate_keystrokes("enter");
+    let deadline = Instant::now() + Duration::from_secs(5);
+    loop {
+        cx.run_until_parked();
+        if alerts(cx) == ["Share unavailable"] {
+            break;
+        }
+        assert!(Instant::now() < deadline, "{:?}", alerts(cx));
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    type_in(cx, "Server address", "smb://nas/media");
+    cx.simulate_keystrokes("enter");
+    wait_until(cx, &view, "open mounted share", loaded("/mounted"));
+    assert!(ws.update(cx, |ws, _| ws.net_dialog_for_test()).is_none());
+}
+
 /// Map network drive: Arke's dialog collects folder, letter and credentials and connects in the
 /// background. Failures show in the dialog for editing; it closes only on success. The password
 /// never appears in debug output.
+#[cfg(not(target_os = "linux"))]
 #[gpui::test]
 fn network_drive_dialog_connects_in_the_background(cx: &mut TestAppContext) {
     use crate::net_dialog::NetDialogKind;

@@ -117,6 +117,12 @@ fn release(version: &str) -> Release {
 }
 
 fn downloaded(version: &str) -> PathBuf {
+    if cfg!(target_os = "linux") {
+        return PathBuf::from(format!(
+            "/fake/updates/omarke-{version}{}",
+            crate::update::asset_suffix()
+        ));
+    }
     PathBuf::from(format!(r"C:\fake\updates\arke-{version}.exe"))
 }
 
@@ -425,7 +431,6 @@ fn switching_the_channel_drops_a_download_it_doesnt_offer(cx: &mut TestAppContex
 /// A download left from before a restart waits again, unless the channel no longer offers it or
 /// automatic updates were turned off.
 #[gpui::test]
-#[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn a_download_from_before_a_restart_waits_again(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\o", vec![file("a.txt", 1)]);
@@ -469,14 +474,27 @@ fn switching_the_channel_stops_a_download_it_doesnt_offer(cx: &mut TestAppContex
     check_finds(cx, "99.0.0-rc.1");
     host.report(Report::Progress(10, 100));
     cx.run_until_parked();
-    cx.update(|_, cx| crate::update::channel_changed(Channel::Stable, cx));
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(|st| st.update_channel_choice = Some(Channel::Stable), cx);
+        });
+        crate::update::channel_changed(Channel::Stable, cx);
+    });
+    wait_for_check(&host);
+    assert_eq!(*host.checks.lock(), [Channel::Stable]);
     cx.run_until_parked();
     assert!(host.downloads.lock()[0].stop.load(Ordering::Relaxed));
-    assert!(matches!(state(cx), UpdateState::Idle));
+    assert!(matches!(
+        state(cx),
+        UpdateState::Checking | UpdateState::UpToDate
+    ));
     // What the stopped download still reports doesn't count.
     host.report(Report::Done(Ok(downloaded("99.0.0-rc.1"))));
     cx.run_until_parked();
-    assert!(matches!(state(cx), UpdateState::Idle));
+    assert!(matches!(
+        state(cx),
+        UpdateState::Checking | UpdateState::UpToDate
+    ));
 }
 
 /// With automatic updates off nothing downloads by itself: the notice offers it, as before.

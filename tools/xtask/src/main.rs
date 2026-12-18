@@ -1599,6 +1599,9 @@ fn curl(args: &[&str]) -> Result<String> {
     Ok(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
+#[cfg(target_os = "linux")]
+mod local_release;
+
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest = args.get(1..).unwrap_or_default();
@@ -1615,10 +1618,14 @@ fn main() -> ExitCode {
         Some("licenses") => cmd_licenses(),
         Some("build") => cmd_build(rest).map(|_| ()),
         Some("publish") => cmd_publish(rest),
+        #[cfg(target_os = "linux")]
+        Some("linux-keygen") => local_release::generate(),
+        #[cfg(target_os = "linux")]
+        Some("linux-sign") => local_release::sign_linux(),
         Some("sign-check") => cmd_sign_check(),
         Some("gpui-patches") => gpui_patches::run(&root(), rest),
         _ => Err(anyhow!(
-            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|gpui-patches> ..."
+            "usage: cargo xtask <change|status|version|release-version|i18n|licenses|build|publish|sign-check|linux-keygen|linux-sign|gpui-patches> ..."
         )),
     };
     match result {

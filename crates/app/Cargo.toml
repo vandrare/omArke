@@ -51,6 +51,8 @@ tar.workspace = true
 
 # GPUI's Linux platform: without a window system it runs headless and opens no window.
 [target.'cfg(target_os = "linux")'.dependencies]
+rustix = { version = "1", features = ["fs"] }
+tempfile.workspace = true
 toml = "1.2"
 gpui_platform = { workspace = true, features = ["wayland", "x11"] }
 # The whole-computer search service (`arke --indexd`), as on Windows.

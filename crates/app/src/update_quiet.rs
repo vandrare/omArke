@@ -793,6 +793,10 @@ impl Host for RealHost {
     }
 
     fn can_update(&self) -> bool {
+        #[cfg(target_os = "linux")]
+        if !update::linux::automatic_allowed() {
+            return false;
+        }
         !build_info::RELEASES_REPO.is_empty() && update::package_manager().is_none()
     }
 

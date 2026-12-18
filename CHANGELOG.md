@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.17 (2026-12-18)
+
+### Features
+
+- Enable signed Linux updates and rollback, label the SMB address field and verify narrow windows
+
 ## 0.13.16 (2026-12-17)
 
 ### Features

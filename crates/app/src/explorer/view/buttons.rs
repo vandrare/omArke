@@ -115,6 +115,7 @@ pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
     let button = |id: &'static str, icon: Icon, area: WindowControlArea, close: bool| {
         div()
             .id(id)
+            .debug_selector(move || id.to_owned())
             .a11y_button(match area {
                 WindowControlArea::Min => t!("window.minimize"),
                 WindowControlArea::Max if maximized => t!("window.restore"),

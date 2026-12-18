@@ -597,7 +597,9 @@ fn a_narrow_window_keeps_everything_in_reach(cx: &mut TestAppContext) {
     let caption = bounds(cx, "caption-lead");
     assert!(search.size.width >= px(200.), "{search:?}");
     assert!(search.left() >= title.left() && search.right() <= caption.left() + px(0.5));
-    assert!(caption.right() + theme::h_ctl() * 3. <= px(800.));
+    let close = bounds(cx, "win-close");
+    assert!(close.left() >= caption.right() && close.right() <= title.right());
+    assert!(close.size.width >= theme::h_ctl() - px(0.5));
     assert!(bounds(cx, "path-bar").size.width >= px(150.));
 }
 

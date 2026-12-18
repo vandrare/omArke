@@ -80,6 +80,14 @@ On Hyprland, omArke sets properties only on its own windows so text and icons st
 
 **Background image opacity** appears after you select an image under Background image. Set it to 0% to hide the image.
 
+## Updates and rollback
+
+Open **Settings → About → Updates** to check GitHub, read signed release notes or change automatic updates. The stable channel skips drafts and prereleases. Run `omarke --check-updates` for a read-only check of stable Linux bundles. A newer commit on GitHub does not trigger an update.
+
+The local installation in `~/.local/lib/omarke` checks about once an hour while running if automatic updates are enabled. omArke verifies the signature, asset name and version before installing. It checks the new executable and swaps the app, video host and share manager together. Pacman-managed installations use pacman.
+
+After an in-app update, quit omArke fully and run `omarke --rollback` to restore the preceding bundle. Automatic checks pause on the restored copy until the next manual update. Rollback leaves settings and user files in place. Launcher icons and desktop integration are updated separately by the local installation procedure.
+
 ## Local build and updates
 
 Install Rust 1.100 using rustup and the Arch build dependencies. The project pins its toolchain in rust-toolchain.toml. A working Vulkan driver is required. Install gvfs-smb for SMB shares.
@@ -108,7 +116,7 @@ omarchy hook install theme-set "$PWD/packaging/linux/omarke-icon"
 omarke-icon
 ```
 
-The launcher is omarke.desktop. User preferences live under `~/.config/omarke` by default. To update, pull the latest main branch and repeat the build and installation steps. These builds omit privileged file operations and the optional indexing service.
+The launcher is omarke.desktop. User preferences live under `~/.config/omarke` by default. To update from source, pull the latest main branch and repeat the build and installation steps. These builds omit privileged file operations and the optional indexing service.
 
 ## USB formatting
 

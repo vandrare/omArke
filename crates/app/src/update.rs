@@ -1,5 +1,5 @@
 //! Auto-update: look on GitHub Releases (`build_info::RELEASES_REPO`) for a newer version, download
-//! the single exe, swap it in and restart.
+//! verify signed release assets and install on restart.
 //!
 //! - Channels: stable sees stable only; RC sees RC and stable; nightly sees everything. Versions
 //!   compare by SemVer (`0.2.0-nightly.20261110` < `0.2.0-rc.1` < `0.2.0`).
@@ -10,7 +10,7 @@
 //!   (`--after-update <old pid>`, which waits for this process to exit before taking over
 //!   residency) and exit; `.old` is deleted on next start.
 //! - Linux: the release has a tarball per architecture (`packaging/linux/bundle.sh`); the program
-//!   is taken out of it and swapped in the same way. A copy a distribution package installed
+//!   and helpers are exchanged as one directory. A copy a distribution package installed
 //!   ([`package_manager`]) leaves updates to that package manager.
 //! - Network and file work run on background threads; the UI only reads [`UpdateState`].
 //! - With automatic updates on, a found version downloads in the background and goes in at the
@@ -165,16 +165,26 @@ pub(crate) const ARCH_SUFFIX: &str = if cfg!(target_arch = "aarch64") {
 /// Whether `name` is the release asset for `version` that ends in `suffix` (what follows
 /// `arke-<version>`: `.exe`, `-arm64-setup.exe`, `-linux-x86_64.tar.gz`, see [`asset_suffix`]).
 fn is_exe_for(name: &str, version: &str, suffix: &str) -> bool {
-    name.eq_ignore_ascii_case(&format!("arke-{version}{suffix}"))
+    name.eq_ignore_ascii_case(&format!("{}{version}{suffix}", asset_prefix(suffix)))
 }
 
-/// The end of a Linux release tarball's name; the program in it is [`TARBALL_PROGRAM`].
+fn asset_prefix(suffix: &str) -> &'static str {
+    if suffix.ends_with(TARBALL_EXTENSION) {
+        "omarke-"
+    } else {
+        "arke-"
+    }
+}
+
+/// The end of a Linux release tarball name.
 const TARBALL_EXTENSION: &str = ".tar.gz";
 
-/// The program inside a release tarball (`packaging/linux/bundle.sh` lays it out).
+/// The program inside a legacy release tarball.
+#[cfg(any(test, not(target_os = "linux")))]
 const TARBALL_PROGRAM: &str = "arke.app/bin/arke";
 
 /// The video host inside a release tarball, which goes beside the program (`video_host.rs`).
+#[cfg(any(test, not(target_os = "linux")))]
 const TARBALL_VIDEO_HOST: &str = "arke.app/bin/arke-video-host";
 
 /// Whether a downloaded update is a release tarball rather than the program itself.
@@ -220,7 +230,9 @@ fn pick_for(json: &str, channel: Channel, current: &Version, suffix: &str) -> Op
     let list: serde_json::Value = serde_json::from_str(json).ok()?;
     let mut best: Option<(Version, Release)> = None;
     for item in list.as_array()? {
-        if item["draft"].as_bool() == Some(true) {
+        if item["draft"].as_bool() == Some(true)
+            || (channel == Channel::Stable && item["prerelease"].as_bool() == Some(true))
+        {
             continue;
         }
         let Some(version) = item["tag_name"].as_str().and_then(Version::parse) else {
@@ -235,6 +247,12 @@ fn pick_for(json: &str, channel: Channel, current: &Version, suffix: &str) -> Op
         let assets = item["assets"].as_array().cloned().unwrap_or_default();
         let tag = item["tag_name"].as_str().unwrap_or_default();
         let tag = tag.strip_prefix('v').unwrap_or(tag);
+        if !tag
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'+'))
+        {
+            continue;
+        }
         let exe = assets.iter().find(|a| {
             a["name"]
                 .as_str()
@@ -298,7 +316,7 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
 
 /// Release asset name of the notes Arke shows about `version` (`cargo xtask publish` signs it).
 fn notes_asset(version: &str) -> String {
-    format!("arke-{version}-notes.md")
+    format!("omarke-{version}-notes.md")
 }
 
 /// `release` with the notes from the signed notes file instead of the release's text, which
@@ -391,7 +409,13 @@ fn pick_from_feed_for(
             continue;
         }
         let number = tag.strip_prefix('v').unwrap_or(tag);
-        let exe_name = format!("arke-{number}{suffix}");
+        if !number
+            .bytes()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, b'.' | b'-' | b'+'))
+        {
+            continue;
+        }
+        let exe_name = format!("{}{number}{suffix}", asset_prefix(suffix));
         let exe_url = format!("https://github.com/{repo}/releases/download/{tag}/{exe_name}");
         let content = entry
             .split_once("<content type=\"html\">")
@@ -487,7 +511,7 @@ fn asset_extension(name: &str) -> &'static str {
 }
 
 /// Where `target` downloads to until it is complete: `arke-0.5.0.part` for `arke-0.5.0.exe`,
-/// `arke-0.5.0-linux-x86_64.part` for `arke-0.5.0-linux-x86_64.tar.gz`.
+/// `omarke-0.5.0-linux-x86_64.part` for `omarke-0.5.0-linux-x86_64.tar.gz`.
 fn part_path(target: &Path) -> PathBuf {
     let name = target
         .file_name()
@@ -515,6 +539,13 @@ pub(crate) fn download_to(
     release: &Release,
     progress: &mut dyn FnMut(u64, Option<u64>) -> bool,
 ) -> Result<PathBuf, UpdateError> {
+    if Path::new(&release.exe_name)
+        .file_name()
+        .and_then(|n| n.to_str())
+        != Some(release.exe_name.as_str())
+    {
+        return Err(UpdateError::BadVersion);
+    }
     std::fs::create_dir_all(dir)?;
     let target = dir.join(&release.exe_name);
     let part = part_path(&target);
@@ -604,10 +635,12 @@ pub(crate) fn remove_download(file: &Path) {
     let _ = std::fs::remove_file(signature_path(file));
 }
 
-/// A download that passed [`check_download`], held open until this is dropped: while it is,
-/// nothing can write, rename or delete the file, so what goes in or runs is what was checked.
+/// Windows holds the file open against replacement. Linux installs directly
+/// from the verified bytes, even if the download path changes afterward.
 pub(crate) struct Checked {
     _file: std::fs::File,
+    #[cfg(target_os = "linux")]
+    bytes: Vec<u8>,
 }
 
 /// Checks the download `file` against the signature kept with it, right before it goes in or runs
@@ -633,15 +666,19 @@ fn check_download_with(file: &Path, suffix: &str, verify: Verify) -> Result<Chec
         let mut bytes = Vec::new();
         held.read_to_end(&mut bytes).ok()?;
         match verify(&bytes, &signature, name, version) {
-            Ok(()) => Some(held),
+            Ok(()) => Some((held, bytes)),
             Err(err) => {
                 log::warn!("update: {name} kept for later isn't signed for it: {err}");
                 None
             }
         }
     })();
-    if let Some(held) = checked {
-        Ok(Checked { _file: held })
+    if let Some((held, _bytes)) = checked {
+        Ok(Checked {
+            _file: held,
+            #[cfg(target_os = "linux")]
+            bytes: _bytes,
+        })
     } else {
         remove_download(file);
         Err(UpdateError::BadSignature)
@@ -672,6 +709,22 @@ pub(crate) fn install(new_exe: &Path) -> Result<PathBuf, UpdateError> {
     }
     let me = std::env::current_exe()?;
     let checked = check_download(new_exe)?;
+    #[cfg(target_os = "linux")]
+    {
+        if !is_tarball(new_exe) {
+            return Err(UpdateError::BadVersion);
+        }
+        let version = new_exe
+            .file_name()
+            .and_then(|n| n.to_str())
+            .and_then(|name| downloaded_number(name, &asset_suffix()))
+            .ok_or(UpdateError::BadVersion)?;
+        if Version::parse(version) <= Version::parse(build_info::VERSION) {
+            return Err(UpdateError::BadVersion);
+        }
+        linux::install(&me, &checked.bytes, version).map_err(UpdateError::Replace)?;
+    }
+    #[cfg(not(target_os = "linux"))]
     swap_in(new_exe, &me)?;
     drop(checked);
     remove_download(new_exe);
@@ -683,6 +736,7 @@ pub(crate) fn install(new_exe: &Path) -> Result<PathBuf, UpdateError> {
 /// while Windows shuts down, which may end Arke at any point. A release tarball gives its program
 /// ([`TARBALL_PROGRAM`]) and the video host beside it ([`TARBALL_VIDEO_HOST`]); the rest of it
 /// (icons, menu entry, license texts) is install.sh's.
+#[cfg(any(test, not(target_os = "linux")))]
 fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
     let mut staged = exe.as_os_str().to_owned();
     staged.push(".new");
@@ -717,6 +771,7 @@ fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
 /// Puts the tarball's video host beside the program `exe` just put in place, so the two speak
 /// the same protocol. A host running meanwhile keeps the file it started from. A tarball without
 /// one leaves things as they are, and a failure costs only videos (logged).
+#[cfg(any(test, not(target_os = "linux")))]
 fn swap_in_video_host(tarball: &Path, exe: &Path) {
     let host = exe.with_file_name("arke-video-host");
     let staged = exe.with_file_name("arke-video-host.new");
@@ -731,6 +786,7 @@ fn swap_in_video_host(tarball: &Path, exe: &Path) {
 }
 
 /// Writes the program `member` of the release tarball `tarball` to `to`, executable.
+#[cfg(any(test, not(target_os = "linux")))]
 fn extract_program(tarball: &Path, member: &str, to: &Path) -> std::io::Result<()> {
     let file = std::fs::File::open(tarball)?;
     let mut archive = tar::Archive::new(flate2::read::GzDecoder::new(file));
@@ -802,7 +858,9 @@ pub(crate) fn downloaded_version(name: &str, suffix: &str) -> Option<Version> {
 
 /// [`downloaded_version`] as written in the name (`0.4.0-rc.2`).
 pub(crate) fn downloaded_number<'a>(name: &'a str, suffix: &str) -> Option<&'a str> {
-    let version = name.strip_prefix("arke-")?.strip_suffix(suffix)?;
+    let version = name
+        .strip_prefix(asset_prefix(suffix))?
+        .strip_suffix(suffix)?;
     // `arke-0.4.0-setup.exe` is no single exe of a version `0.4.0-setup`.
     if version.ends_with(SETUP_SUFFIX) || version.ends_with("-arm64") {
         return None;
@@ -951,7 +1009,7 @@ impl PackageManager {
             Self::Apt => "sudo apt remove arke",
             Self::Dnf => "sudo dnf remove arke",
             Self::Zypper => "sudo zypper remove arke",
-            Self::Pacman => "sudo pacman -R arke",
+            Self::Pacman => "sudo pacman -R omarke",
             Self::Nix => "nix profile remove arke",
             Self::NixOs => "sudo nixos-rebuild switch",
             Self::Aur => "sudo pacman -R arke-bin",
@@ -966,6 +1024,9 @@ pub(crate) fn package_manager() -> Option<PackageManager> {
     static FOUND: std::sync::OnceLock<Option<PackageManager>> = std::sync::OnceLock::new();
     *FOUND.get_or_init(|| {
         let exe = std::env::current_exe().ok()?;
+        if cfg!(target_os = "linux") && exe == Path::new("/usr/lib/omarke/omarke") {
+            return Some(PackageManager::Pacman);
+        }
         if !cfg!(windows) {
             let found = packaged_by(&exe, PACKAGED_BY, Path::new("/usr/bin/zypper").exists());
             if found == Some(PackageManager::Nix) {
@@ -1441,6 +1502,10 @@ pub(crate) fn watch_installer(rx: SetupExit, cx: &mut App) {
 /// Undoes [`install`] when the new exe can't be started (antivirus software often blocks a new,
 /// unsigned exe): the running version's file goes back to `exe`, the new one is dropped.
 pub(crate) fn roll_back(exe: &Path) -> std::io::Result<()> {
+    #[cfg(target_os = "linux")]
+    if linux::local_install(exe) {
+        return linux::rollback(exe);
+    }
     let old = old_path(exe);
     if !old.is_file() {
         return Err(std::io::Error::new(
@@ -1480,10 +1545,10 @@ pub(crate) fn channel_changed(channel: Channel, cx: &mut App) {
         .read(cx)
         .settings
         .update_auto;
-    let can_check = auto && !build_info::RELEASES_REPO.is_empty() && package_manager().is_none();
+    let can_check = auto && crate::update_quiet::host(cx).can_update();
     // A background download the new channel doesn't offer is dropped; one it does stays.
     if crate::update_quiet::channel_changed(channel, cx) {
-        if can_check {
+        if can_check && matches!(UpdateState::get(cx), UpdateState::Idle) {
             start_check(channel, cx);
         }
         return;
@@ -1536,8 +1601,7 @@ pub(crate) fn auto_check(cx: &mut App) {
         .read(cx)
         .settings
         .clone();
-    if !settings.update_auto || build_info::RELEASES_REPO.is_empty() || package_manager().is_some()
-    {
+    if !settings.update_auto || !crate::update_quiet::host(cx).can_update() {
         return;
     }
     if check_due(settings.update_checked, unix_now()) {
@@ -1754,7 +1818,7 @@ mod tests {
             entry(
                 "v0.6.2-rc.1",
                 "&lt;a href=&quot;https://github.com/o/r/releases/download/v0.6.2-rc.1/\
-                 arke-0.6.2-rc.1-linux-x86_64.tar.gz&quot;&gt;tar.gz&lt;/a&gt;"
+                 omarke-0.6.2-rc.1-linux-x86_64.tar.gz&quot;&gt;tar.gz&lt;/a&gt;"
             ),
             entry("v0.6.1", notes),
         );
@@ -1763,8 +1827,8 @@ mod tests {
         assert_eq!(
             (tarball.exe_name.as_str(), tarball.sig_url.as_str()),
             (
-                "arke-0.6.2-rc.1-linux-x86_64.tar.gz",
-                "https://github.com/o/r/releases/download/v0.6.2-rc.1/arke-0.6.2-rc.1-linux-x86_64.tar.gz.minisig"
+                "omarke-0.6.2-rc.1-linux-x86_64.tar.gz",
+                "https://github.com/o/r/releases/download/v0.6.2-rc.1/omarke-0.6.2-rc.1-linux-x86_64.tar.gz.minisig"
             )
         );
         assert!(pick_from_feed_for(&feed, "o/r", Channel::Stable, &v("0.6.1"), ".exe").is_none());
@@ -1835,9 +1899,11 @@ mod tests {
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
-        let feed =
-            crate::platform::http::get_text("https://github.com/vandrare/omArke/releases.atom", &[])
-                .unwrap();
+        let feed = crate::platform::http::get_text(
+            "https://github.com/vandrare/omArke/releases.atom",
+            &[],
+        )
+        .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
             (v("0.3.0"), Channel::Rc),
@@ -1876,7 +1942,8 @@ mod tests {
     fn live_download_through_a_proxy() {
         let proxy = std::env::var("ARKE_TEST_PROXY").expect("ARKE_TEST_PROXY=host:port");
         crate::update_route::set(&proxy);
-        let url = "https://github.com/vandrare/omArke/releases/download/v0.8.1/arke-0.8.1-setup.exe";
+        let url =
+            "https://github.com/vandrare/omArke/releases/download/v0.8.1/arke-0.8.1-setup.exe";
         let tmp_dir = tempfile::tempdir().unwrap();
         let path = tmp_dir.path().join("arke-live-route.exe");
         let mut file = std::fs::OpenOptions::new()
@@ -2008,7 +2075,7 @@ mod tests {
         );
         let linux = "-linux-x86_64.tar.gz";
         assert_eq!(
-            at("arke-0.4.0-rc.2-linux-x86_64.tar.gz", linux),
+            at("omarke-0.4.0-rc.2-linux-x86_64.tar.gz", linux),
             Some((0, 4, 0))
         );
         // Another copy's kind of download isn't this one's.
@@ -2017,8 +2084,19 @@ mod tests {
         assert_eq!(at("arke-0.4.0.exe", "-setup.exe"), None);
         assert_eq!(at("arke-0.4.0.part", ".exe"), None);
         assert_eq!(at("notes.txt", ".exe"), None);
-        assert_eq!(at("arke-0.4.0-linux-aarch64.tar.gz", linux), None);
-        assert_eq!(at("arke-0.4.0-linux-x86_64.tar.gz", ".exe"), None);
+        assert_eq!(at("omarke-0.4.0-linux-aarch64.tar.gz", linux), None);
+        assert_eq!(at("omarke-0.4.0-linux-x86_64.tar.gz", ".exe"), None);
+    }
+
+    #[test]
+    fn stable_ignores_drafts_prereleases_and_wrong_architectures() {
+        let json = r#"[{"tag_name":"v4.0.0","draft":true,"assets":[{"name":"omarke-4.0.0-linux-x86_64.tar.gz"}]},
+            {"tag_name":"v3.0.0","prerelease":true,"assets":[{"name":"omarke-3.0.0-linux-x86_64.tar.gz"}]},
+            {"tag_name":"v2.0.0","assets":[{"name":"omarke-2.0.0-linux-aarch64.tar.gz"}]},
+            {"tag_name":"v1.0.0","assets":[{"name":"omarke-1.0.0-linux-x86_64.tar.gz"}]}]"#;
+        let found = pick_for(json, Channel::Stable, &v("0.13.0"), "-linux-x86_64.tar.gz").unwrap();
+        assert_eq!(found.version, "1.0.0");
+        assert!(pick_for(json, Channel::Stable, &v("1.0.0"), "-linux-x86_64.tar.gz").is_none());
     }
 
     /// Each system updates from its own kind of file: Linux from the tarball for its processor.
@@ -2046,10 +2124,10 @@ mod tests {
         let json = r#"[
           {"tag_name":"v0.14.0","draft":false,"body":"","html_url":"p",
            "assets":[{"name":"arke-0.14.0.exe","browser_download_url":"x","size":1},
-                     {"name":"arke-0.14.0-linux-aarch64.tar.gz","browser_download_url":"a","size":2},
-                     {"name":"arke-0.14.0-linux-x86_64.tar.gz","browser_download_url":"t","size":3},
-                     {"name":"arke-0.14.0-linux-x86_64.tar.gz.sha256","browser_download_url":"ts"},
-                     {"name":"arke-0.14.0-linux-x86_64.deb","browser_download_url":"d","size":4}]}
+                     {"name":"omarke-0.14.0-linux-aarch64.tar.gz","browser_download_url":"a","size":2},
+                     {"name":"omarke-0.14.0-linux-x86_64.tar.gz","browser_download_url":"t","size":3},
+                     {"name":"omarke-0.14.0-linux-x86_64.tar.gz.sha256","browser_download_url":"ts"},
+                     {"name":"omarke-0.14.0-linux-x86_64.deb","browser_download_url":"d","size":4}]}
         ]"#;
         let tarball =
             pick_for(json, Channel::Stable, &v("0.13.0"), "-linux-x86_64.tar.gz").unwrap();
@@ -2073,9 +2151,11 @@ mod tests {
             )
             .is_none()
         );
-        assert!(is_tarball(Path::new("/u/arke-0.14.0-linux-x86_64.tar.gz")));
+        assert!(is_tarball(Path::new(
+            "/u/omarke-0.14.0-linux-x86_64.tar.gz"
+        )));
         assert!(!is_tarball(Path::new(r"C:\u\arke-0.14.0.exe")));
-        assert!(!is_setup(Path::new("/u/arke-0.14.0-linux-x86_64.tar.gz")));
+        assert!(!is_setup(Path::new("/u/omarke-0.14.0-linux-x86_64.tar.gz")));
     }
 
     /// A Linux copy that a distribution package put in place leaves updates to the package
@@ -2209,7 +2289,7 @@ mod tests {
     fn swaps_in_the_program_of_a_release_tarball() {
         let tmp_dir = tempfile::tempdir().unwrap();
         let dir = tmp_dir.path().to_path_buf();
-        let tarball = dir.join("arke-0.14.0-linux-x86_64.tar.gz");
+        let tarball = dir.join("omarke-0.14.0-linux-x86_64.tar.gz");
         {
             let file = std::fs::File::create(&tarball).unwrap();
             let gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
@@ -2247,7 +2327,7 @@ mod tests {
             }
         }
         // A tarball without the program changes nothing.
-        let empty = dir.join("arke-0.15.0-linux-x86_64.tar.gz");
+        let empty = dir.join("omarke-0.15.0-linux-x86_64.tar.gz");
         {
             let file = std::fs::File::create(&empty).unwrap();
             let gz = flate2::write::GzEncoder::new(file, flate2::Compression::fast());
@@ -2273,8 +2353,8 @@ mod tests {
             dir.join("arke-0.5.0.part")
         );
         assert_eq!(
-            part_path(&dir.join("arke-0.5.0-linux-x86_64.tar.gz")),
-            dir.join("arke-0.5.0-linux-x86_64.part")
+            part_path(&dir.join("omarke-0.5.0-linux-x86_64.tar.gz")),
+            dir.join("omarke-0.5.0-linux-x86_64.part")
         );
     }
 
@@ -2317,17 +2397,17 @@ mod tests {
         // The same for Linux's tarballs.
         let linux = "-linux-x86_64.tar.gz";
         for name in [
-            "arke-0.5.0-linux-x86_64.tar.gz",
-            "arke-0.5.0-linux-x86_64.tar.gz.minisig",
-            "arke-0.3.0-linux-x86_64.tar.gz.minisig",
-            "arke-0.6.0-linux-x86_64.part",
-            "arke-0.3.0-linux-x86_64.part",
+            "omarke-0.5.0-linux-x86_64.tar.gz",
+            "omarke-0.5.0-linux-x86_64.tar.gz.minisig",
+            "omarke-0.3.0-linux-x86_64.tar.gz.minisig",
+            "omarke-0.6.0-linux-x86_64.part",
+            "omarke-0.3.0-linux-x86_64.part",
         ] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }
         assert_eq!(
             keep_pending(&dir, &v("0.4.0"), linux),
-            Some(dir.join("arke-0.5.0-linux-x86_64.tar.gz"))
+            Some(dir.join("omarke-0.5.0-linux-x86_64.tar.gz"))
         );
         let mut left: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
@@ -2337,9 +2417,9 @@ mod tests {
         assert_eq!(
             left,
             [
-                "arke-0.5.0-linux-x86_64.tar.gz",
-                "arke-0.5.0-linux-x86_64.tar.gz.minisig",
-                "arke-0.6.0-linux-x86_64.part"
+                "omarke-0.5.0-linux-x86_64.tar.gz",
+                "omarke-0.5.0-linux-x86_64.tar.gz.minisig",
+                "omarke-0.6.0-linux-x86_64.part"
             ]
         );
     }
@@ -2401,9 +2481,9 @@ mod tests {
         );
         assert!(check_download_with(&setup, "-setup.exe", &verify).is_ok());
         let tarball = signed(
-            "arke-0.9.0-linux-x86_64.tar.gz",
+            "omarke-0.9.0-linux-x86_64.tar.gz",
             b"tarball",
-            ("arke-0.9.0-linux-x86_64.tar.gz", "0.9.0"),
+            ("omarke-0.9.0-linux-x86_64.tar.gz", "0.9.0"),
         );
         assert!(check_download_with(&tarball, "-linux-x86_64.tar.gz", &verify).is_ok());
 
@@ -2443,3 +2523,6 @@ mod tests {
         assert!(setup_install_at(&exe));
     }
 }
+
+#[cfg(target_os = "linux")]
+pub(crate) mod linux;

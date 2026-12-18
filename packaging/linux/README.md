@@ -43,3 +43,26 @@ target/debug/omarke --version
 
 For a stable release, preview the English notes with `python3 tools/release_notes.py v0.13.6`, substituting the new version. After review, tag the verified commit with the matching annotated tag, such as `v0.13.6`. Pushing that tag to GitHub triggers a workflow that validates the metadata and creates a draft release. Review the notes and attach the tested package before publishing. A packaging-only rebuild keeps the same semantic release tag.
 If the tag event was missed, run `gh workflow run release.yml -f tag=v0.13.6` with the existing tag. The workflow skips existing drafts and published releases.
+
+## Signed Linux updates
+
+The release workflow makes a draft. A pacman package alone does not enable in-app updates. On the signing machine, review and commit the changes, then run `packaging/linux/bundle.sh` at the intended release commit. It builds for the local architecture, checks the build identity and signs the tarball and English notes locally. It does not publish or upload anything.
+
+The private key lives outside the checkout in `~/.local/state/omarke-signing/release.key`. Keep an encrypted offline backup. The key file itself is unencrypted and must remain owner-only. The corresponding public key is pinned in `crates/app/src/update_sig.rs`. The one-time `cargo xtask linux-keygen` command refuses to overwrite an existing key. A replacement key requires a planned rotation before switching signers.
+
+For version X.Y.Z review these four files in `dist/` and attach them to the matching draft when authorized.
+
+- `omarke-X.Y.Z-linux-ARCH.tar.gz`
+- `omarke-X.Y.Z-linux-ARCH.tar.gz.minisig`
+- `omarke-X.Y.Z-notes.md`
+- `omarke-X.Y.Z-notes.md.minisig`
+
+Use `x86_64` or `aarch64` for ARCH. Run these checks with just the target release assets in the test directory.
+
+```sh
+export ARKE_TEST_RELEASE_DIR="$PWD/dist"
+export ARKE_TEST_RELEASE_VERSION=X.Y.Z
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked -p arke-app --lib -- --ignored live_release_is_signed signed_release_installs_and_rolls_back
+```
+
+The installer requires a filesystem that supports atomic directory exchange. It refuses to replace a directory containing unexpected files. The previous bundle stays in `~/.local/lib/omarke.previous`.
