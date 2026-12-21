@@ -26,7 +26,8 @@ const SETTLED: Duration = Duration::from_millis(100);
 /// clipboard for them, as File Explorer asks, and waits for them. What it returns is dropped once
 /// they are copied: until then the program is told that they are in use. Background thread.
 pub(super) fn fetch(paths: &[PathBuf], cancel: &AtomicBool) -> Option<impl Sized + use<>> {
-    are_late(paths).then(|| {
+    // Only Windows can ask the clipboard producer to materialize a missing file.
+    (cfg!(windows) && are_late(paths)).then(|| {
         // Dropped after what was asked through it.
         let ole = crate::platform::sys::clipboard_thread();
         let asked = crate::platform::sys::ask_for_clipboard_files();
@@ -174,6 +175,13 @@ mod tests {
     use std::io::Write as _;
 
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_does_not_wait_for_missing_clipboard_files() {
+        let dir = temp();
+        assert!(fetch(&[dir.path().join("missing")], &AtomicBool::new(false)).is_none());
+    }
 
     fn temp() -> tempfile::TempDir {
         tempfile::Builder::new()

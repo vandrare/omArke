@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.18 (2026-12-21)
+
+### Fixes
+
+- Retry skipped Linux transfers and handle unavailable clipboard and network paths
+
 ## 0.13.17 (2026-12-18)
 
 ### Features

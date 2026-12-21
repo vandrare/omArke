@@ -205,3 +205,34 @@ fn undo_removes_the_pasted_file(cx: &mut TestAppContext) {
         )])]
     );
 }
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn missing_linux_source_keeps_the_original_file_list_for_retry(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/from", vec![file("present", 1)]);
+    fs.insert_dir("/to", vec![]);
+    let shell = Arc::new(FakeShell::default());
+    let (view, cx) = setup(cx, fs, Arc::clone(&shell), "/to");
+    wait_until(cx, &view, "load", loaded("/to"));
+    let paths = vec![
+        PathBuf::from("/from/present"),
+        PathBuf::from("/from/missing"),
+    ];
+    *shell.clipboard.lock() = Some((
+        ClipboardFiles {
+            paths: paths.clone(),
+            cut: false,
+        },
+        1,
+    ));
+    cx.simulate_keystrokes("ctrl-v");
+    wait_until(cx, &view, "file copy", |_| !shell.ops().is_empty());
+    assert_eq!(
+        shell.ops(),
+        [FileOp::Copy {
+            sources: paths,
+            dest: "/to".into()
+        }]
+    );
+}

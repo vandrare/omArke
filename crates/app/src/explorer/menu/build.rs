@@ -24,6 +24,24 @@ use crate::settings::SettingsStore;
 /// An early menu older than this isn't shown: the press was let go somewhere unheard of.
 const EARLY_MENU_FOR: Duration = Duration::from_secs(3);
 
+/// The command copies every target or fails. Use a single mount snapshot without
+/// probing the files or contacting a server on the UI thread.
+#[cfg(target_os = "linux")]
+fn network_path_menu(
+    targets: &[(PathBuf, bool)],
+    current: Option<&std::path::Path>,
+    mounts: &[arke_platform::linux::mounts::Mount],
+) -> bool {
+    let mounted = |path: &std::path::Path| {
+        arke_platform::linux::mounts::mount_of(mounts, path).is_some_and(|m| m.is_network())
+    };
+    if targets.is_empty() {
+        current.is_some_and(mounted)
+    } else {
+        targets.iter().all(|(path, _)| mounted(path))
+    }
+}
+
 impl Explorer {
     /// Right-click on an item: if it isn't selected, select only it (like Explorer), then open the
     /// menu.
@@ -326,17 +344,24 @@ impl Explorer {
                         |e| matches!(e,MenuEntry::Item(it) if it.command==MenuCommand::CopyPath),
                     )
                     .map_or(entries.len(), |i| i + 1);
-                entries.splice(
-                    pos..pos,
-                    [
-                        item("Copy Linux path".to_owned(), None, MenuCommand::LinuxPath),
+                entries.insert(
+                    pos,
+                    item("Copy Linux path".to_owned(), None, MenuCommand::LinuxPath),
+                );
+                if network_path_menu(
+                    &targets,
+                    self.current_path(),
+                    &arke_platform::linux::mounts::mounts(),
+                ) {
+                    entries.insert(
+                        pos + 1,
                         item(
                             "Copy network path".to_owned(),
                             None,
                             MenuCommand::NetworkPath,
                         ),
-                    ],
-                );
+                    );
+                }
                 if matches!(targets.as_slice(), [(_, true)]) {
                     entries.insert(
                         pos,
@@ -1516,4 +1541,42 @@ mod menu_name_tests {
         assert!(short.starts_with(family), "{short}");
         assert!(short.ends_with(&format!("x{family}.zip")), "{short}");
     }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn network_path_menu_requires_a_share_for_every_target() {
+    use arke_platform::linux::mounts::Mount;
+    use std::path::Path;
+    let mount = |point: &str, fs_type: &str| Mount {
+        point: point.into(),
+        fs_type: fs_type.into(),
+        source: String::new(),
+        options: vec![],
+    };
+    let mounts = [
+        mount("/", "ext4"),
+        mount("/nas", "cifs"),
+        mount("/nas/usb", "vfat"),
+        mount("/run/user/1000/gvfs", "fuse.gvfsd-fuse"),
+    ];
+    let share = Some(Path::new("/nas"));
+    assert!(!network_path_menu(&[], None, &mounts));
+    assert!(!network_path_menu(&[], Some(Path::new("/tmp")), &mounts));
+    assert!(network_path_menu(&[], share, &mounts));
+    assert!(!network_path_menu(
+        &[("/nas/usb/a".into(), false)],
+        share,
+        &mounts
+    ));
+    let mut items = vec![
+        ("/nas/a".into(), false),
+        (
+            "/run/user/1000/gvfs/smb-share:server=nas,share=temp".into(),
+            true,
+        ),
+    ];
+    assert!(network_path_menu(&items, None, &mounts));
+    items.push(("/nas-local/example".into(), false));
+    assert!(!network_path_menu(&items, share, &mounts));
 }

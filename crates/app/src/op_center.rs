@@ -153,6 +153,8 @@ pub(crate) enum AdminPhase {
 /// operation's other items are done by then.
 #[derive(Clone, Debug)]
 pub(crate) struct AdminAsk {
+    // Includes ordinary failures too. Only restore this list when elevation is skipped.
+    retry_on_decline: Option<crate::shell::FileOp>,
     /// What runs as administrator: the refused items.
     pub(crate) op: crate::shell::FileOp,
     /// Items the operation had in all. More than one: the card counts them and offers Skip.
@@ -933,6 +935,7 @@ impl OpCenter {
         op: crate::shell::FileOp,
         done: usize,
         pane: EntityId,
+        retry_on_decline: Option<crate::shell::FileOp>,
     ) {
         if !cx.has_global::<Self>() {
             return;
@@ -943,6 +946,7 @@ impl OpCenter {
                     return;
                 };
                 job.admin = Some(AdminAsk {
+                    retry_on_decline,
                     of: job.subject.as_ref().map_or(1, |(_, count)| *count),
                     op,
                     done,
@@ -1034,8 +1038,10 @@ impl OpCenter {
         cx.update_global::<Self, _>(|center, _| {
             if let Some(job) = center.jobs.iter_mut().find(|job| job.id == id)
                 && job.asks_admin()
+                && let Some(admin) = job.admin.take()
+                && let Some(retry) = admin.retry_on_decline
             {
-                job.admin = None;
+                job.retry = Some(retry);
             }
         });
     }

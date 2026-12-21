@@ -1568,9 +1568,12 @@ impl Explorer {
                 {
                     Ok(OpOutcome::Done)
                 }
-                // Copied files not there, a virtual machine's (#678): see `paste_not_there`.
+                // Only Windows can recover VM files from an OLE data object (#678).
+                // Linux needs the original paths for per-file errors and retry.
                 Ok(Some((files, _)))
-                    if !files.cut && files.paths.iter().any(|p| absent(&*env.fs, p)) =>
+                    if cfg!(windows)
+                        && !files.cut
+                        && files.paths.iter().any(|p| absent(&*env.fs, p)) =>
                 {
                     verb = "op.copy";
                     paste_not_there(&files.paths, &dest, &env, &progress, &mut follow)
@@ -2969,7 +2972,22 @@ impl Explorer {
                     (Some(job), Some(op)) => {
                         let done = crate::op_center::item_count(op)
                             .saturating_sub(super::elevate::failed_items(op, error));
-                        crate::op_center::OpCenter::ask_admin(cx, job, elevate, done, pane);
+                        let retry_on_decline = match op {
+                            FileOp::Copy { .. } | FileOp::Move { .. }
+                                if cfg!(target_os = "linux") =>
+                            {
+                                retry_of(op, error)
+                            }
+                            _ => None,
+                        };
+                        crate::op_center::OpCenter::ask_admin(
+                            cx,
+                            job,
+                            elevate,
+                            done,
+                            pane,
+                            retry_on_decline,
+                        );
                     }
                     _ => self.admin_ask = Some(elevate),
                 }
@@ -3721,6 +3739,7 @@ mod tests {
         let errors = ShellError::Items {
             failed: vec![
                 failure("src/held", FailReason::InUse),
+                failure("src/denied", FailReason::AccessDenied),
                 failure("src/lost", FailReason::Gone),
                 failure("src/tree/nested", FailReason::InUse),
                 failure("dest/taken", FailReason::NameTaken),
@@ -3735,12 +3754,12 @@ mod tests {
                     FileOp::Copy { sources, dest }
                 }
             };
-            let all = ["src/ok", "src/held", "src/lost", "src/tree"]
+            let all = ["src/ok", "src/held", "src/denied", "src/lost", "src/tree"]
                 .map(PathBuf::from)
                 .to_vec();
             assert_eq!(
                 retry_of(&transfer(all), &errors),
-                Some(transfer(vec!["src/held".into()]))
+                Some(transfer(vec!["src/held".into(), "src/denied".into()]))
             );
             assert_eq!(retry_of(&transfer(vec!["src/ok".into()]), &errors), None);
         }
