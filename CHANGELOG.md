@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.19 (2026-12-21)
+
+### Fixes
+
+- Keep Undo available when Linux cannot move copies to Trash
+
 ## 0.13.18 (2026-12-21)
 
 ### Fixes

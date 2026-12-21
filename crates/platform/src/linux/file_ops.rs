@@ -2141,6 +2141,33 @@ mod tests {
     }
 
     #[test]
+    fn undo_keeps_nonempty_copies_without_trash_and_can_retry() {
+        let tmp = tempfile::tempdir().unwrap();
+        let path = tmp.path().join("copy.txt");
+        fs::write(&path, b"keep me").unwrap();
+        let undo = Undo::Remove(vec![path.clone()]);
+        let Err(PlatformError::Items { failed }) =
+            super::undo(&undo, &progress(), &no_bin(), &words())
+        else {
+            panic!("expected a failed undo");
+        };
+        assert_eq!(failed.len(), 1);
+        assert_eq!(failed[0].path, path);
+        assert_eq!(failed[0].reason, FailReason::NoRecycleBin);
+        assert_eq!(fs::read(&path).unwrap(), b"keep me");
+        let bin = FakeBin {
+            root: tmp.path().join("trash"),
+            refuse: false,
+        };
+        assert!(super::undo(&undo, &progress(), &bin, &words()).is_ok());
+        assert!(!path.exists());
+        assert_eq!(
+            fs::read(bin.root.join("files/copy.txt")).unwrap(),
+            b"keep me"
+        );
+    }
+
+    #[test]
     fn trashing_is_undone_and_a_file_system_without_a_trash_is_reported() {
         let tmp = tempfile::tempdir().unwrap();
         let bin = FakeBin {

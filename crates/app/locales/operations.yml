@@ -777,6 +777,8 @@ fail.hint_close:
   fr: "Fermez-le à cet endroit, puis réessayez."
   ko: "해당 프로그램에서 닫은 다음 다시 시도하세요."
   th: "ปิดที่นั่นก่อน แล้วลองอีกครั้ง"
+fail.hint_kept:
+  en: "Items that couldn't go to Trash were left in place."
 fail.hint_permanent:
   en: "Shift+Delete deletes it permanently."
   de: Mit Umschalt+Entf wird es endgültig gelöscht.

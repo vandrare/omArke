@@ -139,6 +139,31 @@ impl UndoHistory {
         Some(cx.global_mut::<Self>().entries.remove(ix))
     }
 
+    // Keep the original button id and chronological order even if another job finished.
+    fn restore_failed_remove(&mut self, mut entry: UndoEntry, error: &ShellError) {
+        let (Undo::Remove(paths), ShellError::Items { failed }) = (&mut entry.undo, error) else {
+            return;
+        };
+        let count = paths.len();
+        paths.retain(|path| {
+            failed.iter().any(|f| {
+                f.path == *path && f.reason == arke_core::failure::FailReason::NoRecycleBin
+            })
+        });
+        if paths.is_empty() {
+            return;
+        }
+        if paths.len() != count {
+            // A replay of the original batch would repeat already completed items.
+            entry.redo = None;
+        }
+        let ix = self.entries.partition_point(|e| e.id < entry.id);
+        self.entries.insert(ix, entry);
+        if self.entries.len() > UNDO_MAX {
+            self.entries.remove(0);
+        }
+    }
+
     /// The operation the next Ctrl+Z would undo, for the menu.
     pub(crate) fn last(cx: &App) -> Option<&UndoEntry> {
         cx.try_global::<Self>()?.entries.last()
@@ -311,6 +336,7 @@ pub(crate) struct OpFollowUp {
     subject: Option<(String, usize)>,
     /// The operation that ran, so its undo knows how to redo it (boxed: events stay small).
     op: Option<Box<FileOp>>,
+    failed_remove: Option<Box<UndoEntry>>,
     /// This is an undo: once it is done, this (original verb, operation) can be redone.
     redo: Option<Box<(&'static str, FileOp)>>,
     /// This is a redo of that operation (verb): says so, and keeps the rest of the redo stack.
@@ -2850,6 +2876,11 @@ impl Explorer {
         let follow = OpFollowUp { job, ..follow };
         spawn_thread("undo", move || {
             let result = env.undo(&entry.undo, &progress);
+            let mut follow = follow;
+            if cfg!(target_os = "linux") && result.is_err() && matches!(entry.undo, Undo::Remove(_))
+            {
+                follow.failed_remove = Some(Box::new(entry));
+            }
             deliver(
                 &tx,
                 AppEvent::OpFinished {
@@ -3308,6 +3339,11 @@ impl Explorer {
             }
             crate::op_center::OpCenter::finish(cx, id, verb, &result);
         }
+        let mut follow = follow;
+        if let (Some(entry), Err(error)) = (follow.failed_remove.take(), &result) {
+            cx.default_global::<UndoHistory>()
+                .restore_failed_remove(*entry, error);
+        }
         // Record whatever completed, even on cancel, so Ctrl+Z can undo it.
         let redo = follow
             .op
@@ -3734,6 +3770,34 @@ mod tests {
     }
 
     #[test]
+    fn undo_without_trash_restores_only_refused_copies_before_newer_work() {
+        let mut history = UndoHistory::default();
+        let entry = |id| UndoEntry {
+            id,
+            verb: "op.copy",
+            undo: Undo::Remove(vec!["done".into(), "kept".into()]),
+            redo: Some(FileOp::Copy {
+                sources: vec!["src".into()],
+                dest: "dst".into(),
+            }),
+        };
+        history.entries.push(entry(2));
+        history.restore_failed_remove(
+            entry(1),
+            &ShellError::Items {
+                failed: vec![failure(
+                    "kept",
+                    arke_core::failure::FailReason::NoRecycleBin,
+                )],
+            },
+        );
+        assert_eq!(history.entries[0].id, 1);
+        assert_eq!(history.entries[0].undo, Undo::Remove(vec!["kept".into()]));
+        assert!(history.entries[0].redo.is_none());
+        assert_eq!(history.entries[1].id, 2);
+    }
+
+    #[test]
     fn retry_transfer_only_repeats_failed_sources() {
         use arke_core::failure::FailReason;
         let errors = ShellError::Items {
@@ -3867,7 +3931,12 @@ mod tests {
         assert!(!text.contains(&*t!("fail.hint_close")), "{text}");
 
         let bin = [failure(r"\\server\share\x.txt", FailReason::NoRecycleBin)];
-        assert!(items_failed(&bin).ends_with(&*t!("fail.hint_permanent")));
+        if cfg!(target_os = "linux") {
+            assert!(items_failed(&bin).ends_with(&*t!("fail.hint_kept")));
+            assert!(!items_failed(&bin).contains(&*t!("fail.hint_permanent")));
+        } else {
+            assert!(items_failed(&bin).ends_with(&*t!("fail.hint_permanent")));
+        }
     }
 
     /// Hundreds of failures inside one picked folder read as one line naming that folder and

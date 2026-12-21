@@ -934,18 +934,17 @@ fn move_selection_into_a_new_folder(cx: &mut TestAppContext) {
 /// Ctrl+Y and Ctrl+Shift+Z redo what Ctrl+Z undid, the progress center offers Redo on the undo,
 /// and a new operation clears what could be redone.
 #[gpui::test]
-#[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn ctrl_y_redoes_the_last_undo_until_something_new_happens(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
-    let dir_path = Path::new(r"C:\redo");
+    let dir_path = Path::new("/redo");
     fs.insert_dir(dir_path, vec![file("a.txt", 1), file("b.txt", 1)]);
     let shell = Arc::new(FakeShell::default());
     apply_to_fake_fs(&fs, &shell);
-    let (view, cx) = setup(cx, Arc::clone(&fs), Arc::clone(&shell), r"C:\redo");
-    wait_until(cx, &view, "load", loaded(r"C:\redo"));
+    let (view, cx) = setup(cx, Arc::clone(&fs), Arc::clone(&shell), "/redo");
+    wait_until(cx, &view, "load", loaded("/redo"));
     wait_watcher(&fs, dir_path);
     let recycle_b = FileOp::Delete {
-        paths: vec![PathBuf::from(r"C:\redo\b.txt")],
+        paths: vec![dir_path.join("b.txt")],
         recycle: true,
     };
 
@@ -1000,38 +999,37 @@ fn ctrl_y_redoes_the_last_undo_until_something_new_happens(cx: &mut TestAppConte
 
 /// A rename undone and redone renames again; a cancelled move redoes only what it reached.
 #[test]
-#[cfg_attr(not(windows), ignore = "written with Windows paths")]
 fn redo_replays_what_the_operation_actually_did() {
     use crate::shell::{PutBack, Undo, redo_of};
     let rename = FileOp::Rename {
-        path: PathBuf::from(r"C:\a\old.txt"),
+        path: PathBuf::from("/a/old.txt"),
         new_name: "new.txt".into(),
     };
     let undo = Undo::PutBack(vec![PutBack {
-        now: r"C:\a\new.txt".into(),
-        parent: PathBuf::from(r"C:\a"),
+        now: "/a/new.txt".into(),
+        parent: PathBuf::from("/a"),
         name: "old.txt".into(),
     }]);
     assert_eq!(redo_of(&rename, &undo), Some(rename.clone()));
 
     let moved = FileOp::Move {
-        sources: vec![PathBuf::from(r"C:\a\1"), PathBuf::from(r"C:\a\2")],
-        dest: PathBuf::from(r"D:\b"),
+        sources: vec![PathBuf::from("/a/1"), PathBuf::from("/a/2")],
+        dest: PathBuf::from("/b"),
     };
     let reached_one = Undo::PutBack(vec![PutBack {
-        now: r"D:\b\1".into(),
-        parent: PathBuf::from(r"C:\a"),
+        now: "/b/1".into(),
+        parent: PathBuf::from("/a"),
         name: "1".into(),
     }]);
     assert_eq!(
         redo_of(&moved, &reached_one),
         Some(FileOp::Move {
-            sources: vec![PathBuf::from(r"C:\a\1")],
-            dest: PathBuf::from(r"D:\b"),
+            sources: vec![PathBuf::from("/a/1")],
+            dest: PathBuf::from("/b"),
         })
     );
     let purge = FileOp::Delete {
-        paths: vec![PathBuf::from(r"C:\a\1")],
+        paths: vec![PathBuf::from("/a/1")],
         recycle: false,
     };
     assert_eq!(
@@ -1041,15 +1039,15 @@ fn redo_replays_what_the_operation_actually_did() {
     );
 
     let copy = FileOp::Copy {
-        sources: vec![PathBuf::from(r"C:\a\x"), PathBuf::from(r"C:\a\y")],
-        dest: PathBuf::from(r"E:\"),
+        sources: vec![PathBuf::from("/a/x"), PathBuf::from("/a/y")],
+        dest: PathBuf::from("/dest/"),
     };
-    let copied_x = Undo::Remove(vec![PathBuf::from(r"E:\x")]);
+    let copied_x = Undo::Remove(vec![PathBuf::from("/dest/x")]);
     assert_eq!(
         redo_of(&copy, &copied_x),
         Some(FileOp::Copy {
-            sources: vec![PathBuf::from(r"C:\a\x")],
-            dest: PathBuf::from(r"E:\"),
+            sources: vec![PathBuf::from("/a/x")],
+            dest: PathBuf::from("/dest/"),
         })
     );
 }

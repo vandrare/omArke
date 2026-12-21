@@ -518,6 +518,8 @@ pub(crate) fn items_failed_in(failed: &[ItemFailure], roots: &[PathBuf]) -> Stri
     let any = |reasons: &[FailReason]| failed.iter().any(|f| reasons.contains(&f.reason));
     let hint = if any(&[FailReason::InUse]) {
         Some(t!("fail.hint_close"))
+    } else if cfg!(target_os = "linux") && any(&[FailReason::NoRecycleBin]) {
+        Some(t!("fail.hint_kept"))
     } else if any(&[
         FailReason::NoRecycleBin,
         FailReason::TooBigForBin,
