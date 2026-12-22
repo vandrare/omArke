@@ -288,6 +288,7 @@ pub(crate) enum MenuCommand {
     ToggleSync,
     /// Split view, from the pane row's "⋯": compare the two folders, or stop.
     ToggleCompare,
+    ComparePaths,
     /// The preview's text menu: copy the selected text (#273).
     CopyText,
     /// The preview's text menu: select all of the text.
@@ -365,7 +366,7 @@ const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::FreeUpSpace => Icon::Cloud,
         C::AddToShelf => Icon::Shelf,
         C::ToggleSync => Icon::Link,
-        C::ToggleCompare => Icon::Compare,
+        C::ToggleCompare | C::ComparePaths => Icon::Compare,
         _ => return None,
     })
 }

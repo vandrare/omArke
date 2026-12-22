@@ -739,6 +739,8 @@ pub(crate) enum ExplorerEvent {
     ToggleSync,
     /// Dual pane: compare the two folders, or stop comparing.
     ToggleCompare,
+    ComparePaths(Vec<PathBuf>),
+    VerifyComparison,
     /// Dual pane: select what the comparison marked, in both panes.
     SelectDifferences,
     /// F2 with nothing to rename in the list while a drive or network place is open: the
@@ -794,6 +796,7 @@ pub(crate) struct PaneInfo {
     pub(crate) synced: bool,
     /// Dual pane: the folders are being compared.
     pub(crate) comparing: bool,
+    pub(crate) verifying: bool,
     /// Dual pane: the sync and compare toggles go in this pane's context bar. They act on the
     /// pair, so a split tab draws them once (the rightmost pane), not once per side.
     pub(crate) pair_toggles: bool,
@@ -811,6 +814,7 @@ impl Default for PaneInfo {
             preview_host: None,
             synced: false,
             comparing: false,
+            verifying: false,
             pair_toggles: false,
         }
     }
@@ -1085,6 +1089,7 @@ pub(crate) struct Explorer {
     /// Dual pane folder compare: how this pane's items differ from the other side's, by name.
     /// Dropped on navigation.
     pub(crate) compare: Option<Arc<std::collections::HashMap<Arc<str>, arke_core::compare::Mark>>>,
+    difference_count: usize,
     /// What the last presses and clicks on items left for the next one: a selection to narrow
     /// on release, a slow second click's rename, point to select's timer.
     press: Press,
@@ -1454,6 +1459,7 @@ impl Explorer {
             places: Arc::default(),
             pane: PaneInfo::default(),
             compare: None,
+            difference_count: 0,
             press: Press::default(),
             preview_cue: crate::motion::Cue::default(),
             view_cue: crate::motion::Cue::default(),

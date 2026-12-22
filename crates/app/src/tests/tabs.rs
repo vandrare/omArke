@@ -4691,3 +4691,53 @@ fn new_tabs_go_to_the_end_and_tabs_from_content_follow_their_opener(cx: &mut Tes
     assert_eq!(ws.update(cx, |ws, _| ws.tab_views().count()), 10);
     assert_eq!(active(&ws, cx), 1);
 }
+
+#[gpui::test]
+fn compare_selected_folders_opens_a_new_split(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/start", vec![dir("a"), dir("b")]);
+    fs.insert_dir("/start/a", vec![file("A", 1)]);
+    fs.insert_dir("/start/b", vec![file("a", 1)]);
+    let (ws, cx) = setup_workspace(cx, fs, "/start");
+    let first = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &first, "start", loaded("/start"));
+    first.update(cx, |_, cx| {
+        cx.emit(ExplorerEvent::ComparePaths(vec![
+            p("/start/a"),
+            p("/start/b"),
+        ]))
+    });
+    cx.run_until_parked();
+    let views = ws.update(cx, |ws, _| ws.pane_views());
+    assert_eq!(views.len(), 2);
+    wait_until(cx, &views[0], "left", loaded("/start/a"));
+    wait_until(cx, &views[1], "right", loaded("/start/b"));
+    cx.update(|window, _| window.refresh());
+    wait_until(cx, &views[0], "compared", |e| e.compare.is_some());
+    assert!(views[0].update(cx, |e, _| e.compare.as_ref().unwrap().contains_key("A")));
+    assert!(first.update(cx, |e, _| e.current_path()
+        == Some(std::path::Path::new("/start"))));
+}
+
+#[gpui::test]
+fn compare_folder_picker_uses_directories_and_respects_cancel(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir("/here", vec![file("one", 1)]);
+    fs.insert_dir("/there", vec![file("two", 2)]);
+    let (ws, cx) = setup_workspace(cx, fs, "/here");
+    let first = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &first, "first folder", loaded("/here"));
+    cx.dispatch_action(CompareFolders);
+    cx.simulate_path_prompt_response(|opts| {
+        assert!(opts.directories && !opts.files && !opts.multiple);
+        None
+    });
+    cx.run_until_parked();
+    assert_eq!(ws.update(cx, |ws, _| ws.pane_views().len()), 1);
+    cx.dispatch_action(CompareFolders);
+    cx.simulate_path_prompt_response(|_| Some(vec![p("/there")]));
+    cx.run_until_parked();
+    let panes = ws.update(cx, |ws, _| ws.pane_views());
+    assert_eq!(panes.len(), 2);
+    wait_until(cx, &panes[1], "chosen folder", loaded("/there"));
+}

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.20 (2026-12-22)
+
+### Features
+
+- Compare folders side by side with optional SHA-256 verification
+
 ## 0.13.19 (2026-12-21)
 
 ### Fixes

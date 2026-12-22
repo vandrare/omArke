@@ -148,8 +148,12 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &ToggleSyncBrowsing, _, cx| {
                 this.toggle_sync(this.active, cx);
             }))
-            .on_action(cx.listener(|this, _: &CompareFolders, _, cx| {
-                this.toggle_compare(this.active, cx);
+            .on_action(cx.listener(|this, _: &CompareFolders, window, cx| {
+                if this.tabs[this.active].is_split() {
+                    this.toggle_compare(this.active, cx);
+                } else if let Some(path) = this.active_view().read(cx).current_path().map(std::path::PathBuf::from) {
+                    this.choose_comparison(&[path], window, cx);
+                }
             }))
             .on_action(cx.listener(|this, _: &SelectDifferences, _, cx| {
                 this.select_differences(this.active, cx);

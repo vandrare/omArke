@@ -27,6 +27,10 @@ pub enum Mark {
     /// Both sides have it with the same (or an unknown) time but a different size, or it is a
     /// folder on one side and a file on the other.
     Differs,
+    /// Both regular files have identical SHA-256 digests.
+    Identical,
+    /// The files could not be read safely or changed during verification.
+    Unverified,
 }
 
 /// Marks for both panes, by item name as listed on that side. Items that match are left out.
@@ -41,7 +45,10 @@ pub struct Comparison {
 impl Comparison {
     /// Both folders hold the same items.
     pub fn is_same(&self) -> bool {
-        self.left.is_empty() && self.right.is_empty()
+        self.left
+            .values()
+            .chain(self.right.values())
+            .all(|m| *m == Mark::Identical)
     }
 
     /// Marks for one side: 0 is the left pane, anything else the right.
@@ -78,16 +85,25 @@ fn marks(a: &Entry, b: &Entry) -> Option<(Mark, Mark)> {
 
 /// Compares two listings.
 pub fn compare(left: &[Entry], right: &[Entry]) -> Comparison {
-    let by_key: HashMap<&str, &Entry> = right.iter().map(|e| (&*e.sort_key, e)).collect();
+    compare_by(left, right, |e| &e.sort_key)
+}
+
+/// Match literal names on case-sensitive file systems.
+pub fn compare_exact(left: &[Entry], right: &[Entry]) -> Comparison {
+    compare_by(left, right, |e| &e.name)
+}
+
+fn compare_by(left: &[Entry], right: &[Entry], key: fn(&Entry) -> &str) -> Comparison {
+    let by_key: HashMap<&str, &Entry> = right.iter().map(|e| (key(e), e)).collect();
     let mut out = Comparison::default();
     let mut matched: std::collections::HashSet<&str> = std::collections::HashSet::new();
     for a in left {
-        match by_key.get(&*a.sort_key) {
+        match by_key.get(key(a)) {
             None => {
                 out.left.insert(Arc::clone(&a.name), Mark::Unique);
             }
             Some(b) => {
-                matched.insert(&b.sort_key);
+                matched.insert(key(b));
                 if let Some((on_left, on_right)) = marks(a, b) {
                     out.left.insert(Arc::clone(&a.name), on_left);
                     out.right.insert(Arc::clone(&b.name), on_right);
@@ -96,7 +112,7 @@ pub fn compare(left: &[Entry], right: &[Entry]) -> Comparison {
         }
     }
     for b in right {
-        if !matched.contains(&*b.sort_key) {
+        if !matched.contains(key(b)) {
             out.right.insert(Arc::clone(&b.name), Mark::Unique);
         }
     }

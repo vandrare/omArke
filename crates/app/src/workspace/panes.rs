@@ -141,6 +141,7 @@ impl Workspace {
                 },
                 synced: split && tab.synced && !tab.pinned,
                 comparing: split && tab.compare.is_some(),
+                verifying: split && tab.compare.as_ref().is_some_and(|state| state.verify),
                 pair_toggles: split && i == last,
                 share: match (split, i) {
                     (false, _) => 1.,

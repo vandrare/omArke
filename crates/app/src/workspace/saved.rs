@@ -78,6 +78,8 @@ pub(super) struct CompareState {
     /// Listing (generation, version) of each pane the current marks belong to; when either
     /// changes (a refresh, a file copied over) the comparison runs again.
     seen: Option<[(u64, u64); 2]>,
+    pub(super) verify: bool,
+    _lifetime: Arc<()>,
     _task: Option<Task<()>>,
 }
 
@@ -130,7 +132,7 @@ impl Workspace {
             // A refresh: the comparison picks the new listing up by itself.
             return;
         }
-        if tab.compare.take().is_some() {
+        if old.is_some() && tab.compare.take().is_some() {
             for pane in &tab.panes {
                 pane.view.update(cx, |e, cx| e.set_compare(None, cx));
             }
@@ -174,6 +176,56 @@ impl Workspace {
 
     // --- Compare folders ---
 
+    pub(super) fn choose_comparison(
+        &mut self,
+        paths: &[PathBuf],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        match paths {
+            [left, right] => {
+                self.open_tab(left.clone(), self.active + 1, true, window, cx);
+                self.split(self.active, right.clone(), window, cx);
+                self.toggle_compare(self.active, cx);
+            }
+            [left] => {
+                let left = left.clone();
+                let picked = cx.prompt_for_paths(gpui::PathPromptOptions {
+                    files: false,
+                    directories: true,
+                    multiple: false,
+                    prompt: Some("Compare".into()),
+                });
+                cx.spawn_in(window, async move |this, cx| {
+                    if let Ok(Ok(Some(mut paths))) = picked.await
+                        && let Some(right) = paths.pop()
+                    {
+                        let _ = this.update_in(cx, |this, window, cx| {
+                            this.choose_comparison(&[left, right], window, cx);
+                        });
+                    }
+                })
+                .detach();
+            }
+            _ => {}
+        }
+    }
+
+    pub(super) fn verify_comparison(&mut self, ix: usize, cx: &mut Context<Self>) {
+        let Some(tab) = self.tabs.get_mut(ix) else {
+            return;
+        };
+        let Some(state) = tab.compare.as_mut() else {
+            return;
+        };
+        state.verify = !state.verify;
+        state.seen = None;
+        for pane in &tab.panes {
+            pane.view.update(cx, |e, cx| e.set_compare(None, cx));
+        }
+        cx.notify();
+    }
+
     pub(super) fn toggle_compare(&mut self, tab_ix: usize, cx: &mut Context<Self>) {
         let Some(tab) = self.tabs.get_mut(tab_ix).filter(|t| t.is_split()) else {
             return;
@@ -182,6 +234,8 @@ impl Workspace {
             Some(_) => None,
             None => Some(CompareState {
                 seen: None,
+                verify: false,
+                _lifetime: Arc::new(()),
                 _task: None,
             }),
         };
@@ -227,9 +281,33 @@ impl Workspace {
         if tab.compare.as_ref().is_some_and(|c| c.seen == Some(key)) {
             return;
         }
-        let work = cx
-            .background_executor()
-            .spawn(async move { arke_core::compare::compare(&left, &right) });
+        let verify = tab.compare.as_ref().is_some_and(|state| state.verify);
+        // Discard stale results while a refreshed listing is being verified.
+        for view in &views {
+            if view.read(cx).compare.is_some() {
+                view.update(cx, |e, cx| e.set_compare(None, cx));
+            }
+        }
+        let lifetime = Arc::new(());
+        let token = Arc::downgrade(&lifetime);
+        let roots = views
+            .each_ref()
+            .map(|v| v.read(cx).current_path().map(PathBuf::from));
+        let work = cx.background_executor().spawn(async move {
+            use arke_core::compare::{compare, compare_exact};
+            let [Some(a), Some(b)] = roots else {
+                return compare(&left, &right);
+            };
+            if !cfg!(target_os = "linux") || !a.is_absolute() || !b.is_absolute() {
+                return compare(&left, &right);
+            }
+            let mut result = compare_exact(&left, &right);
+            #[cfg(target_os = "linux")]
+            if verify {
+                verify_files(&a, &b, &left, &right, &mut result, &token);
+            }
+            result
+        });
         let task = cx.spawn(async move |this, cx| {
             let result = work.await;
             let _ = this.update(cx, |this, cx| {
@@ -250,6 +328,8 @@ impl Workspace {
         });
         self.tabs[self.active].compare = Some(CompareState {
             seen: Some(key),
+            verify,
+            _lifetime: lifetime,
             _task: Some(task),
         });
     }
@@ -1015,5 +1095,115 @@ impl Render for WorkspacesPanel {
 impl Focusable for WorkspacesPanel {
     fn focus_handle(&self, cx: &App) -> gpui::FocusHandle {
         self.name.read(cx).focus_handle(cx)
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn verify_files(
+    a: &Path,
+    b: &Path,
+    left: &[arke_core::Entry],
+    right: &[arke_core::Entry],
+    result: &mut arke_core::compare::Comparison,
+    token: &std::sync::Weak<()>,
+) {
+    use arke_core::compare::Mark;
+    use rustix::fs::{Mode, OFlags, open};
+    use sha2::{Digest, Sha256};
+    use std::collections::HashMap;
+    use std::io::Read;
+    use std::os::unix::fs::MetadataExt;
+    let mut buf = vec![0u8; 256 * 1024];
+    let mut digest = |path: &Path, entry: &arke_core::Entry| -> Option<[u8; 32]> {
+        if entry.is_link() {
+            return None;
+        }
+        let mut file = std::fs::File::from(
+            open(
+                path,
+                OFlags::RDONLY | OFlags::NONBLOCK | OFlags::NOFOLLOW | OFlags::CLOEXEC,
+                Mode::empty(),
+            )
+            .ok()?,
+        );
+        let before = file.metadata().ok()?;
+        if !before.is_file()
+            || before.len() != entry.size
+            || entry
+                .modified
+                .is_some_and(|m| Some(m) != before.modified().ok())
+        {
+            return None;
+        }
+        let mut hash = Sha256::new();
+        let mut remaining = before.len();
+        while remaining > 0 {
+            if token.strong_count() == 0 {
+                return None;
+            }
+            let n = file.read(&mut buf).ok()?;
+            if n == 0 {
+                return None;
+            }
+            remaining = remaining.checked_sub(n as u64)?;
+            hash.update(&buf[..n]);
+        }
+        let after = std::fs::symlink_metadata(path).ok()?;
+        let stamp = |m: &std::fs::Metadata| (m.dev(), m.ino(), m.len(), m.ctime(), m.ctime_nsec());
+        (stamp(&before) == stamp(&after)).then(|| hash.finalize().into())
+    };
+    let peers: HashMap<_, _> = right.iter().map(|e| (&e.name, e)).collect();
+    for x in left {
+        if token.strong_count() == 0 {
+            return;
+        }
+        let Some(y) = peers.get(&x.name) else {
+            continue;
+        };
+        if x.is_dir_like() || y.is_dir_like() || x.size != y.size {
+            continue;
+        }
+        let mark = match (digest(&a.join(&*x.name), x), digest(&b.join(&*y.name), y)) {
+            (Some(l), Some(r)) if l == r => Mark::Identical,
+            (Some(_), Some(_)) if result.left.contains_key(&x.name) => continue,
+            (Some(_), Some(_)) => Mark::Differs,
+            _ => Mark::Unverified,
+        };
+        result.left.insert(x.name.clone(), mark);
+        result.right.insert(y.name.clone(), mark);
+    }
+}
+
+#[cfg(all(test, target_os = "linux"))]
+#[test]
+fn compare_checksums_distinguish_content_without_following_links() {
+    use arke_core::compare::{Mark, compare_exact};
+    let a = tempfile::tempdir().unwrap();
+    let b = tempfile::tempdir().unwrap();
+    let entries = |root: &Path, bytes: &[u8]| {
+        std::fs::write(root.join("same"), b"match").unwrap();
+        std::fs::write(root.join("changed"), bytes).unwrap();
+        std::os::unix::fs::symlink("same", root.join("link")).unwrap();
+        std::fs::read_dir(root)
+            .unwrap()
+            .map(|e| arke_core::Entry::from_dir_entry(&e.unwrap()).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let left = entries(a.path(), b"123");
+    let right = entries(b.path(), b"321");
+    let mut result = compare_exact(&left, &right);
+    let token = Arc::new(());
+    verify_files(
+        a.path(),
+        b.path(),
+        &left,
+        &right,
+        &mut result,
+        &Arc::downgrade(&token),
+    );
+    for side in [&result.left, &result.right] {
+        assert_eq!(side["same"], Mark::Identical);
+        assert_eq!(side["changed"], Mark::Differs);
+        assert_eq!(side["link"], Mark::Unverified);
     }
 }

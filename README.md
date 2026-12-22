@@ -17,6 +17,12 @@ Open **Settings → Omarchy** to follow the system palette, accent, font and Hyp
 
 ![The Omarchy settings page with theme, icon, layout and terminal controls](docs/screenshots/omarchy.png)
 
+## Compare folders
+
+Select two folders, right-click and choose **Compare folders**. For folders in different locations, right-click one and choose **Compare with…**, or right-click empty space and choose **Tools → Compare folders…**. In split view, **Ctrl+Shift+D** toggles comparison of the two open folders.
+
+Comparison checks the current level only. It matches names exactly on Linux and marks one-sided items, newer or older versions, and size or type differences. Matching subfolder names tell you nothing about their contents. **SHA-256** reads matching, equal-size files to verify their contents. This can take time on network shares. **Select** highlights differences in both panes. Comparison never copies, overwrites or deletes files.
+
 ## Get started
 
 This is a development build for Arch Linux. Start with the [build and installation guide](OMARCHY.md). Installing omArke leaves your existing file manager as the default until you change it in Settings.

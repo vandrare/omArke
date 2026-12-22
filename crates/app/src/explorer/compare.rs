@@ -24,6 +24,9 @@ pub(crate) type Marks = Arc<HashMap<Arc<str>, Mark>>;
 impl Explorer {
     /// Shows (or clears) the marks of a folder comparison.
     pub(crate) fn set_compare(&mut self, marks: Option<Marks>, cx: &mut Context<Self>) {
+        self.difference_count = marks.as_ref().map_or(0, |m| {
+            m.values().filter(|mark| **mark != Mark::Identical).count()
+        });
         self.compare = marks;
         cx.notify();
     }
@@ -36,7 +39,7 @@ impl Explorer {
         let marked: Vec<(usize, Arc<str>)> = view
             .iter()
             .enumerate()
-            .filter(|(_, e)| marks.contains_key(&e.name))
+            .filter(|(_, e)| marks.get(&e.name).is_some_and(|m| *m != Mark::Identical))
             .map(|(ix, e)| (ix, Arc::clone(&e.name)))
             .collect();
         let first = marked.first().cloned();
@@ -56,11 +59,13 @@ impl Explorer {
         if !self.pane.comparing {
             return None;
         }
-        let count = self.compare.as_ref().map_or(0, |m| m.len());
+        let count = self.difference_count;
         let text = if self.compare.is_none() {
             t!("compare.working").into_owned()
+        } else if self.pane.verifying {
+            format!("{count} to review")
         } else if count == 0 {
-            t!("compare.same").into_owned()
+            "0 differ here".to_owned()
         } else {
             tn!("compare.differ", count).into_owned()
         };
@@ -88,7 +93,35 @@ impl Explorer {
                         )
                         .child(text),
                 )
-                .when(count > 0, |d| {
+                .when(cfg!(target_os = "linux"), |d| {
+                    let label = if self.pane.verifying {
+                        "✓ SHA-256"
+                    } else {
+                        "SHA-256"
+                    };
+                    let tip = "Verify files at this level. Subfolders are not scanned.";
+                    d.child(
+                        div()
+                            .id("verify-files")
+                            .a11y_button("Toggle SHA-256 verification")
+                            .px(theme::s_6())
+                            .rounded(theme::r_8())
+                            .cursor_pointer()
+                            .hover(|s| s.bg(theme::wash_strong()))
+                            .when(self.pane.verifying, |d| {
+                                d.bg(theme::wash_strong()).text_color(theme::diff_unique())
+                            })
+                            .child(label)
+                            .tooltip_below(tip.to_owned())
+                            .toolbar_button(
+                                "verify-files",
+                                cx.listener(|_, _: &ClickEvent, _, cx| {
+                                    cx.emit(ExplorerEvent::VerifyComparison);
+                                }),
+                            ),
+                    )
+                })
+                .when(self.compare.is_some() && count > 0, |d| {
                     d.child(
                         div()
                             .id("compare-select")
@@ -166,6 +199,8 @@ fn toggle(
 pub(super) fn compare_badge(mark: Option<Mark>) -> Option<impl IntoElement> {
     let mark = mark?;
     let (text, color) = match mark {
+        Mark::Identical => ("Identical".into(), theme::synced()),
+        Mark::Unverified => ("Unverified".into(), theme::diff_changed()),
         Mark::Unique => (t!("compare.only_here"), theme::diff_unique()),
         Mark::Newer => (t!("compare.newer"), theme::diff_changed()),
         Mark::Older => (t!("compare.older"), theme::diff_changed()),

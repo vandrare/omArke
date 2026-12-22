@@ -739,6 +739,26 @@ impl Explorer {
             // Search results keep their own order (relevance, or their headers).
             if !self.search.mode {
                 entries.push(self.sort_submenu());
+                if self.current_path().is_some() {
+                    let mut children =
+                        vec![item("Compare folders…".to_owned(), None, C::ComparePaths)];
+                    if self.pane.pair_toggles {
+                        children.extend(self.dual_toggle_items());
+                    }
+                    decorate(&mut children);
+                    entries.push(MenuEntry::Submenu {
+                        label: "Tools".into(),
+                        access: None,
+                        enabled: true,
+                        icon: None,
+                        glyph: Some(Icon::Compare),
+                        children,
+                        shell: false,
+                        lazy: None,
+                        key: None,
+                        pin: None,
+                    });
+                }
             }
             entries.extend([
                 item(lab("refresh", t!("menu.refresh")), Some("F5"), C::Refresh),
@@ -922,6 +942,14 @@ impl Explorer {
                 C::OpenInNewWindow,
             ));
             entries.push(item(t!("menu.open_in_split"), None, C::OpenInSplit));
+        }
+        if targets.len() <= 2 && targets.iter().all(|(_, dir)| *dir) {
+            let label = if single {
+                "Compare with…"
+            } else {
+                "Compare folders"
+            };
+            entries.push(item(label.to_owned(), None, C::ComparePaths));
         }
         // Into this folder, when the clipboard has something to paste (a format check only). It
         // has no key of its own on the right: Ctrl+V pastes into the folder shown (#1087).
