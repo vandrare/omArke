@@ -587,6 +587,7 @@ impl Explorer {
                                 ),
                                 cx,
                             ))
+                            .children(self.tag_badges(ix,entry,false,cx))
                             .child(self.name_column(
                                 ix,
                                 entry,
@@ -986,6 +987,7 @@ impl Explorer {
                                             tile.icon,
                                         ),
                                     })
+                                    .children(self.tag_badges(ix,entry,true,cx))
                                     .children(play),
                             )
                             .child(label)
@@ -1866,6 +1868,18 @@ pub(super) fn flash_at(flash: Option<&(u64, Vec<bool>)>, k: usize) -> Option<u64
 }
 
 impl Explorer {
+    fn tag_badges(
+        &self,
+        ix: usize,
+        entry: &arke_core::entry::Entry,
+        tile: bool,
+        cx: &gpui::App,
+    ) -> Option<gpui::AnyElement> {
+        if !entry.is_dir_like() {
+            return None;
+        }
+        crate::folder_tags::badges(&self.path_at(ix)?.0, tile, cx)
+    }
     fn om_folder_color(
         &self,
         entry: &arke_core::entry::Entry,

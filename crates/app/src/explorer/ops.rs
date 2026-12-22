@@ -332,6 +332,7 @@ pub(crate) fn commit_problem(text: &str) -> Option<NameError> {
     reason = "independent switches for what follows an operation, each read on its own"
 )]
 pub(crate) struct OpFollowUp {
+    tag_undo: crate::folder_tags::Moves,
     // Snapshot at approval, independent of later edits to a saved pair.
     rules: Rules,
     /// Only apply the actions below if the current folder is still this one.
@@ -2985,6 +2986,14 @@ impl Explorer {
         spawn_thread("undo", move || {
             let result = env.undo(&entry.undo, &progress);
             let mut follow = follow;
+            if matches!(result, Ok(OpOutcome::Done))
+                && let Undo::PutBack(items) = &entry.undo
+            {
+                follow.tag_undo = items
+                    .iter()
+                    .map(|item| (PathBuf::from(&item.now), item.parent.join(&item.name)))
+                    .collect();
+            }
             if cfg!(target_os = "linux") && result.is_err() && matches!(entry.undo, Undo::Remove(_))
             {
                 follow.failed_remove = Some(Box::new(entry));
@@ -3519,6 +3528,18 @@ impl Explorer {
             cx.default_global::<UndoHistory>()
                 .restore_failed_remove(*entry, error);
         }
+        if matches!(
+            follow.op.as_deref(),
+            Some(FileOp::Move { .. } | FileOp::Rename { .. } | FileOp::RenameMany { .. })
+        ) && let Some(Undo::PutBack(items)) = &follow.undo
+        {
+            let moves = items
+                .iter()
+                .map(|item| (item.parent.join(&item.name), PathBuf::from(&item.now)))
+                .collect();
+            crate::folder_tags::follow(&moves, cx);
+        }
+        crate::folder_tags::follow(&follow.tag_undo, cx);
         // Record whatever completed, even on cancel, so Ctrl+Z can undo it.
         let redo = follow
             .op

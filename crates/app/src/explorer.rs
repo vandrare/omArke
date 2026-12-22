@@ -747,6 +747,7 @@ pub(crate) enum ExplorerEvent {
     VerifyComparison,
     EditPair,
     TwoWaySync,
+    FolderTags(Vec<PathBuf>),
     FindDuplicates(Vec<PathBuf>),
     PreviewSync {
         sources: Vec<PathBuf>,

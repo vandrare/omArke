@@ -104,13 +104,15 @@ impl Explorer {
                     cx.emit(ExplorerEvent::ComparePaths(pair.paths.to_vec()));
                 }
             }
-            C::ComparePaths | C::FindDuplicates => {
+            C::FolderTags | C::ComparePaths | C::FindDuplicates => {
                 let paths = if targets.is_empty() {
                     self.current_path().map(PathBuf::from).into_iter().collect()
                 } else {
                     targets.iter().map(|(path, _)| path.clone()).collect()
                 };
-                if command == C::FindDuplicates {
+                if command == C::FolderTags {
+                    cx.emit(ExplorerEvent::FolderTags(paths));
+                } else if command == C::FindDuplicates {
                     cx.emit(ExplorerEvent::FindDuplicates(paths));
                 } else {
                     cx.emit(ExplorerEvent::ComparePaths(paths));

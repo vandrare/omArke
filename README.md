@@ -11,6 +11,14 @@
 - Press **F4** to open a shell in the active folder. Press it again to hide the shell. Open a project in Codex from its folder menu.
 - Check free space in the sidebar, reconnect saved network shares and copy local or network paths.
 
+## Organize folders with tags
+
+Select one or more folders, right-click and choose **Folder tags…**. Check as many tags as you like, or choose **New tag** to pick a name, icon and color. **Theme** follows your desktop accent. Choose **Apply** and then **Save tags**. A tag marked “some” belongs to part of a selection. Check it to apply it to all selected folders, or check and then uncheck it to remove it from all of them.
+
+Open **Tags** in the sidebar or **Tagged folders** on Home. Select multiple tags to find folders with all of them, then type part of a path to narrow the results. Click a path to open it or **Tags…** to change its labels. Under **Settings → Appearance → Layout**, manage tags and choose where badges and shortcuts appear.
+
+Tags live in local settings and use folder paths. They follow ordinary moves and renames within omArke, including tagged subfolders. External changes, deletions or remounting a drive at a different path can leave stale labels. You can clear them from the Tags list. A tag such as **Private** is a label and grants no access protection.
+
 ## Make it fit your desktop
 
 Open **Settings → Omarchy** to follow the system palette, accent, font and Hyprland rounding. Adjust toolbar icons and preview sizes separately. Choose Compact, Standard or Comfortable under **Layout spacing**.

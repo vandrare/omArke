@@ -401,6 +401,7 @@ impl Workspace {
                 let path = path.clone();
                 view.update(cx, |e, cx| e.navigate(path, arke_core::NavKind::New, cx));
             }
+            HomeEvent::FolderTags => self.open_tags(Vec::new(), window, cx),
             HomeEvent::OpenRecycle => self.open_recycle(false, window, cx),
             HomeEvent::OpenInNewTab { .. }
             | HomeEvent::PlaceMenu { .. }
@@ -457,7 +458,8 @@ impl Workspace {
                 ),
                 _ => return false,
             },
-            HomeEvent::OpenRecycle
+            HomeEvent::FolderTags
+            | HomeEvent::OpenRecycle
             | HomeEvent::OpenInNewTab { .. }
             | HomeEvent::PlaceMenu { .. }
             | HomeEvent::FavoriteMenu { .. }

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.24 (2026-12-22)
+
+### Features
+
+- Organize folders with customizable tags, icon badges and filters
+
 ## 0.13.23 (2026-12-22)
 
 ### Features

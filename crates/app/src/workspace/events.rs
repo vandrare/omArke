@@ -279,6 +279,7 @@ impl Workspace {
             ExplorerEvent::PreviewSync { sources, dest } => {
                 self.preview_sync(source.clone(), sources.clone(), dest.clone(), window, cx);
             }
+            ExplorerEvent::FolderTags(paths) => self.open_tags(paths.clone(), window, cx),
             ExplorerEvent::FindDuplicates(roots) => {
                 self.find_duplicates(source.clone(), roots.clone(), window, cx)
             }

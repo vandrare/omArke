@@ -141,6 +141,7 @@ pub(super) enum SettingsEvent {
     Report(super::report_page::ReportAction),
     /// Appearance › Layout › "Edit layout": leave the page, so a folder's panes and bars are
     /// drawn, and open the layout editor over them.
+    FolderTags,
     EditLayout,
 }
 
@@ -590,6 +591,7 @@ impl Workspace {
             SettingsEvent::WhatsNew(mode) => self.open_whats_new(mode.clone(), window, cx),
             SettingsEvent::Export => self.export_settings(cx),
             SettingsEvent::Report(action) => self.report(*action, cx),
+            SettingsEvent::FolderTags => self.open_tags(Vec::new(), window, cx),
             SettingsEvent::EditLayout => {
                 // Left as Esc leaves it; the editor needs the pane bar drawn to find its places.
                 if let Some(page) = self.pages.settings.take() {

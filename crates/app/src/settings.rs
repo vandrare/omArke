@@ -930,6 +930,10 @@ pub(crate) struct Settings {
     pub(crate) version: u32,
     /// Pinned folders that do not fit on the tiles: the list under the tiles, in user order.
     pub(crate) pinned: Vec<PathBuf>,
+    pub(crate) show_tag_badges: bool,
+    pub(crate) show_tags_home: bool,
+    pub(crate) show_tags_sidebar: bool,
+    pub(crate) folder_tags: Vec<crate::folder_tags::Tag>,
     pub(crate) folder_pairs: Vec<FolderPair>,
     /// Favorites that are files (#348, #375), in `pinned` with the folders: their rows open the
     /// file instead of listing a folder, and they stay in the list, off the tiles. Kept apart so
@@ -1322,6 +1326,10 @@ impl Default for Settings {
             version: SETTINGS_VERSION,
             pinned: Vec::new(),
             favorites: None,
+            show_tag_badges: true,
+            show_tags_home: true,
+            show_tags_sidebar: true,
+            folder_tags: crate::folder_tags::defaults(),
             folder_pairs: Vec::new(),
             quick_access_seen: None,
             recycle_pinned: true,

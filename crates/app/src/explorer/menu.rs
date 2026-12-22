@@ -291,6 +291,7 @@ pub(crate) enum MenuCommand {
     ComparePaths,
     EditPair,
     TwoWaySync,
+    FolderTags,
     FindDuplicates,
     OpenPair(usize),
     /// The preview's text menu: copy the selected text (#273).
@@ -370,6 +371,7 @@ const fn glyph_for(command: MenuCommand) -> Option<Icon> {
         C::FreeUpSpace => Icon::Cloud,
         C::AddToShelf => Icon::Shelf,
         C::ToggleSync => Icon::Link,
+        C::FolderTags => Icon::Pin,
         C::FindDuplicates => Icon::Copy,
         C::ToggleCompare | C::ComparePaths | C::EditPair | C::TwoWaySync | C::OpenPair(_) => {
             Icon::Compare

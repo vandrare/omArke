@@ -350,6 +350,7 @@ pub(crate) enum HomeEvent {
     /// Go to the file's folder and select it
     Reveal(PathBuf),
     /// Open the Recycle Bin page (listed here only while it is unpinned from the sidebar).
+    FolderTags,
     OpenRecycle,
     /// Right click on a drive or network card: the workspace opens its menu, as in the sidebar.
     PlaceMenu {
@@ -1809,6 +1810,20 @@ impl Render for HomePage {
             self.reveal.set(true);
         }
         self.spots.borrow_mut().clear();
+        let tag_button = crate::settings::SettingsStore::try_global(cx)
+            .is_some_and(|s| {
+                let settings = &s.read(cx).settings;
+                settings.show_tags_home && settings.folder_tags.iter().any(|t| !t.paths.is_empty())
+            })
+            .then(|| {
+                div().flex().pt(theme::s_8()).child(
+                    crate::components::Button::new("home-tags", "Tagged folders")
+                        .icon(crate::assets::Icon::Pin)
+                        .on_click(cx.listener(|_, _: &gpui::ClickEvent, _, cx| {
+                            cx.emit(HomeEvent::FolderTags)
+                        })),
+                )
+            });
         let sections = self.home_sections(cx);
         let page = div()
             .id("home-scroll")
@@ -1863,6 +1878,7 @@ impl Render for HomePage {
                             .max_w(page_max_w())
                             .flex()
                             .flex_col()
+                            .children(tag_button)
                             .children(sections),
                     ),
             );

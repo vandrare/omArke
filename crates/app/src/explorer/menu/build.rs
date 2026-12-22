@@ -984,6 +984,9 @@ impl Explorer {
         }
         if cfg!(target_os = "linux") && targets.iter().all(|(path, dir)| *dir && path.is_absolute())
         {
+            if targets.iter().all(|(path, _)| path.to_str().is_some()) {
+                entries.push(item("Folder tags…".to_owned(), None, C::FolderTags));
+            }
             entries.push(item(
                 "Find duplicate files…".to_owned(),
                 None,

@@ -75,6 +75,52 @@ pub(super) fn layout_row(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyEl
         .flex()
         .flex_col()
         .child(sub_row_with(t!("settings.layout"), None, buttons))
+        .child(sub_row_with(
+            "Folder tags".into(),
+            Some("Customize tag names, icons and colors.".into()),
+            Button::new("manage-folder-tags", "Manage tags")
+                .in_row()
+                .key_stop()
+                .on_click(
+                    cx.listener(|_, _: &ClickEvent, _, cx| cx.emit(SettingsEvent::FolderTags)),
+                )
+                .into_any_element(),
+        ))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .pl(indent())
+                .pb(theme::s_8())
+                .gap(theme::s_16())
+                .child(
+                    crate::components::Checkbox::new(
+                        "tags-badges",
+                        "Folder badges",
+                        p.s.show_tag_badges,
+                    )
+                    .key_stop()
+                    .on_toggle(|on, _, cx| set(cx, |s| s.show_tag_badges = on)),
+                )
+                .child(
+                    crate::components::Checkbox::new(
+                        "tags-home",
+                        "Show on Home",
+                        p.s.show_tags_home,
+                    )
+                    .key_stop()
+                    .on_toggle(|on, _, cx| set(cx, |s| s.show_tags_home = on)),
+                )
+                .child(
+                    crate::components::Checkbox::new(
+                        "tags-sidebar",
+                        "Show in sidebar",
+                        p.s.show_tags_sidebar,
+                    )
+                    .key_stop()
+                    .on_toggle(|on, _, cx| set(cx, |s| s.show_tags_sidebar = on)),
+                ),
+        )
         .children(undo)
         .children(heading)
         .children(shown)

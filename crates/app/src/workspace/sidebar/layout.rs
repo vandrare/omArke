@@ -254,6 +254,7 @@ impl Sidebar {
         let shelf_hidden = settings.is_hidden(SidebarSection::Shelf);
         let recycle_hidden = settings.is_hidden(SidebarSection::RecycleBin);
         let favorites_hidden = settings.is_hidden(SidebarSection::Favorites);
+        let show_tags_sidebar = settings.show_tags_sidebar;
         // While the layout editor is open, a hidden section keeps its place, faded.
         let editing = crate::layout::marks::on();
         let mut items: Vec<AnyElement> = Vec::new();
@@ -283,6 +284,31 @@ impl Sidebar {
                 Item::Favorites => {
                     if favorites_hidden && editing {
                         items.push(hidden_section_row(Item::Favorites));
+                    }
+                    if show_tags_sidebar && !editing {
+                        let ws = self.workspace.clone();
+                        items.push(
+                            div()
+                                .id("folder-tags")
+                                .flex()
+                                .items_center()
+                                .gap(theme::s_8())
+                                .px(theme::s_12())
+                                .h(theme::s_32())
+                                .rounded(theme::r_4())
+                                .hover(|d| d.bg(theme::signal_wash()))
+                                .cursor_pointer()
+                                .child(crate::assets::tinted(
+                                    Icon::Pin,
+                                    theme::icon(),
+                                    theme::signal(),
+                                ))
+                                .child("Tags")
+                                .on_click(move |_, w, cx| {
+                                    let _ = ws.update(cx, |ws, cx| ws.open_tags(Vec::new(), w, cx));
+                                })
+                                .into_any_element(),
+                        );
                     }
                     let offset = items.len();
                     let (pins, start) = self.render_pins(current, rule || home_above, offset, cx);
