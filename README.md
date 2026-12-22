@@ -31,6 +31,22 @@ Choose **Copy selected** to recheck the plan and start a one-way copy. If the se
 
 Selected folders include hidden files. A selection containing symbolic links, special files, nested mounts or incompatible destination types is blocked. Select supported items separately. Outside comparison mode, **Alt+C** keeps its usual copy behavior.
 
+## Save a folder pair
+
+In a split tab, right-click empty space in either pane and choose **Tools → Save or edit folder pair…**. Name the pair and optionally enter comma-separated exclusions such as `*.tmp, .git, cache`. To reopen the folders in a new comparison tab, choose **Tools → Open pair** followed by the saved name. Reopening never starts a transfer. The editor also lets you forget a pair without deleting files.
+
+Exclusions apply to **Preview sync** in either direction between those exact folders. They match entire names at every depth, ignoring case. Use `*` for any sequence and `?` for one character. A matching folder skips its entire tree and counts as one exclusion. Comparison still shows all items. Ordinary copy, move and drag-and-drop operations do not use pair rules.
+
+Filtered sync uses the built-in copier. Retry and Redo keep the exclusion rules approved for the original copy, even after you edit or forget the pair. Start a new preview to use updated rules. Filtered jobs cannot run with administrator privileges. Undo remains available for successful copies.
+
+## Preview two-way sync
+
+While comparing mounted folders, right-click the background of either pane and choose **Tools → Preview two-way sync…**. This recursive check reads matching files to compare their contents, which can take time on a NAS. It includes hidden items and honors saved exclusions. Links, special files, nested mounts, incompatible file types and overlapping roots block the preview.
+
+Files and folders found on only one side are selected for copying to the other side. Identical files are omitted. Different versions of the same file start on **Skip**. Choose **To left** or **To right** for each conflict you want to resolve. **Copy selected** rechecks the plan and starts the copy queue. The normal conflict dialog asks before overwriting. Canceling the preview makes no changes.
+
+This is a manual operation with no deletion history. A missing file is treated as a candidate to copy back, even if you previously deleted it. Review those choices before confirming. Transfers run one destination folder at a time. An error or cancellation stops subsequent batches. Completed batches remain in the file operations panel for individual Undo. Retry applies to the failed batch. Preview again to finish any remaining folders.
+
 ## Get started
 
 This is a development build for Arch Linux. Start with the [build and installation guide](OMARCHY.md). Installing omArke leaves your existing file manager as the default until you change it in Settings.

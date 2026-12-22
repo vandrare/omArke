@@ -1,11 +1,15 @@
 //! One-way sync uses the ordinary copy queue, including its conflict prompts.
 use super::Workspace;
+pub(super) mod two_way;
 use crate::{
     components::{Button, Checkbox, Dialog, DialogButtons, DialogWidth, error_line},
     explorer::Explorer,
     theme,
 };
-use arke_core::format::format_size;
+use arke_core::{
+    format::format_size,
+    wildcard::{Wildcard, excluded},
+};
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, Focusable, KeyBinding, Window,
     actions, div, prelude::*,
@@ -34,6 +38,7 @@ struct Item {
     stamp: u64,
 }
 struct Plan {
+    skipped: usize,
     items: Vec<Item>,
     available: Option<u64>,
 }
@@ -50,7 +55,12 @@ fn capacity(dest: &Path) -> Option<u64> {
 
 // Take a deterministic metadata snapshot. Recheck it before handing the approved paths
 // to the copy engine. Never follow links into another tree during the space estimate.
-fn scan(sources: Vec<PathBuf>, dest: &Path, token: &Weak<()>) -> Result<Plan, String> {
+fn scan(
+    sources: Vec<PathBuf>,
+    dest: &Path,
+    token: &Weak<()>,
+    rules: &[Wildcard],
+) -> Result<Plan, String> {
     let target = dest
         .canonicalize()
         .map_err(|e| format!("Cannot open destination: {e}"))?;
@@ -60,7 +70,12 @@ fn scan(sources: Vec<PathBuf>, dest: &Path, token: &Weak<()>) -> Result<Plan, St
     #[cfg(target_os = "linux")]
     let mounts = arke_platform::linux::mounts::mounts();
     let mut items = Vec::new();
+    let mut skipped = 0;
     for path in sources {
+        if excluded(rules, &path) {
+            skipped += 1;
+            continue;
+        }
         let name = path
             .file_name()
             .ok_or("Choose files or folders inside the source folder.")?;
@@ -103,6 +118,10 @@ fn scan(sources: Vec<PathBuf>, dest: &Path, token: &Weak<()>) -> Result<Plan, St
         while let Some((from, to)) = stack.pop() {
             if token.strong_count() == 0 {
                 return Err("Cancelled".into());
+            }
+            if excluded(rules, &from) {
+                skipped += 1;
+                continue;
             }
             let meta =
                 fs::symlink_metadata(&from).map_err(|e| format!("{}: {e}", from.display()))?;
@@ -160,6 +179,7 @@ fn scan(sources: Vec<PathBuf>, dest: &Path, token: &Weak<()>) -> Result<Plan, St
         items.push(item);
     }
     Ok(Plan {
+        skipped,
         items,
         available: capacity(dest),
     })
@@ -172,6 +192,7 @@ pub(super) struct Preview {
     from: PathBuf,
     dest: PathBuf,
     direction: &'static str,
+    patterns: Vec<String>,
     token: Arc<()>,
     plan: Option<Plan>,
     checked: Vec<bool>,
@@ -223,7 +244,17 @@ impl Workspace {
         let focus = cx.focus_handle();
         let restore = window.focused(cx).unwrap_or_else(|| self.focus_handle(cx));
         window.focus(&focus, cx);
+        let store = crate::settings::SettingsStore::global(cx);
+        let patterns = store
+            .read(cx)
+            .settings
+            .folder_pairs
+            .iter()
+            .find(|p| p.matches(&from, &dest))
+            .map(|p| p.exclude.clone())
+            .unwrap_or_default();
         self.sync_preview = Some(Preview {
+            patterns,
             focus,
             restore,
             source,
@@ -249,12 +280,17 @@ impl Workspace {
         };
         let token = Arc::downgrade(&dialog.token);
         let dest = dialog.dest.clone();
+        let rules = dialog
+            .patterns
+            .iter()
+            .map(|s| Wildcard::new(s))
+            .collect::<Vec<_>>();
         let work = cx.background_executor().spawn(async move {
-            let result = scan(sources, &dest, &token);
-            (token, result)
+            let result = scan(sources, &dest, &token, &rules);
+            (token, result, rules)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let (token, result) = work.await;
+            let (token, result, rules) = work.await;
             let _ = this.update_in(cx, |this, window, cx| {
                 let Some(dialog) = this
                     .sync_preview
@@ -303,7 +339,7 @@ impl Workspace {
                 }
                 this.close_sync(window, cx);
                 let paths = plan.items.into_iter().map(|i| i.path).collect();
-                source.update(cx, |e, cx| e.transfer_paths(paths, dest, false, cx));
+                source.update(cx, |e, cx| e.sync_filtered(paths, dest, rules, cx));
             });
         })
         .detach();
@@ -351,6 +387,18 @@ impl Workspace {
         if let Some(err) = &d.error {
             dialog = dialog.child(error_line(err.clone()));
         } else if let Some(plan) = &d.plan {
+            if !d.patterns.is_empty() {
+                dialog = dialog.child(
+                    div()
+                        .text_size(theme::fs_12())
+                        .text_color(theme::text_muted())
+                        .child(format!(
+                            "{} excluded · {}",
+                            plan.skipped,
+                            d.patterns.join(", ")
+                        )),
+                );
+            }
             let rows = plan.items.iter().enumerate().map(|(ix, item)| {
                 let mut detail = format_size(item.bytes);
                 if item.folder {
@@ -458,7 +506,32 @@ mod tests {
 
     fn inspect(src: &Path, dest: &Path) -> Result<Plan, String> {
         let token = Arc::new(());
-        scan(vec![src.to_owned()], dest, &Arc::downgrade(&token))
+        scan(vec![src.to_owned()], dest, &Arc::downgrade(&token), &[])
+    }
+
+    #[test]
+    fn sync_preview_excludes_nested_files_and_folders() {
+        let root = tempfile::tempdir().unwrap();
+        let src = root.path().join("files");
+        let dest = root.path().join("dest");
+        fs::create_dir_all(src.join("Cache")).unwrap();
+        fs::create_dir(&dest).unwrap();
+        fs::write(src.join("Cache/item"), b"ignored").unwrap();
+        fs::write(src.join("item.TMP"), b"ignored").unwrap();
+        fs::write(src.join("include"), b"abc").unwrap();
+        let token = Arc::new(());
+        let rules = [Wildcard::new("*.tmp"), Wildcard::new("cache")];
+        let plan = scan(
+            vec![src.clone(), root.path().join("top.tmp")],
+            &dest,
+            &Arc::downgrade(&token),
+            &rules,
+        )
+        .unwrap();
+        assert_eq!(plan.skipped, 3);
+        assert_eq!(plan.items.len(), 1);
+        assert_eq!(plan.items[0].bytes, 3);
+        assert_eq!(plan.items[0].files, 1);
     }
 
     #[test]
@@ -493,7 +566,7 @@ mod tests {
         fs::create_dir(&dest).unwrap();
         assert!(inspect(&src, tmp.path()).is_err());
         assert!(inspect(&src, &src.join("child")).is_err());
-        assert!(scan(vec![src.clone()], &dest, &Weak::new()).is_err());
+        assert!(scan(vec![src.clone()], &dest, &Weak::new(), &[]).is_err());
         fs::write(dest.join("src"), b"leave intact").unwrap();
         assert!(inspect(&src, &dest).is_err());
         assert_eq!(fs::read(dest.join("src")).unwrap(), b"leave intact");

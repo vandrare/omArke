@@ -805,8 +805,8 @@ fn retry_button(ix: usize, row: u64, cx: &mut Context<Explorer>) -> AnyElement {
         t!("toast.retry").into_owned(),
         true,
         cx.listener(move |this, _: &ClickEvent, _, cx| {
-            if let Some(op) = OpCenter::take_retry(cx, row) {
-                this.retry_op(op, cx);
+            if let Some((op, rules)) = OpCenter::take_retry(cx, row) {
+                this.retry_with_rules(op, rules, cx);
             }
         }),
     )

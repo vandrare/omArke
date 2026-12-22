@@ -362,6 +362,8 @@ impl Render for Workspace {
             .child(content)
             .children(self.render_properties(window, cx))
             .children(self.render_sync_preview(window, cx))
+            .children(self.render_two_way(window, cx))
+            .children(self.render_pair_editor(window, cx))
     }
 }
 

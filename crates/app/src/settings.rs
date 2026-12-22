@@ -930,6 +930,7 @@ pub(crate) struct Settings {
     pub(crate) version: u32,
     /// Pinned folders that do not fit on the tiles: the list under the tiles, in user order.
     pub(crate) pinned: Vec<PathBuf>,
+    pub(crate) folder_pairs: Vec<FolderPair>,
     /// Favorites that are files (#348, #375), in `pinned` with the folders: their rows open the
     /// file instead of listing a folder, and they stay in the list, off the tiles. Kept apart so
     /// the sidebar never asks the disk which favorite is a file.
@@ -1321,6 +1322,7 @@ impl Default for Settings {
             version: SETTINGS_VERSION,
             pinned: Vec::new(),
             favorites: None,
+            folder_pairs: Vec::new(),
             quick_access_seen: None,
             recycle_pinned: true,
             recent: Vec::new(),
@@ -4744,5 +4746,20 @@ mod transparency_tests {
             assert_eq!(t.resolve(DesktopOpacity::SOLID).active, 67.);
             assert_eq!(t.resolve(DesktopOpacity::SOLID).inactive, 82.);
         }
+    }
+}
+
+/// A comparison bookmark. Exclusions apply to sync in both directions.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct FolderPair {
+    pub(crate) name: String,
+    pub(crate) paths: [PathBuf; 2],
+    #[serde(default)]
+    pub(crate) exclude: Vec<String>,
+}
+impl FolderPair {
+    pub(crate) fn matches(&self, a: &std::path::Path, b: &std::path::Path) -> bool {
+        let [left, right] = &self.paths;
+        (left == a && right == b) || (left == b && right == a)
     }
 }

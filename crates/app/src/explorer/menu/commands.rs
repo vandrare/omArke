@@ -96,6 +96,14 @@ impl Explorer {
                     });
                 }
             }
+            C::TwoWaySync => cx.emit(ExplorerEvent::TwoWaySync),
+            C::EditPair => cx.emit(ExplorerEvent::EditPair),
+            C::OpenPair(ix) => {
+                let store = crate::settings::SettingsStore::global(cx);
+                if let Some(pair) = store.read(cx).settings.folder_pairs.get(ix) {
+                    cx.emit(ExplorerEvent::ComparePaths(pair.paths.to_vec()));
+                }
+            }
             C::ComparePaths => {
                 let paths = if targets.is_empty() {
                     self.current_path().map(PathBuf::from).into_iter().collect()

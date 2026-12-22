@@ -209,6 +209,7 @@ fn merges(incoming: &Entry, existing: &Entry) -> bool {
 
 /// The scan in progress.
 struct Scanner<'a> {
+    exclusions: &'a [arke_core::wildcard::Wildcard],
     fs: &'a dyn Fs,
     cancel: &'a AtomicBool,
     conflicts: Vec<Conflict>,
@@ -307,6 +308,9 @@ impl Scanner<'_> {
                 return None;
             }
             let child = source.join(&*entry.name);
+            if arke_core::wildcard::excluded(self.exclusions, &child) {
+                continue;
+            }
             let child_rel = Path::new(rel).join(&*entry.name);
             let child_rel = child_rel.to_string_lossy();
             match there.get(&entry.name) {
@@ -330,7 +334,17 @@ impl Scanner<'_> {
 /// merge. Background thread: it lists folders. `None` when `cancel` was set meanwhile. A
 /// destination that can't be read counts as empty: whatever turns out to be taken there is
 /// refused when the operation runs, never replaced.
+#[cfg(test)]
 pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan> {
+    scan_filtered(fs, op, cancel, &[])
+}
+
+fn scan_filtered(
+    fs: &dyn Fs,
+    op: &FileOp,
+    cancel: &AtomicBool,
+    exclusions: &[arke_core::wildcard::Wildcard],
+) -> Option<Scan> {
     let (FileOp::Copy { sources, dest } | FileOp::Move { sources, dest }) = op else {
         return Some(Scan {
             op: op.clone(),
@@ -344,6 +358,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
     let home = path_key(dest);
     let there = listing(fs, dest).unwrap_or_else(|| Listing::empty(fs, dest));
     let mut scanner = Scanner {
+        exclusions,
         fs,
         cancel,
         conflicts: Vec::new(),
@@ -587,7 +602,7 @@ pub(crate) fn settle_with_user(
 ) -> Result<Option<SettledOp>, OpOutcome> {
     progress.checking.store(true, Ordering::Relaxed);
     let started = std::time::Instant::now();
-    let scanned = scan(fs, op, &progress.cancel);
+    let scanned = scan_filtered(fs, op, &progress.cancel, progress.exclusions());
     progress.checking.store(false, Ordering::Relaxed);
     let scan = Arc::new(scanned.ok_or(OpOutcome::Cancelled)?);
     log::info!(
@@ -653,6 +668,30 @@ mod tests {
             sources: sources.iter().map(PathBuf::from).collect(),
             dest: PathBuf::from(dest),
         }
+    }
+
+    #[test]
+    fn filtered_merge_omits_conflicts_and_free_items() {
+        let fs = FakeFs::new();
+        fs.insert_dir("/src", vec![dir("docs")]);
+        fs.insert_dir("/dst", vec![dir("docs")]);
+        fs.insert_dir(
+            "/src/docs",
+            vec![file("a.tmp", 1, 1), file("b.tmp", 1, 1), file("ok", 1, 1)],
+        );
+        fs.insert_dir("/dst/docs", vec![file("a.tmp", 1, 1)]);
+        let op = copy(&["/src/docs"], "/dst");
+        let scan = scan_filtered(
+            &*fs,
+            &op,
+            &AtomicBool::new(false),
+            &[arke_core::wildcard::Wildcard::new("*.tmp")],
+        )
+        .unwrap();
+        assert!(scan.merges && scan.conflicts.is_empty());
+        let result = settle(&scan, &[]).unwrap();
+        assert_eq!(result.items.len(), 1);
+        assert_eq!(result.items[0].source, PathBuf::from("/src/docs/ok"));
     }
 
     fn scanned(fs: &FakeFs, op: &FileOp) -> Scan {

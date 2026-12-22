@@ -209,6 +209,9 @@ pub fn run_settled_with(
     let mut back = Vec::new();
     let mut cancelled = false;
     for item in &op.items {
+        if !is_move && arke_core::wildcard::excluded(progress.exclusions(), &item.source) {
+            continue;
+        }
         if run.cancelled() {
             cancelled = true;
             break;
@@ -604,6 +607,9 @@ impl<'a> Run<'a> {
                 for name in names {
                     self.check()?;
                     let from = source.join(&name);
+                    if arke_core::wildcard::excluded(self.progress.exclusions(), &from) {
+                        continue;
+                    }
                     let to = target.join(&name);
                     let child = Src {
                         path: &from,
@@ -999,7 +1005,7 @@ fn start(items: &[Placed], is_move: bool, progress: &Arc<OpProgress>) -> bool {
     progress.work_in_bytes.store(true, Ordering::Relaxed);
     let progress = Arc::clone(progress);
     crate::spawn_thread("op-size", move || {
-        if let Some(total) = tree_size(&copied) {
+        if let Some(total) = tree_size(&copied, progress.exclusions()) {
             progress.bytes_total.store(total, Ordering::Relaxed);
             progress.work_total.store(total, Ordering::Relaxed);
         }
@@ -1018,12 +1024,15 @@ fn same_file_system(a: &Path, b: &Path) -> bool {
 
 /// Bytes in the files of `paths` and everything in them (links not followed). `None` past
 /// [`COUNT_MAX_ITEMS`] items or [`COUNT_MAX_TIME`].
-fn tree_size(paths: &[PathBuf]) -> Option<u64> {
+fn tree_size(paths: &[PathBuf], rules: &[arke_core::wildcard::Wildcard]) -> Option<u64> {
     let started = Instant::now();
     let mut stack = paths.to_vec();
     let mut total = 0u64;
     let mut seen = 0usize;
     while let Some(path) = stack.pop() {
+        if arke_core::wildcard::excluded(rules, &path) {
+            continue;
+        }
         seen += 1;
         if seen > COUNT_MAX_ITEMS || started.elapsed() > COUNT_MAX_TIME {
             return None;
@@ -1708,6 +1717,39 @@ mod tests {
             fs::read_link(copy.join("link")).unwrap(),
             Path::new("a.txt")
         );
+    }
+
+    #[test]
+    fn filtered_folder_copy_and_verification_ignore_excluded_children() {
+        use arke_core::wildcard::Wildcard;
+        let root = tempfile::tempdir().unwrap();
+        let src = root.path().join("files");
+        let dest = root.path().join("dest");
+        fs::create_dir_all(src.join("cache")).unwrap();
+        fs::create_dir(&dest).unwrap();
+        fs::write(src.join("cache/skip"), b"x").unwrap();
+        fs::write(src.join("skip.TMP"), b"x").unwrap();
+        fs::write(src.join("ok"), b"copied").unwrap();
+        let progress = progress();
+        progress
+            .sync_rules
+            .set(vec![Wildcard::new("cache"), Wildcard::new("*.tmp")])
+            .unwrap();
+        let (result, undo) = run(&copy(&[&src], &dest), &progress, &no_bin(), &words());
+        assert!(result.is_ok() && undo.is_some());
+        let target = dest.join("files");
+        assert_eq!(names(&target), ["ok"]);
+        assert!(
+            arke_core::verify::compare_filtered(
+                &src,
+                &target,
+                &progress.cancel,
+                progress.exclusions(),
+                &mut |_| {}
+            )
+            .is_empty()
+        );
+        assert!(src.join("cache/skip").exists());
     }
 
     #[test]

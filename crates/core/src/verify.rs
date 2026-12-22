@@ -42,9 +42,20 @@ pub fn compare(
     cancel: &AtomicBool,
     on_bytes: &mut dyn FnMut(u64),
 ) -> Vec<Mismatch> {
+    compare_filtered(source, copy, cancel, &[], on_bytes)
+}
+
+/// Verify only the files requested by the sync preview.
+pub fn compare_filtered(
+    source: &Path,
+    copy: &Path,
+    cancel: &AtomicBool,
+    rules: &[crate::wildcard::Wildcard],
+    on_bytes: &mut dyn FnMut(u64),
+) -> Vec<Mismatch> {
     let mut out = Vec::new();
     let name = source.file_name().map_or_default(PathBuf::from);
-    walk(source, copy, &name, cancel, on_bytes, &mut out);
+    walk(source, copy, &name, cancel, rules, on_bytes, &mut out);
     out
 }
 
@@ -53,6 +64,7 @@ fn walk(
     copy: &Path,
     rel: &Path,
     cancel: &AtomicBool,
+    rules: &[crate::wildcard::Wildcard],
     on_bytes: &mut dyn FnMut(u64),
     out: &mut Vec<Mismatch>,
 ) {
@@ -80,11 +92,15 @@ fn walk(
         }
         for entry in entries.flatten() {
             let name = entry.file_name();
+            if crate::wildcard::excluded(rules, &entry.path()) {
+                continue;
+            }
             walk(
                 &entry.path(),
                 &copy.join(&name),
                 &rel.join(&name),
                 cancel,
+                rules,
                 on_bytes,
                 out,
             );

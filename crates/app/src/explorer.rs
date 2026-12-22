@@ -382,6 +382,7 @@ pub(crate) enum ErrorAction {
     /// Run this file operation again: the items of a failed one that are worth retrying (a
     /// program had them open, say).
     RetryOp(Box<crate::shell::FileOp>),
+    RetryFiltered(Box<(crate::shell::FileOp, Vec<arke_core::wildcard::Wildcard>)>),
     /// Open this archive with the app Windows has for it: Arke can't read how it is compressed
     /// (#341).
     OpenDefault(PathBuf),
@@ -390,7 +391,10 @@ pub(crate) enum ErrorAction {
     /// "Get access permanently" to this folder, whose permissions refuse the user, as File
     /// Explorer's Continue does (#1085), then open it. `asking` while the system's permission
     /// prompt is up and the permissions change.
-    GetAccess { path: PathBuf, asking: bool },
+    GetAccess {
+        path: PathBuf,
+        asking: bool,
+    },
 }
 
 #[derive(Clone)]
@@ -741,6 +745,8 @@ pub(crate) enum ExplorerEvent {
     ToggleCompare,
     ComparePaths(Vec<PathBuf>),
     VerifyComparison,
+    EditPair,
+    TwoWaySync,
     PreviewSync {
         sources: Vec<PathBuf>,
         dest: PathBuf,

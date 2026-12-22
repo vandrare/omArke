@@ -1080,7 +1080,10 @@ impl OpCenter {
     }
 
     /// Takes the job's retry operation (once: the retry runs as a new job).
-    pub(crate) fn take_retry(cx: &mut App, id: u64) -> Option<crate::shell::FileOp> {
+    pub(crate) fn take_retry(
+        cx: &mut App,
+        id: u64,
+    ) -> Option<(crate::shell::FileOp, Vec<arke_core::wildcard::Wildcard>)> {
         if !cx.has_global::<Self>() {
             return None;
         }
@@ -1089,7 +1092,7 @@ impl OpCenter {
                 .jobs
                 .iter_mut()
                 .find(|job| job.id == id)
-                .and_then(|job| job.retry.take())
+                .and_then(|job| Some((job.retry.take()?, job.progress.exclusions().to_vec())))
         })
     }
 

@@ -329,6 +329,7 @@ impl Explorer {
             &apps,
             net_search,
             new_list.as_ref(),
+            &SettingsStore::global(cx).read(cx).settings.folder_pairs,
         );
         #[cfg(target_os = "linux")]
         {
@@ -709,6 +710,7 @@ impl Explorer {
         apps: &[OpenWithApp],
         net_search: Option<bool>,
         new_list: Option<&NewList>,
+        pairs: &[crate::settings::FolderPair],
     ) -> Vec<MenuEntry> {
         use MenuCommand as C;
         if targets.is_empty() {
@@ -742,6 +744,30 @@ impl Explorer {
                 if self.current_path().is_some() {
                     let mut children =
                         vec![item("Compare folders…".to_owned(), None, C::ComparePaths)];
+                    if self.pane.comparing && self.pane.peer.is_some() {
+                        children.push(item(
+                            "Preview two-way sync…".to_owned(),
+                            None,
+                            C::TwoWaySync,
+                        ));
+                    }
+                    if self.pane.peer.is_some() {
+                        children.push(item(
+                            "Save or edit folder pair…".to_owned(),
+                            None,
+                            C::EditPair,
+                        ));
+                    }
+                    if !pairs.is_empty() {
+                        children.push(MenuEntry::Separator);
+                        for (ix, pair) in pairs.iter().enumerate() {
+                            children.push(item(
+                                format!("Open pair · {}", pair.name),
+                                None,
+                                C::OpenPair(ix),
+                            ));
+                        }
+                    }
                     if self.pane.pair_toggles {
                         children.extend(self.dual_toggle_items());
                     }

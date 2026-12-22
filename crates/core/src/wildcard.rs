@@ -4,6 +4,15 @@
 //! A pattern is compiled once per query into a token list, so matching a name allocates
 //! nothing. `*.*` matches every name (as in File Explorer, even names without a dot).
 
+/// Sync skips matching names before entering a directory, at any depth.
+pub fn excluded(rules: &[Wildcard], path: &std::path::Path) -> bool {
+    !rules.is_empty()
+        && path.file_name().is_some_and(|name| {
+            let name = name.to_string_lossy();
+            rules.iter().any(|rule| rule.is_match(&name))
+        })
+}
+
 /// Whether the text has a wildcard character.
 pub fn has_wildcard(text: &str) -> bool {
     text.contains(['*', '?'])

@@ -739,6 +739,8 @@ pub struct RecycleIds {
 /// Written by the background thread, read by the UI thread.
 #[derive(Default)]
 pub struct OpProgress {
+    /// Set once before a filtered copy starts. The preview, merge scan and worker use the same rules.
+    pub sync_rules: std::sync::OnceLock<Vec<arke_core::wildcard::Wildcard>>,
     /// Cancel requested; stops before the next item starts.
     pub cancel: std::sync::atomic::AtomicBool,
     /// Items completed.
@@ -786,6 +788,11 @@ pub struct OpProgress {
 }
 
 impl OpProgress {
+    /// Filename exclusions for this copy only.
+    pub fn exclusions(&self) -> &[arke_core::wildcard::Wildcard] {
+        self.sync_rules.get().map_or(&[], Vec::as_slice)
+    }
+
     /// When the operation was cancelled through [`Self::request_cancel`], if it was.
     pub fn cancelled_at(&self) -> Option<std::time::Instant> {
         self.cancelled_at.get().copied()

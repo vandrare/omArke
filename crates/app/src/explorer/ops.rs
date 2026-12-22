@@ -83,7 +83,9 @@ pub(crate) struct UndoHistory {
     next_id: u64,
 }
 
+type Rules = Vec<arke_core::wildcard::Wildcard>;
 pub(crate) struct UndoEntry {
+    rules: Rules,
     /// Lets an "Undo" button (notice, progress center) undo exactly this operation, even after
     /// newer ones were recorded.
     pub(crate) id: u64,
@@ -108,6 +110,17 @@ impl UndoHistory {
         redo: Option<FileOp>,
         fresh: bool,
     ) -> u64 {
+        Self::push_with_rules(cx, verb, undo, redo, fresh, Vec::new())
+    }
+
+    fn push_with_rules(
+        cx: &mut App,
+        verb: &'static str,
+        undo: Undo,
+        redo: Option<FileOp>,
+        fresh: bool,
+        rules: Rules,
+    ) -> u64 {
         if fresh {
             RedoStack::clear(cx);
         }
@@ -115,6 +128,7 @@ impl UndoHistory {
         history.next_id += 1;
         let id = history.next_id;
         history.entries.push(UndoEntry {
+            rules,
             id,
             verb,
             undo,
@@ -180,6 +194,7 @@ pub(crate) struct RedoStack {
 }
 
 pub(crate) struct RedoEntry {
+    rules: Rules,
     pub(crate) id: u64,
     /// Original operation (locale key, `op.*`).
     pub(crate) verb: &'static str,
@@ -189,11 +204,16 @@ pub(crate) struct RedoEntry {
 impl Global for RedoStack {}
 
 impl RedoStack {
-    fn push(cx: &mut App, verb: &'static str, op: FileOp) -> u64 {
+    fn push(cx: &mut App, verb: &'static str, op: FileOp, rules: Rules) -> u64 {
         let stack = cx.default_global::<Self>();
         stack.next_id += 1;
         let id = stack.next_id;
-        stack.entries.push(RedoEntry { id, verb, op });
+        stack.entries.push(RedoEntry {
+            id,
+            verb,
+            op,
+            rules,
+        });
         if stack.entries.len() > UNDO_MAX {
             stack.entries.remove(0);
         }
@@ -312,6 +332,8 @@ pub(crate) fn commit_problem(text: &str) -> Option<NameError> {
     reason = "independent switches for what follows an operation, each read on its own"
 )]
 pub(crate) struct OpFollowUp {
+    // Snapshot at approval, independent of later edits to a saved pair.
+    rules: Rules,
     /// Only apply the actions below if the current folder is still this one.
     dest: Option<PathBuf>,
     /// Names to select (pasted items, the new name after rename).
@@ -1289,11 +1311,17 @@ fn verify_copies(
             failed.push(t!("verify.reason_missing", name = name).into_owned());
             continue;
         };
-        let found = arke_core::verify::compare(&source, &copy, &progress.cancel, &mut |n| {
-            progress.work_done.fetch_add(n, Ordering::Relaxed);
-            // Between two blocks read: a paused job waits here.
-            progress.wait_if_paused();
-        });
+        let found = arke_core::verify::compare_filtered(
+            &source,
+            &copy,
+            &progress.cancel,
+            progress.exclusions(),
+            &mut |n| {
+                progress.work_done.fetch_add(n, Ordering::Relaxed);
+                // Between two blocks read: a paused job waits here.
+                progress.wait_if_paused();
+            },
+        );
         for mismatch in found {
             let name = mismatch.path.display().to_string();
             failed.push(
@@ -1820,7 +1848,15 @@ impl Explorer {
         is_move: bool,
         cx: &mut Context<Self>,
     ) {
-        self.run_transfer_with(sources, dest, is_move, Writable::default(), cx);
+        self.run_transfer_with(
+            sources,
+            dest,
+            is_move,
+            Writable::default(),
+            Vec::new(),
+            None,
+            cx,
+        );
     }
 
     /// Copies files another program dropped; those in `writable` stay writable (#482).
@@ -1831,7 +1867,43 @@ impl Explorer {
         writable: Writable,
         cx: &mut Context<Self>,
     ) {
-        self.run_transfer_with(sources, dest, false, writable, cx);
+        self.run_transfer_with(sources, dest, false, writable, Vec::new(), None, cx);
+    }
+
+    pub(crate) fn sync_filtered(
+        &mut self,
+        sources: Vec<PathBuf>,
+        dest: PathBuf,
+        rules: Vec<arke_core::wildcard::Wildcard>,
+        cx: &mut Context<Self>,
+    ) {
+        if rules.is_empty() {
+            self.transfer_paths(sources, dest, false, cx);
+        } else {
+            self.run_transfer_with(sources, dest, false, Writable::default(), rules, None, cx);
+        }
+    }
+
+    /// Only one folder batch from a two-way review runs at a time. A cancellation
+    /// or error stops the rest instead of opening more conflict dialogs.
+    pub(crate) fn sync_batch(
+        &mut self,
+        sources: Vec<PathBuf>,
+        dest: PathBuf,
+        rules: Rules,
+        cx: &mut Context<Self>,
+    ) -> flume::Receiver<bool> {
+        let (tx, rx) = flume::bounded(1);
+        self.run_transfer_with(
+            sources,
+            dest,
+            false,
+            Writable::default(),
+            rules,
+            Some(tx),
+            cx,
+        );
+        rx
     }
 
     fn run_transfer_with(
@@ -1840,6 +1912,8 @@ impl Explorer {
         dest: PathBuf,
         is_move: bool,
         writable: Writable,
+        rules: Rules,
+        completion: Option<flume::Sender<bool>>,
         cx: &mut Context<Self>,
     ) {
         let touched = Some(dest.clone());
@@ -1858,9 +1932,20 @@ impl Explorer {
         let tx = self.events_tx.clone();
         self.running.start();
         let (job, progress) = self.track_op(op.verb(), op.subject(), true, cx);
+        let filtered = !rules.is_empty();
+        let mut env = env;
+        if filtered || completion.is_some() {
+            // External tools cannot enforce the approved exclusions.
+            env.external_copy = None;
+            progress
+                .sync_rules
+                .set(rules.clone())
+                .expect("fresh transfer");
+        }
         spawn_thread("transfer", move || {
             let verb = op.verb();
             let (result, undo, handed_off, landed, lossy) = env.run(&op, &progress);
+            let done = matches!(result, Ok(OpOutcome::Done));
             if !writable.is_empty()
                 && matches!(result, Ok(OpOutcome::Done))
                 && let (Some(names), Some((dest, _))) = (&landed, &arrive)
@@ -1879,6 +1964,7 @@ impl Explorer {
                     follow: Box::new(OpFollowUp {
                         undo,
                         job,
+                        rules,
                         op: Some(Box::new(op)),
                         handed_off,
                         touched,
@@ -1888,6 +1974,9 @@ impl Explorer {
                     }),
                 },
             );
+            if let Some(tx) = completion {
+                let _ = tx.send(done);
+            }
         });
         cx.notify();
     }
@@ -2844,6 +2933,7 @@ impl Explorer {
             dest,
             select,
             redone: Some(entry.verb),
+            rules: entry.rules,
             ..OpFollowUp::default()
         };
         self.run_op(entry.op, follow, cx);
@@ -2868,6 +2958,7 @@ impl Explorer {
         let follow = OpFollowUp {
             dest: entry.undo.target_dir().map(Path::to_path_buf),
             select,
+            rules: entry.rules.clone(),
             redo: entry.redo.clone().map(|op| Box::new((entry.verb, op))),
             ..OpFollowUp::default()
         };
@@ -2953,7 +3044,7 @@ impl Explorer {
                 this.running.finish();
                 crate::op_center::OpCenter::finish(cx, job, VERB, &result);
                 if let Err(err) = &result {
-                    this.show_op_failure(VERB, err, None, Some(job), cx);
+                    this.show_op_failure(VERB, err, None, Some(job), &[], cx);
                 }
                 cx.notify();
             });
@@ -2975,6 +3066,7 @@ impl Explorer {
         error: &ShellError,
         op: Option<&FileOp>,
         job: Option<u64>,
+        rules: &[arke_core::wildcard::Wildcard],
         cx: &mut Context<Self>,
     ) {
         // Nothing new to show: don't jump to the cursor later, when something else changes.
@@ -2997,6 +3089,7 @@ impl Explorer {
             crate::op_center::OpCenter::set_failures(cx, job, list);
         }
         let elevate = op
+            .filter(|_| rules.is_empty())
             .and_then(|op| super::elevate::elevation_of(op, error))
             .filter(|op| self.services.shell.can_elevate(&op_paths(op)));
         let rest;
@@ -3053,7 +3146,13 @@ impl Explorer {
         let text = t!("ops.failed", op = t!(verb), error = summary).into_owned();
         self.error_failures = list.map(|list| (text.clone(), list));
         self.error = Some(text);
-        self.error_action = retry.map(|op| super::ErrorAction::RetryOp(Box::new(op)));
+        self.error_action = retry.map(|op| {
+            if rules.is_empty() {
+                super::ErrorAction::RetryOp(Box::new(op))
+            } else {
+                super::ErrorAction::RetryFiltered(Box::new((op, rules.to_vec())))
+            }
+        });
         // The toast takes the keyboard if the list has it (`ErrorKeys`, #795).
         self.error_keys.take();
     }
@@ -3061,10 +3160,23 @@ impl Explorer {
     /// Runs a failed operation again on the items that failed (the error toast's and the
     /// operation center's Retry). Permanent deletes were confirmed the first time.
     pub(crate) fn retry_op(&mut self, op: FileOp, cx: &mut Context<Self>) {
+        self.retry_with_rules(op, Vec::new(), cx)
+    }
+    pub(crate) fn retry_with_rules(&mut self, op: FileOp, rules: Rules, cx: &mut Context<Self>) {
         self.error = None;
         self.error_action = None;
         match op {
-            FileOp::Copy { sources, dest } => return self.run_transfer(sources, dest, false, cx),
+            FileOp::Copy { sources, dest } => {
+                return self.run_transfer_with(
+                    sources,
+                    dest,
+                    false,
+                    Writable::default(),
+                    rules,
+                    None,
+                    cx,
+                );
+            }
             FileOp::Move { sources, dest } => return self.run_transfer(sources, dest, true, cx),
             _ => {}
         }
@@ -3221,11 +3333,18 @@ impl Explorer {
     }
 
     pub(crate) fn run_op(&mut self, op: FileOp, follow: OpFollowUp, cx: &mut Context<Self>) {
-        let env = self.job_env(false, cx);
+        let mut env = self.job_env(!follow.rules.is_empty(), cx);
         let tx = self.events_tx.clone();
         self.running.start();
         self.notice.text = None;
         let (job, progress) = self.track_op(op.verb(), op.subject(), op.listed(), cx);
+        if !follow.rules.is_empty() {
+            env.external_copy = None;
+            progress
+                .sync_rules
+                .set(follow.rules.clone())
+                .expect("fresh redo");
+        }
         spawn_thread("file-op", move || {
             let (result, undo, _, _, lossy) = env.run(&op, &progress);
             // A new file of a type: given its start before it shows to be renamed (#735).
@@ -3354,17 +3473,23 @@ impl Explorer {
             .as_ref()
             .zip(follow.undo.as_ref())
             .and_then(|(op, undo)| crate::shell::redo_of(op, undo));
-        let undo_id = follow
-            .undo
-            .clone()
-            .map(|undo| UndoHistory::push(cx, verb, undo, redo, follow.redone.is_none()));
+        let undo_id = follow.undo.clone().map(|undo| {
+            UndoHistory::push_with_rules(
+                cx,
+                verb,
+                undo,
+                redo,
+                follow.redone.is_none(),
+                follow.rules.clone(),
+            )
+        });
         if let (Some(job), Some(undo)) = (follow.job, undo_id) {
             crate::op_center::OpCenter::set_undo(cx, job, undo);
         }
         // Undone completely: Ctrl+Y can redo it.
         if let (Some(redo), Ok(OpOutcome::Done)) = (follow.redo.clone(), &result) {
             let (original, op) = *redo;
-            let redo_id = RedoStack::push(cx, original, op);
+            let redo_id = RedoStack::push(cx, original, op, follow.rules.clone());
             if let Some(job) = follow.job {
                 crate::op_center::OpCenter::set_redo(cx, job, redo_id);
             }
@@ -3458,7 +3583,7 @@ impl Explorer {
                     self.scroll_to_cursor = None;
                 } else {
                     let rest = ShellError::Items { failed: rest };
-                    self.show_op_failure(verb, &rest, failed_op, follow.job, cx);
+                    self.show_op_failure(verb, &rest, failed_op, follow.job, &follow.rules, cx);
                 }
             }
             // Properties the destination can't keep: kept back, and Arke asks about going on
@@ -3487,10 +3612,10 @@ impl Explorer {
                     self.scroll_to_cursor = None;
                 } else {
                     let rest = ShellError::Items { failed: rest };
-                    self.show_op_failure(verb, &rest, failed_op, follow.job, cx);
+                    self.show_op_failure(verb, &rest, failed_op, follow.job, &follow.rules, cx);
                 }
             }
-            Err(e) => self.show_op_failure(verb, &e, failed_op, follow.job, cx),
+            Err(e) => self.show_op_failure(verb, &e, failed_op, follow.job, &follow.rules, cx),
             Ok(OpOutcome::Cancelled) => {
                 self.scroll_to_cursor = None;
                 self.notice.text = Some(t!("ops.cancelled", op = t!(verb)).into_owned());
@@ -3777,6 +3902,7 @@ mod tests {
     fn undo_without_trash_restores_only_refused_copies_before_newer_work() {
         let mut history = UndoHistory::default();
         let entry = |id| UndoEntry {
+            rules: Vec::new(),
             id,
             verb: "op.copy",
             undo: Undo::Remove(vec!["done".into(), "kept".into()]),
@@ -4168,4 +4294,31 @@ mod tests {
             "only failures for properties run again"
         );
     }
+}
+
+#[cfg(test)]
+#[gpui::test]
+fn filtered_replay_preserves_rules_on_job_retry_and_history(cx: &mut gpui::TestAppContext) {
+    use crate::op_center::OpCenter;
+    cx.update(|cx| {
+        let rules = vec![arke_core::wildcard::Wildcard::new("*.tmp")];
+        let op = FileOp::Copy {
+            sources: vec!["/from/docs".into()],
+            dest: "/to".into(),
+        };
+        let (job, progress) = OpCenter::begin(cx, "op.copy", None);
+        progress.sync_rules.set(rules.clone()).unwrap();
+        OpCenter::set_retry(cx, job, op.clone());
+        let (retry, snapshot) = OpCenter::take_retry(cx, job).unwrap();
+        assert_eq!(retry, op);
+        assert_eq!(snapshot, rules);
+        assert!(OpCenter::take_retry(cx, job).is_none());
+        let undo = Undo::Remove(vec!["/to/docs".into()]);
+        let id = UndoHistory::push_with_rules(cx, "op.copy", undo, Some(retry), true, snapshot);
+        let entry = UndoHistory::take(cx, id).unwrap();
+        let id = RedoStack::push(cx, entry.verb, entry.redo.unwrap(), entry.rules);
+        let redo = RedoStack::take(cx, id).unwrap();
+        assert_eq!(redo.rules, rules);
+        assert_eq!(redo.op, op);
+    });
 }

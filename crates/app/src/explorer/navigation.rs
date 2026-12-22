@@ -314,6 +314,10 @@ impl Explorer {
         let shown = self.error.take();
         match action {
             ErrorAction::Retry(path) => self.retry(path, cx),
+            ErrorAction::RetryFiltered(replay) => {
+                let (op, rules) = *replay;
+                self.retry_with_rules(op, rules, cx)
+            }
             ErrorAction::RetryOp(op) => self.retry_op(*op, cx),
             ErrorAction::OpenDefault(path) => self.open_file(path, cx),
             ErrorAction::Login(path) => {

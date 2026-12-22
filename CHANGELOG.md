@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.22 (2026-12-22)
+
+### Features
+
+- Save folder pairs, preview two-way sync and preserve exclusions on Retry and Redo
+
 ## 0.13.21 (2026-12-22)
 
 ### Features
