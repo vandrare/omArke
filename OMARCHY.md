@@ -126,3 +126,20 @@ Install `gnome-disk-utility` for the USB formatting actions. Right-click a mount
 - **Format Drive…** opens GNOME Disks with the physical USB drive selected. Check the device and capacity, then choose **Format Disk…** in its drive menu. Formatting the drive removes all partitions. Create a partition in the resulting free space to use the full capacity.
 
 For an unpartitioned USB device the menu shows only the drive action. omArke rechecks the device identity before opening Disks and never performs a format itself.
+
+## Optional omArke top-bar plugin
+
+The native plugin requires Omarchy Shell, Hyprland, Python 3 and GIO. It uses the per-user omArke installation. To install it on a new desktop from the repository root, run the following commands.
+
+```sh
+omarchy plugin validate "$PWD/packaging/linux/vandrare.omarke"
+mkdir -p "$HOME/.config/omarchy/plugins/vandrare.omarke"
+cp -a packaging/linux/vandrare.omarke/. "$HOME/.config/omarchy/plugins/vandrare.omarke/"
+omarchy bar put vandrare.omarke --section right
+```
+
+Left-click to launch, focus or hide omArke. A hidden window waits on a special workspace until you click again. Middle-click opens a new window. Right-click opens a scrollable list of places, favorites, recent folders, tagged paths and mounted drives or shares. The panel reads local settings and the mount table on demand. Each group shows up to ten paths. The Trash count comes from GIO when available. Empty Trash requires a separate confirmation and permanently removes trashed items across drives.
+
+The plugin receives aggregate operation status and percentage over a local socket in the user runtime directory. No filenames travel over the socket. Transfers that finish in less than a progress update may not show a badge.
+
+To restore the simple launcher, first bring back any hidden window. Replace the vandrare.omarke entry in the bar layout with the previous command entry from your shell.json backup. Leave other widgets and settings unchanged.

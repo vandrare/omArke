@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.25 (2026-12-22)
+
+### Features
+
+- Add native Omarchy top-bar plugin with folder shortcuts, Trash controls and live transfer progress
+
 ## 0.13.24 (2026-12-22)
 
 ### Features

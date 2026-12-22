@@ -1,0 +1,22 @@
+{
+  "tip": "omArke · Toggle window · Middle-click for a new window · Right-click for places",
+  "places": "Places",
+  "favorites": "Favorites",
+  "recent": "Recent folders",
+  "drives": "Mounted drives",
+  "network": "Network shares",
+  "trash": "Trash",
+  "home": "Home",
+  "root": "File System",
+  "new": "New window",
+  "error": "Unable to load folders",
+  "busy": "Transfer in progress",
+  "paused": "Paused · %1%",
+  "progress": "Transferring · %1%",
+  "trashCount": "Trash · %1",
+  "empty": "Empty Trash…",
+  "confirm": "Permanently delete everything in Trash on all drives?",
+  "failed": "Could not empty Trash",
+  "cancel": "Cancel",
+  "delete": "Empty Trash"
+}

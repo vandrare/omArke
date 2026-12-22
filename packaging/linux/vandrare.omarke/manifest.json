@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "vandrare.omarke",
+  "name": "omArke",
+  "version": "0.1.0",
+  "author": "vandrare",
+  "description": "Open omArke and jump to favorite, recent and tagged folders or mounted drives.",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "omArke",
+    "description": "Quick access to omArke folders",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "keepLoaded": true
+}

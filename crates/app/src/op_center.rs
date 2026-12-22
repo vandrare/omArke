@@ -667,8 +667,13 @@ pub(crate) fn duration_text(d: Duration) -> String {
     }
 }
 
+#[cfg(target_os = "linux")]
+mod bar;
+
 #[derive(Default)]
 pub(crate) struct OpCenter {
+    #[cfg(target_os = "linux")]
+    bar: bar::Reporter,
     /// Newest last
     jobs: Vec<Job>,
     next_id: u64,
@@ -792,6 +797,8 @@ impl OpCenter {
             return;
         };
         let changed = cx.update_global::<Self, _>(|center, _| {
+            #[cfg(target_os = "linux")]
+            center.bar.report(wanted);
             std::mem::replace(&mut center.taskbar, wanted) != wanted
         });
         if !changed {
