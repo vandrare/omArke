@@ -924,7 +924,11 @@ impl Explorer {
         if self.pane.peer.is_some() {
             entries.push(MenuEntry::Separator);
             entries.push(item(
-                t!("menu.copy_to_other_pane"),
+                if self.pane.comparing {
+                    "Preview sync…".into()
+                } else {
+                    t!("menu.copy_to_other_pane")
+                },
                 Some("Alt+C"),
                 C::CopyToPeer,
             ));

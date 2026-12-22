@@ -23,6 +23,14 @@ Select two folders, right-click and choose **Compare folders**. For folders in d
 
 Comparison checks the current level only. It matches names exactly on Linux and marks one-sided items, newer or older versions, and size or type differences. Matching subfolder names tell you nothing about their contents. **SHA-256** reads matching, equal-size files to verify their contents. This can take time on network shares. **Select** highlights differences in both panes. Comparison never copies, overwrites or deletes files.
 
+## Sync selected items
+
+While comparing folders, select files or folders in the pane you want to copy **from**. Press **Alt+C** or right-click and choose **Preview sync…**. The preview shows the direction, destination, estimated size and free space when available. Uncheck anything you want to leave behind. Selected folders include their full contents, even though the comparison badges cover only the current level.
+
+Choose **Copy selected** to recheck the plan and start a one-way copy. If the selection changed on disk, open a fresh preview. Resolve conflicting names in the normal copy dialog. Files found only in the destination stay in place. Use the file operations panel for progress, pause, cancel and retry on eligible failures. Press **Esc** to dismiss the preview without copying.
+
+Selected folders include hidden files. A selection containing symbolic links, special files, nested mounts or incompatible destination types is blocked. Select supported items separately. Outside comparison mode, **Alt+C** keeps its usual copy behavior.
+
 ## Get started
 
 This is a development build for Arch Linux. Start with the [build and installation guide](OMARCHY.md). Installing omArke leaves your existing file manager as the default until you change it in Settings.

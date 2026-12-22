@@ -276,6 +276,9 @@ impl Workspace {
                 self.show_folder_menu(path, *position, cx);
             }
             ExplorerEvent::ComparePaths(paths) => self.choose_comparison(paths, window, cx),
+            ExplorerEvent::PreviewSync { sources, dest } => {
+                self.preview_sync(source.clone(), sources.clone(), dest.clone(), window, cx);
+            }
             ExplorerEvent::VerifyComparison => self.verify_comparison(tab_ix, cx),
             ExplorerEvent::ToggleCompare => self.toggle_compare(tab_ix, cx),
             ExplorerEvent::SelectDifferences => self.select_differences(tab_ix, cx),

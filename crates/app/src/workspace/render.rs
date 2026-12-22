@@ -361,6 +361,7 @@ impl Render for Workspace {
             .size_full()
             .child(content)
             .children(self.render_properties(window, cx))
+            .children(self.render_sync_preview(window, cx))
     }
 }
 

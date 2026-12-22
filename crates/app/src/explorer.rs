@@ -741,6 +741,10 @@ pub(crate) enum ExplorerEvent {
     ToggleCompare,
     ComparePaths(Vec<PathBuf>),
     VerifyComparison,
+    PreviewSync {
+        sources: Vec<PathBuf>,
+        dest: PathBuf,
+    },
     /// Dual pane: select what the comparison marked, in both panes.
     SelectDifferences,
     /// F2 with nothing to rename in the list while a drive or network place is open: the

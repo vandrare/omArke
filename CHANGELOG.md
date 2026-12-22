@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.21 (2026-12-22)
+
+### Features
+
+- Preview and selectively copy files between compared folders
+
 ## 0.13.20 (2026-12-22)
 
 ### Features

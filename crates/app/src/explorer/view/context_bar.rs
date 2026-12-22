@@ -640,7 +640,11 @@ impl Explorer {
             .map_or(px(0.), |peer| {
                 let name = peer_name(peer);
                 [
-                    t!("sel.copy_to", name = name),
+                    if self.pane.comparing {
+                        "Preview sync…".into()
+                    } else {
+                        t!("sel.copy_to", name = name)
+                    },
                     t!("sel.move_to", name = name),
                 ]
                 .iter()
@@ -853,8 +857,16 @@ impl Explorer {
                 .when(copy, |d| {
                     d.child(peer_button(
                         "sel-copy-peer",
-                        Icon::Copy,
-                        t!("sel.copy_to", name = name),
+                        if self.pane.comparing {
+                            Icon::Compare
+                        } else {
+                            Icon::Copy
+                        },
+                        if self.pane.comparing {
+                            "Preview sync…".into()
+                        } else {
+                            t!("sel.copy_to", name = name)
+                        },
                         "Alt+C",
                         labels,
                         cx.listener(|this, _: &ClickEvent, _, cx| {

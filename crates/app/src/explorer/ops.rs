@@ -1805,6 +1805,10 @@ impl Explorer {
             cx.notify();
             return;
         }
+        if self.pane.comparing && !is_move && !sources.is_empty() {
+            cx.emit(super::ExplorerEvent::PreviewSync { sources, dest });
+            return;
+        }
         self.transfer_paths(sources, dest, is_move, cx);
     }
 

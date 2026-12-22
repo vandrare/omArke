@@ -58,6 +58,7 @@ mod shelf_view;
 mod sidebar;
 mod sidebar_edge;
 pub(crate) mod sidebar_keys;
+mod sync_preview;
 mod tab_rename;
 mod tabdrag;
 mod tabghost;
@@ -140,6 +141,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     settings_panel::bind_keys(cx);
     #[cfg(windows)]
     uninstall_page::bind_keys(cx);
+    sync_preview::bind_keys(cx);
     crate::net_dialog::bind_keys(cx);
     crate::archive_password::bind_keys(cx);
     crate::recycle_bin::bind_keys(cx);
@@ -394,6 +396,7 @@ const MENU_KEYS: &[&str] = &[
 
 pub(crate) struct Workspace {
     properties_dialog: Option<properties_dialog::PropertiesDialog>,
+    sync_preview: Option<sync_preview::Preview>,
     services: Services,
     tabs: Vec<Tab>,
     pub(crate) active: usize,
@@ -591,6 +594,10 @@ impl Workspace {
         let focus_lost = cx.on_focus_lost(window, |this: &mut Self, window, cx| {
             // A transient control (for example Stop counting) can disappear
             // while focused. Keep subsequent shortcuts in the open modal.
+            if let Some(dialog) = &this.sync_preview {
+                window.focus(&dialog.focus, cx);
+                return;
+            }
             if let Some(dialog) = &this.properties_dialog {
                 window.focus(&dialog.view.read(cx).focus_handle(cx), cx);
                 return;
@@ -675,6 +682,7 @@ impl Workspace {
             menu_return: None,
             split_cue: (None, crate::motion::Cue::default()),
             properties_dialog: None,
+            sync_preview: None,
             dropdown_window: Rc::default(),
             tab_flash: None,
             opener_run: None,
