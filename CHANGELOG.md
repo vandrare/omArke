@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.23 (2026-12-22)
+
+### Features
+
+- Find duplicate files by content and review extra copies before moving them to Trash
+
 ## 0.13.22 (2026-12-22)
 
 ### Features

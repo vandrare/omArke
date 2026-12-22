@@ -279,6 +279,9 @@ impl Workspace {
             ExplorerEvent::PreviewSync { sources, dest } => {
                 self.preview_sync(source.clone(), sources.clone(), dest.clone(), window, cx);
             }
+            ExplorerEvent::FindDuplicates(roots) => {
+                self.find_duplicates(source.clone(), roots.clone(), window, cx)
+            }
             ExplorerEvent::TwoWaySync => self.start_two_way(tab_ix, window, cx),
             ExplorerEvent::EditPair => self.edit_pair(tab_ix, window, cx),
             ExplorerEvent::VerifyComparison => self.verify_comparison(tab_ix, cx),

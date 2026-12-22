@@ -744,6 +744,15 @@ impl Explorer {
                 if self.current_path().is_some() {
                     let mut children =
                         vec![item("Compare folders…".to_owned(), None, C::ComparePaths)];
+                    if cfg!(target_os = "linux")
+                        && self.current_path().is_some_and(|p| p.is_absolute())
+                    {
+                        children.push(item(
+                            "Find duplicate files…".to_owned(),
+                            None,
+                            C::FindDuplicates,
+                        ));
+                    }
                     if self.pane.comparing && self.pane.peer.is_some() {
                         children.push(item(
                             "Preview two-way sync…".to_owned(),
@@ -972,6 +981,14 @@ impl Explorer {
                 C::OpenInNewWindow,
             ));
             entries.push(item(t!("menu.open_in_split"), None, C::OpenInSplit));
+        }
+        if cfg!(target_os = "linux") && targets.iter().all(|(path, dir)| *dir && path.is_absolute())
+        {
+            entries.push(item(
+                "Find duplicate files…".to_owned(),
+                None,
+                C::FindDuplicates,
+            ));
         }
         if targets.len() <= 2 && targets.iter().all(|(_, dir)| *dir) {
             let label = if single {

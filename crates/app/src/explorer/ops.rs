@@ -528,6 +528,7 @@ impl Announce {
 /// What a job's background thread needs, read on the UI thread when the job starts.
 #[derive(Clone)]
 pub(crate) struct JobEnv {
+    duplicates: Option<crate::workspace::duplicates::Cleanup>,
     shell: Arc<dyn crate::shell::Shell>,
     /// Reads the destination of a copy or move for the names taken there.
     fs: Arc<dyn arke_core::Fs>,
@@ -754,6 +755,17 @@ impl JobEnv {
         } else {
             None
         };
+        // Check both the retained copy and each candidate after waiting for the drive.
+        if let Some(plan) = &self.duplicates {
+            if let Err(error) = plan.validate(&progress.cancel) {
+                let result = if progress.cancel.load(std::sync::atomic::Ordering::Relaxed) {
+                    Ok(OpOutcome::Cancelled)
+                } else {
+                    Err(error.into())
+                };
+                return (result, None, false, None, None);
+            }
+        }
         if !matches!(op, FileOp::Copy { .. } | FileOp::Move { .. }) {
             let (result, undo) = self.shell.file_op_tracked(op, self.owner, progress);
             return (result, undo, false, None, None);
@@ -1365,6 +1377,7 @@ impl Explorer {
     fn job_env(&self, transfer: bool, cx: &mut App) -> JobEnv {
         let settings = &crate::settings::SettingsStore::global(cx).read(cx).settings;
         JobEnv {
+            duplicates: None,
             shell: Arc::clone(&self.services.shell),
             fs: Arc::clone(&self.services.fs),
             asks: self.events_tx.clone(),
@@ -3333,7 +3346,44 @@ impl Explorer {
     }
 
     pub(crate) fn run_op(&mut self, op: FileOp, follow: OpFollowUp, cx: &mut Context<Self>) {
+        self.run_checked_op(op, follow, None, cx);
+    }
+
+    pub(crate) fn trash_duplicates(
+        &mut self,
+        plan: crate::workspace::duplicates::Cleanup,
+        cx: &mut Context<Self>,
+    ) {
+        let paths = plan.paths();
+        if paths.is_empty() {
+            return;
+        }
+        let follow = OpFollowUp {
+            dest: self.current_path().map(PathBuf::from),
+            announce: Some(Announce::Recycled(paths.len())),
+            ..Default::default()
+        };
+        self.run_checked_op(
+            FileOp::Delete {
+                paths,
+                recycle: true,
+            },
+            follow,
+            Some(plan),
+            cx,
+        );
+    }
+
+    fn run_checked_op(
+        &mut self,
+        op: FileOp,
+        follow: OpFollowUp,
+        duplicates: Option<crate::workspace::duplicates::Cleanup>,
+        cx: &mut Context<Self>,
+    ) {
         let mut env = self.job_env(!follow.rules.is_empty(), cx);
+        let trash_only = duplicates.is_some();
+        env.duplicates = duplicates;
         let tx = self.events_tx.clone();
         self.running.start();
         self.notice.text = None;
@@ -3362,7 +3412,9 @@ impl Explorer {
                     follow: Box::new(OpFollowUp {
                         undo,
                         job,
-                        op: Some(Box::new(op)),
+                        // A bare delete could offer permanent removal, Retry or Redo
+                        // without verifying that a keeper still exists. Preserve Undo only.
+                        op: (!trash_only).then(|| Box::new(op)),
                         lossy,
                         ..follow
                     }),

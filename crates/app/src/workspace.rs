@@ -31,6 +31,7 @@ mod arrange;
 mod console;
 mod dialogs;
 mod drag_watch;
+pub(crate) mod duplicates;
 mod edit_layout;
 mod events;
 mod follow_rename;
@@ -144,6 +145,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     uninstall_page::bind_keys(cx);
     sync_preview::bind_keys(cx);
     pairs::bind_keys(cx);
+    duplicates::bind_keys(cx);
     crate::net_dialog::bind_keys(cx);
     crate::archive_password::bind_keys(cx);
     crate::recycle_bin::bind_keys(cx);
@@ -400,6 +402,7 @@ pub(crate) struct Workspace {
     properties_dialog: Option<properties_dialog::PropertiesDialog>,
     sync_preview: Option<sync_preview::Preview>,
     two_way: Option<sync_preview::two_way::Review>,
+    duplicates: Option<duplicates::Finder>,
     pair_editor: Option<pairs::Editor>,
     services: Services,
     tabs: Vec<Tab>,
@@ -598,6 +601,10 @@ impl Workspace {
         let focus_lost = cx.on_focus_lost(window, |this: &mut Self, window, cx| {
             // A transient control (for example Stop counting) can disappear
             // while focused. Keep subsequent shortcuts in the open modal.
+            if let Some(dialog) = &this.duplicates {
+                window.focus(&dialog.focus, cx);
+                return;
+            }
             if let Some(dialog) = &this.two_way {
                 window.focus(&dialog.focus, cx);
                 return;
@@ -692,6 +699,7 @@ impl Workspace {
             properties_dialog: None,
             sync_preview: None,
             two_way: None,
+            duplicates: None,
             pair_editor: None,
             dropdown_window: Rc::default(),
             tab_flash: None,

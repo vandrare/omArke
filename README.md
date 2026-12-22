@@ -47,6 +47,14 @@ Files and folders found on only one side are selected for copying to the other s
 
 This is a manual operation with no deletion history. A missing file is treated as a candidate to copy back, even if you previously deleted it. Review those choices before confirming. Transfers run one destination folder at a time. An error or cancellation stops subsequent batches. Completed batches remain in the file operations panel for individual Undo. Retry applies to the failed batch. Preview again to finish any remaining folders.
 
+## Find duplicate files
+
+Right-click empty space in a folder and choose **Tools → Find duplicate files…**. To search across folders, select them together and right-click **Find duplicate files…**.
+
+omArke compares file sizes and SHA-256 hashes, so renamed copies can match. The scan skips empty files, symbolic links, files with multiple hard links, Trash and nested mounts. Turn on **Include hidden items** to scan hidden files and folders too.
+
+Nothing starts selected. Choose extra copies, keep at least one file in each group and click **Review selected** to check the paths. **Move to Trash** rechecks the selected copies and a retained copy before cleanup. Files without Trash support cannot be selected. Use **Ctrl+Z** to undo. The size shown counts extra copies. Moving them to Trash does not immediately free disk space.
+
 ## Get started
 
 This is a development build for Arch Linux. Start with the [build and installation guide](OMARCHY.md). Installing omArke leaves your existing file manager as the default until you change it in Settings.
