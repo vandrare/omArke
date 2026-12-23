@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "vandrare.omarke",
   "name": "omArke",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "vandrare",
   "description": "Open omArke and jump to favorite, recent and tagged folders or mounted drives.",
   "kinds": [

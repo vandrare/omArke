@@ -138,7 +138,11 @@ cp -a packaging/linux/vandrare.omarke/. "$HOME/.config/omarchy/plugins/vandrare.
 omarchy bar put vandrare.omarke --section right
 ```
 
-Left-click to launch, focus or hide omArke. A hidden window waits on a special workspace until you click again. Middle-click opens a new window. Right-click opens a scrollable list of places, favorites, recent folders, tagged paths and mounted drives or shares. The panel reads local settings and the mount table on demand. Each group shows up to ten paths. The Trash count comes from GIO when available. Empty Trash requires a separate confirmation and permanently removes trashed items across drives.
+Left-click to launch, focus or hide omArke. A hidden window waits on a special workspace until you click again. Middle-click or use **+** for a new window.
+
+Right-click for Places, Recent, Drives and Trash. The star and tag buttons reveal favorites and tagged folders when available. Click **Recent** to expand the five most recent paths to ten. A tilde represents your home directory. Click the disk summary at the bottom to open the file system.
+
+Drive bars show the proportion of space in use. Opening the popup requests free space from local disks and mounted shares separately from the folder list. An unavailable capacity shows a dash. The Trash count comes from GIO when available. Click **Trash** to browse it. The adjacent **…** opens a separate confirmation before permanently emptying Trash across drives.
 
 The plugin receives aggregate operation status and percentage over a local socket in the user runtime directory. No filenames travel over the socket. Transfers that finish in less than a progress update may not show a badge.
 

@@ -25,13 +25,82 @@ BarWidget {
   function helper(file) {
     return decodeURIComponent(String(Qt.resolvedUrl(file)).replace(/^file:\/\//, ""))
   }
+  property var capacities: ({})
+  property string page: "places"
+  property bool moreRecent: false
+  property int restingHeight: 0
+  function holdHeight() {
+    if (!restingHeight) restingHeight = popup.contentHeight
+  }
+  function togglePage(name) {
+    holdHeight()
+    page = page === name ? "places" : name
+  }
+  readonly property var icons: ({
+    home: "", downloads: "", documents: "", pictures: "", videos: "",
+    music: "", desktop: "", recent: "", drive: "󰋊", network: "",
+    favorites: "", tag: "", trash: ""
+  })
+  readonly property var visibleRows: {
+    let out = [], extra = [], section = "", n = 0
+    for (let item of places) {
+      if (item.section !== undefined) section = item.section
+      const group = section === "" ? "tags" : section === "favorites" ? "favorites" : "places"
+      if (group !== "places") {
+        if (group === page) extra.push(item)
+        continue
+      }
+      if (item.icon === "recent" && ++n > 5 && !moreRecent) continue
+      out.push(item)
+    }
+    return extra.concat(out)
+  }
+  function sizeText(value) {
+    const units = ["B", "KB", "MB", "GB", "TB", "PB"]
+    let n = value, index = 0
+    while (n >= 1024 && index < units.length - 1) { n /= 1024; index++ }
+    return Commons.I18n.formatNumber(n, index ? 1 : 0) + " " + units[index]
+  }
   function close() { popupOpen = false }
+  function openPath(path) {
+    close()
+    Quickshell.execDetached([root.app, path])
+  }
+  onPageChanged: scroll.contentY = 0
+  onPopupOpenChanged: {
+    if (!popupOpen) return
+    places = []
+    restingHeight = 0
+    page = "places"
+    moreRecent = false
+    scroll.contentY = 0
+    loadPlaces.running = true
+    countTrash.running = true
+    if (!usage.running) {
+      capacities = ({})
+      usage.running = true
+    }
+  }
+
+  Process {
+    id: usage
+    command: ["python3", root.helper("places.py"), "--capacity"]
+    stdout: SplitParser {
+      onRead: function(data) {
+        try {
+          const row = JSON.parse(data)
+          if (row.total > 0 && row.free >= 0 && row.free <= row.total)
+            root.capacities = Object.assign({}, root.capacities, { [row.path]: row })
+        } catch (e) { /* Keep unavailable drives navigable. */ }
+      }
+    }
+  }
 
   Commons.Translations { id: words; directory: Qt.resolvedUrl("i18n") }
 
   Process {
     id: loadPlaces
-    command: ["python3", decodeURIComponent(String(Qt.resolvedUrl("places.py")).replace(/^file:\/\//, ""))]
+    command: ["python3", root.helper("places.py")]
     stdout: StdioCollector {
       onStreamFinished: {
         try { root.places = JSON.parse(text) }
@@ -77,12 +146,95 @@ BarWidget {
     onPressed: function(b) {
       if (b === Qt.RightButton) {
         root.popupOpen = !root.popupOpen
-        if (root.popupOpen) { loadPlaces.running = true; countTrash.running = true }
       } else {
         root.close()
         if (b === Qt.MiddleButton) Quickshell.execDetached([root.app, "--new-window"])
         else Quickshell.execDetached(["python3", root.helper("toggle.py")])
       }
+    }
+  }
+
+  component Label: Text {
+    textFormat: Text.PlainText
+    font.family: Style.font.family
+    font.pixelSize: Style.font.bodySmall
+    color: Commons.Color.popups.text
+    verticalAlignment: Text.AlignVCenter
+    elide: Text.ElideMiddle
+    maximumLineCount: 1
+  }
+
+  component Action: Rectangle {
+    id: action
+    required property string glyph
+    required property string title
+    property bool selected: false
+    signal triggered()
+    width: Style.space(22)
+    height: width
+    radius: Style.space(4)
+    color: hit.containsMouse || selected ? Qt.alpha(Commons.Color.accent, 0.18) : "transparent"
+    Accessible.name: title
+    Accessible.role: Accessible.Button
+    Label {
+      anchors.centerIn: parent
+      color: action.selected ? Commons.Color.accent : Qt.alpha(Commons.Color.popups.text, 0.65)
+      text: action.glyph
+      font.pixelSize: Style.font.iconSmall
+    }
+    MouseArea {
+      id: hit
+      hoverEnabled: true
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      onClicked: action.triggered()
+    }
+  }
+
+  component Place: Rectangle {
+    id: place
+    required property string icon
+    required property string label
+    property string trailing: ""
+    signal picked()
+    width: parent.width
+    height: Style.space(24)
+    radius: Style.space(4)
+    color: pointer.containsMouse ? Qt.alpha(Commons.Color.accent, 0.14) : "transparent"
+    Label {
+      id: symbol
+      anchors.left: parent.left
+      anchors.leftMargin: Style.space(8)
+      height: parent.height
+      width: Style.space(14)
+      horizontalAlignment: Text.AlignHCenter
+      font.pixelSize: Style.font.iconSmall
+      color: Qt.alpha(Commons.Color.popups.text, 0.69)
+      text: place.icon
+    }
+    Label {
+      anchors.left: symbol.right
+      anchors.leftMargin: Style.space(8)
+      anchors.right: detail.left
+      anchors.rightMargin: Style.space(6)
+      height: parent.height
+      text: place.label
+    }
+    Label {
+      id: detail
+      anchors.right: parent.right
+      anchors.rightMargin: Style.space(8)
+      height: parent.height
+      font.pixelSize: Style.font.caption
+      color: Qt.alpha(Commons.Color.popups.text, 0.55)
+      text: place.trailing
+    }
+    MouseArea {
+      id: pointer
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: place.picked()
     }
   }
 
@@ -92,9 +244,10 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen && root.places.length > 0
-    contentWidth: popup.fittedContentWidth(Style.space(360))
-    contentHeight: popup.fittedContentHeight(Math.min(Style.space(480), Math.max(Style.space(48), column.implicitHeight)))
+    contentWidth: popup.fittedContentWidth(Style.space(300))
+    contentHeight: root.restingHeight || popup.fittedContentHeight(column.implicitHeight)
     Flickable {
+      id: scroll
       anchors.fill: parent
       contentWidth: width
       contentHeight: column.implicitHeight
@@ -103,52 +256,154 @@ BarWidget {
       Column {
         id: column
         width: parent.width
-        Text {
+        spacing: Style.space(6)
+        Item {
+          width: parent.width
+          height: Style.space(22)
+          Label {
+            id: brand
+            text: ""
+            font.pixelSize: Style.font.icon
+            color: Commons.Color.accent
+            height: parent.height
+          }
+          Label {
+            anchors.left: brand.right
+            anchors.leftMargin: Style.space(6)
+            height: parent.height
+            text: "omArke"
+            font.pixelSize: Style.font.subtitle
+          }
+          Row {
+            anchors.right: parent.right
+            Action {
+              visible: root.places.some(r => r.section === "favorites")
+              title: words.t("favorites")
+              glyph: root.icons.favorites
+              selected: root.page === "favorites"
+              onTriggered: root.togglePage("favorites")
+            }
+            Action {
+              visible: root.places.some(r => !!r.tag)
+              title: words.t("tags")
+              glyph: root.icons.tag
+              selected: root.page === "tags"
+              onTriggered: root.togglePage("tags")
+            }
+            Action {
+              glyph: "+"
+              title: words.t("new")
+              onTriggered: root.openPath("--new-window")
+            }
+          }
+        }
+        PanelSeparator { width: parent.width }
+        Label {
           width: parent.width
           visible: root.progress !== ""
-          textFormat: Text.PlainText
           text: root.statusText
           color: Commons.Color.accent
-          font.family: Style.font.family
-          font.pixelSize: Style.font.body
         }
         Repeater {
-          model: root.places
-          delegate: Rectangle {
+          model: root.visibleRows
+          delegate: Column {
             id: line
             required property var modelData
             readonly property bool heading: modelData.section !== undefined
+            readonly property bool expand: modelData.section === "recent" && root.places.filter(r => r.icon === "recent").length > 5
+            readonly property var usageData: modelData.drive ? root.capacities[modelData.path] : null
             width: column.width
-            height: Style.space(30)
-            radius: Style.space(5)
-            color: mouse.containsMouse ? Qt.alpha(Commons.Color.accent, 0.14) : "transparent"
-            Text {
-              anchors.fill: parent
-              anchors.leftMargin: Style.space(8)
-              anchors.rightMargin: Style.space(8)
-              verticalAlignment: Text.AlignVCenter
-              textFormat: Text.PlainText
-              text: line.modelData.key === "trash" && root.trashCount >= 0
-                ? words.t("trashCount").arg(Commons.I18n.formatNumber(root.trashCount))
-                : line.heading ? (line.modelData.tag || words.t(line.modelData.section)) : (line.modelData.key ? words.t(line.modelData.key) : line.modelData.name)
-              elide: Text.ElideMiddle
-              color: line.heading ? Commons.Color.accent : Commons.Color.popups.text
-              font.family: Style.font.family
-              font.pixelSize: Style.font.body
-              font.bold: line.heading
-            }
-            MouseArea {
-              id: mouse
-              anchors.fill: parent
-              enabled: !line.heading
-              hoverEnabled: true
-              cursorShape: Qt.PointingHandCursor
-              onClicked: {
-                root.close()
-                if (line.modelData.key === "empty") confirmTrash.running = true
-                else Quickshell.execDetached([root.app, line.modelData.path])
+            spacing: Style.space(2)
+            Item {
+              visible: line.heading
+              width: parent.width
+              height: sectionLabel.implicitHeight
+              PanelSectionHeader {
+                id: sectionLabel
+                width: parent.width - Style.space(20)
+                text: line.heading ? (line.modelData.tag || words.t(line.modelData.section)) : ""
+                elide: Text.ElideRight
+              }
+              Label {
+                visible: line.expand
+                anchors.right: parent.right
+                text: root.moreRecent ? "" : ""
+                color: Commons.Color.accent
+              }
+              MouseArea {
+                anchors.fill: parent
+                enabled: line.expand
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { root.holdHeight(); root.moreRecent = !root.moreRecent }
               }
             }
+            Place {
+              visible: !line.heading
+              icon: root.icons[line.modelData.icon || line.modelData.key] || ""
+              label: line.modelData.key ? words.t(line.modelData.key) : (line.modelData.name || "")
+              onPicked: root.openPath(line.modelData.path)
+            }
+            Item {
+              visible: !!line.modelData.drive
+              width: parent.width
+              height: freeLabel.implicitHeight
+              Rectangle {
+                anchors.left: parent.left
+                anchors.right: freeLabel.left
+                anchors.rightMargin: Style.space(6)
+                anchors.verticalCenter: parent.verticalCenter
+                height: Style.space(3)
+                radius: height / 2
+                color: Qt.alpha(Commons.Color.popups.text, 0.15)
+                Rectangle {
+                  height: parent.height
+                  radius: parent.radius
+                  width: line.usageData ? parent.width * (1 - line.usageData.free / line.usageData.total) : 0
+                  color: Commons.Color.accent
+                }
+              }
+              Label {
+                id: freeLabel
+                anchors.right: parent.right
+                text: line.usageData ? words.t("free").arg(root.sizeText(line.usageData.free)) : "—"
+                font.pixelSize: Style.font.caption
+                color: Qt.alpha(Commons.Color.popups.text, 0.55)
+              }
+            }
+          }
+        }
+        PanelSeparator { width: parent.width }
+        Item {
+          width: parent.width
+          height: Style.space(24)
+          Place {
+            width: parent.width - emptyAction.width
+            label: words.t("trash")
+            icon: root.icons.trash
+            trailing: root.trashCount < 0 ? "" : Commons.I18n.formatNumber(root.trashCount)
+            onPicked: root.openPath("trash:///")
+          }
+          Action {
+            id: emptyAction
+            anchors.right: parent.right
+            glyph: ""
+            title: words.t("empty")
+            onTriggered: {
+              root.close()
+              confirmTrash.running = true
+            }
+          }
+        }
+        Label {
+          width: parent.width
+          readonly property var disk: root.capacities["/"]
+          text: root.icons.drive + "  " + (disk ? words.t("summary").arg(root.sizeText(disk.free)).arg(root.sizeText(disk.total)) : words.t("root"))
+          color: Qt.alpha(Commons.Color.popups.text, 0.55)
+          font.pixelSize: Style.font.caption
+          MouseArea {
+            anchors.fill: parent
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.openPath("/")
           }
         }
       }

@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.27 (2026-12-23)
+
+### Features
+
+- Redesign the omArke top-bar popup with compact navigation, folder tags and drive usage bars
+
 ## 0.13.26 (2026-12-23)
 
 ### Features
