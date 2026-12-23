@@ -55,6 +55,16 @@ Files and folders found on only one side are selected for copying to the other s
 
 This is a manual operation with no deletion history. A missing file is treated as a candidate to copy back, even if you previously deleted it. Review those choices before confirming. Transfers run one destination folder at a time. An error or cancellation stops subsequent batches. Completed batches remain in the file operations panel for individual Undo. Retry applies to the failed batch. Preview again to finish any remaining folders.
 
+## Diagnose slow folders
+
+Right-click empty space inside a folder and choose **Tools → Performance diagnostics…**. The panel shows when the first listing was ready, how long the complete listing took and where that time went. **Refresh folder** repeats the normal folder read, which can contact a mounted server. It preserves caches, so a second read may be faster.
+
+- On a network mount, compare opening time with time spent reading entries and metadata. Both can include server delays. The panel reports the network thumbnail policy without running a separate speed test.
+- Intermediate listings let you browse a large folder before the final sort finishes. The delay between updates adjusts to the cost of preparing them.
+- Picture statistics cover the last 128 background picture requests across all windows. Cache hits include compressed memory and disk cache reads. The 95th percentile shows how long 95% of those requests took or less. Video previews, icons and pictures already decoded for display are excluded.
+
+Timing samples stay in memory. The diagnostic history keeps no paths. For a read-only directory service measurement from a source checkout, run `cargo run -p arke-core --example list_timing -- /path/to/folder`. This lists one directory without generating test files.
+
 ## Find duplicate files
 
 Right-click empty space in a folder and choose **Tools → Find duplicate files…**. To search across folders, select them together and right-click **Find duplicate files…**.

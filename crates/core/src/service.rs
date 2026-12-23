@@ -118,12 +118,58 @@ pub enum IoEvent {
 /// Timing of one listing snapshot.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ListTiming {
+    /// Opening the directory, including any reconnect. Included in enumerate.
+    pub opening: Duration,
+    /// Time preparing and sending intermediate listings, excluded from enumerate.
+    pub previews: Duration,
+    /// Number of intermediate listings sent, excluding cached results.
+    pub preview_count: usize,
     /// Time spent enumerating (including per-entry metadata).
     pub enumerate: Duration,
     /// Time spent sorting.
     pub sort: Duration,
     /// Time from the request to this snapshot.
     pub total: Duration,
+}
+
+// Sorting a partial listing can itself take longer than the refresh interval.
+// Wait for actual enumeration time before sending another snapshot. Back off
+// for expensive previews, but still give feedback on slow network locations.
+struct PreviewSchedule {
+    next: Instant,
+    spent: Duration,
+    count: usize,
+}
+impl PreviewSchedule {
+    fn new(start: Instant) -> Self {
+        Self {
+            next: start + SNAPSHOT_INTERVAL,
+            spent: Duration::ZERO,
+            count: 0,
+        }
+    }
+    fn finished(&mut self, started: Instant, finished: Instant) {
+        let cost = finished.duration_since(started);
+        self.spent += cost;
+        self.count += 1;
+        self.next = finished
+            + cost
+                .saturating_mul(2)
+                .clamp(SNAPSHOT_INTERVAL, Duration::from_secs(2));
+    }
+}
+#[test]
+fn slow_preview_waits_for_more_enumeration() {
+    let start = Instant::now();
+    let mut schedule = PreviewSchedule::new(start);
+    let first = schedule.next;
+    let end = first + Duration::from_millis(250);
+    schedule.finished(first, end);
+    assert_eq!(schedule.next, end + Duration::from_millis(500));
+    assert_eq!(schedule.count, 1);
+    assert_eq!(schedule.spent, Duration::from_millis(250));
+    schedule.finished(schedule.next, schedule.next + Duration::from_secs(3));
+    assert_eq!(schedule.next, end + Duration::from_millis(5500));
 }
 
 /// Receives [`IoEvent`]s on background threads.
@@ -543,6 +589,7 @@ impl Job {
         let Some((iter, shares)) = self.open_listing(&path, network) else {
             return;
         };
+        let opening = start.elapsed();
         if self.is_stale() {
             return;
         }
@@ -576,7 +623,7 @@ impl Job {
         // each key is made once).
         let mut keyed = 0usize;
         let mut hidden_count = 0usize;
-        let mut last_snapshot = start;
+        let mut previews = PreviewSchedule::new(start);
         for (i, item) in iter.enumerate() {
             if i % 512 == 0 && self.is_stale() {
                 return;
@@ -591,8 +638,8 @@ impl Job {
 
             // Cached contents already shown: skip partial snapshots (the list would shrink and grow
             // again) and wait for the full listing.
-            if !showed_cache && last_snapshot.elapsed() >= SNAPSHOT_INTERVAL {
-                last_snapshot = Instant::now();
+            if !showed_cache && Instant::now() >= previews.next {
+                let building = Instant::now();
                 crate::collate::prepare(&entries[keyed..]);
                 keyed = entries.len();
                 let mut partial = entries.clone();
@@ -606,19 +653,25 @@ impl Job {
                     complete: false,
                     hidden_count,
                     timing: ListTiming {
-                        enumerate: start.elapsed(),
+                        opening,
+                        previews: previews.spent,
+                        preview_count: previews.count,
+                        enumerate: building
+                            .duration_since(start)
+                            .saturating_sub(previews.spent),
                         sort: sort_start.elapsed(),
                         total: requested_at.elapsed(),
                     },
                     cached: false,
                 });
+                previews.finished(building, Instant::now());
             }
         }
         // A folder shortcut (#744) is opened at its target, not listed.
         if !shares && opts.follow_shortcut && self.answered_as_folder_shortcut(markers, &path) {
             return;
         }
-        let enumerate = start.elapsed();
+        let enumerate = start.elapsed().saturating_sub(previews.spent);
         let sort_start = Instant::now();
         crate::collate::prepare(&entries[keyed..]);
         opts.sort.sort(&mut entries);
@@ -642,6 +695,9 @@ impl Job {
             complete: true,
             hidden_count,
             timing: ListTiming {
+                opening,
+                previews: previews.spent,
+                preview_count: previews.count,
                 enumerate,
                 sort,
                 total: requested_at.elapsed(),
@@ -1295,7 +1351,9 @@ mod tests {
         )));
         assert!(wait_for(&events, Duration::from_secs(3), |e| matches!(
             e,
-            IoEvent::Listing { complete: true, entries, .. } if entries.len() == 100
+            IoEvent::Listing { complete: true, entries, timing, .. } if entries.len() == 100
+                && timing.preview_count > 0 && timing.enumerate >= timing.opening
+                && timing.total >= timing.enumerate + timing.sort + timing.previews
         )));
     }
 

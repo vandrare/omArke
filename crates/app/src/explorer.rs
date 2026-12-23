@@ -748,6 +748,7 @@ pub(crate) enum ExplorerEvent {
     EditPair,
     TwoWaySync,
     FolderTags(Vec<PathBuf>),
+    Performance,
     FindDuplicates(Vec<PathBuf>),
     PreviewSync {
         sources: Vec<PathBuf>,
@@ -1187,6 +1188,8 @@ pub(crate) struct Explorer {
     /// they look like a folder shortcut themselves: a share whose root holds a `desktop.ini` and
     /// `target.lnk` pointing back at it was opened over and over (#1007).
     shortcut_targets: Vec<PathBuf>,
+    listed_generation: Option<Gen>,
+    first_snapshot: Option<(Gen, std::time::Duration, bool)>,
     last_timing: Option<ListTiming>,
     started_at: Instant,
     pub(crate) metrics: Metrics,
@@ -1507,6 +1510,8 @@ impl Explorer {
             showing_cached: false,
             retry_token: 0,
             shortcut_targets: Vec::new(),
+            listed_generation: None,
+            first_snapshot: None,
             last_timing: None,
             started_at,
             metrics: Metrics::default(),

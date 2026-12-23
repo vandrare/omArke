@@ -267,9 +267,13 @@ impl Explorer {
                 };
                 let outcome = model.set_snapshot(entries, sorted_by, complete);
                 self.hidden_count = hidden_count;
+                if self.first_snapshot.is_none_or(|(g, _, _)| g != generation) {
+                    self.first_snapshot = Some((generation, timing.total, cached));
+                }
                 self.showing_cached = cached;
                 if complete {
                     self.refresh_landed(generation, cx);
+                    self.listed_generation = Some(generation);
                     self.last_timing = Some(timing);
                     if self.metrics.first_listing.is_none() {
                         if self.metrics.first_frame.is_some()

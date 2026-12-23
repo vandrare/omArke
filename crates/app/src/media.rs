@@ -86,6 +86,7 @@ const COMPRESSED_BUDGET: usize = 48 * 1024 * 1024;
 const DISK_CAP: u64 = 256 * 1024 * 1024;
 /// Time per frame for decoding compressed thumbnails on the UI thread (the rest go to the loader).
 const SYNC_DECODE: Duration = Duration::from_millis(3);
+pub(crate) mod performance;
 
 /// Thumbnails the background loader was asked for (tests).
 #[cfg(test)]
@@ -684,6 +685,7 @@ pub(crate) struct MediaStore {
     devices: Loader<MediaKey>,
     /// Compressed thumbnails were decoded on the UI thread this frame (eviction is due after it).
     decoded_in_frame: bool,
+    decode_spent: Duration,
     /// The loaders are told what is wanted at the end of the next frame even if it didn't change
     /// (the thumbnail host couldn't be asked, and may start now).
     resend: bool,
@@ -1312,48 +1314,54 @@ impl MediaStore {
                     .map_or_else(String::new, str::to_ascii_lowercase);
                 let design = design_file(&ext);
                 let raw = arke_core::raw::is_raw_extension(&ext);
-                let thumb = thumb_cache().load(&key.thumb_key(), || match design {
-                    // Only the part that holds the picture is read, however big the file is.
-                    Some(design) => arke_core::thumbs::design_thumbnail(
-                        fs.as_ref(),
-                        &key.path,
-                        design,
-                        key.px.max(1),
-                    ),
-                    // A camera raw file: the preview it carries (#333), the same way.
-                    None if raw => {
-                        arke_core::thumbs::raw_thumbnail(fs.as_ref(), &key.path, key.px.max(1))
-                    }
-                    // An SVG is drawn as vectors at the size asked for, in this same thread.
-                    None if is_svg_extension(&ext) => {
-                        let bytes = fs.read(&key.path, MAX_THUMBNAIL_SOURCE).ok()?;
-                        let thumb = render_svg_thumbnail(&svg_renderer, &bytes, key.px.max(1));
-                        if thumb.is_none() {
-                            // Not one the renderer can draw: asked of Windows from now on.
-                            remember(&mut ASK_WINDOWS.lock(), key);
-                        }
-                        thumb
-                    }
-                    // A picture: a big JPEG's EXIF preview when it is big enough, read alone;
-                    // otherwise the whole file. Reads of a spinning disk take turns.
-                    None => {
-                        let turn = turns.turn(&key.path);
-                        let thumb = picture_thumbnail(
+                let started = Instant::now();
+                let mut cached = true;
+                let thumb = thumb_cache().load(&key.thumb_key(), || {
+                    cached = false;
+                    match design {
+                        // Only the part that holds the picture is read, however big the file is.
+                        Some(design) => arke_core::thumbs::design_thumbnail(
                             fs.as_ref(),
                             &key.path,
+                            design,
                             key.px.max(1),
-                            turn.as_deref(),
-                        )
-                        .ok()?
-                        .ok();
-                        if thumb.is_none() {
-                            // Too big to decode here (#824), or a kind of file the decoder doesn't
-                            // know (#751): asked of Windows from now on.
-                            remember(&mut ASK_WINDOWS.lock(), key);
+                        ),
+                        // A camera raw file: the preview it carries (#333), the same way.
+                        None if raw => {
+                            arke_core::thumbs::raw_thumbnail(fs.as_ref(), &key.path, key.px.max(1))
                         }
-                        thumb
+                        // An SVG is drawn as vectors at the size asked for, in this same thread.
+                        None if is_svg_extension(&ext) => {
+                            let bytes = fs.read(&key.path, MAX_THUMBNAIL_SOURCE).ok()?;
+                            let thumb = render_svg_thumbnail(&svg_renderer, &bytes, key.px.max(1));
+                            if thumb.is_none() {
+                                // Not one the renderer can draw: asked of Windows from now on.
+                                remember(&mut ASK_WINDOWS.lock(), key);
+                            }
+                            thumb
+                        }
+                        // A picture: a big JPEG's EXIF preview when it is big enough, read alone;
+                        // otherwise the whole file. Reads of a spinning disk take turns.
+                        None => {
+                            let turn = turns.turn(&key.path);
+                            let thumb = picture_thumbnail(
+                                fs.as_ref(),
+                                &key.path,
+                                key.px.max(1),
+                                turn.as_deref(),
+                            )
+                            .ok()?
+                            .ok();
+                            if thumb.is_none() {
+                                // Too big to decode here (#824), or a kind of file the decoder doesn't
+                                // know (#751): asked of Windows from now on.
+                                remember(&mut ASK_WINDOWS.lock(), key);
+                            }
+                            thumb
+                        }
                     }
                 });
+                performance::record(started.elapsed(), cached, thumb.is_none());
                 if (design.is_some() || raw) && thumb.is_none() {
                     remember_no_preview(key);
                 }
@@ -1514,6 +1522,7 @@ impl MediaStore {
             folder_pictures,
             devices,
             decoded_in_frame: false,
+            decode_spent: Duration::ZERO,
             resend: false,
             local_disk: HashMap::new(),
             local_pending: HashSet::new(),
@@ -1668,6 +1677,7 @@ impl MediaStore {
         self.known.clear();
         self.pins.clear();
         self.decoded_in_frame = false;
+        self.decode_spent = Duration::ZERO;
     }
 
     /// How many items the views want at once (tests).
@@ -1834,6 +1844,11 @@ impl MediaStore {
         false
     }
 
+    pub(crate) fn local_status(&mut self, dir: &Path) -> Option<bool> {
+        let volume = self.volume_of(dir)?;
+        self.local_disk.get(&volume).copied()
+    }
+
     /// Already probed and known to be a network location (thumbnails there load only with "Show
     /// thumbnails on network locations" on). Still-probing locations count as not remote (redraws
     /// when done).
@@ -1856,9 +1871,11 @@ impl MediaStore {
     /// them in the same frame.
     pub(crate) fn want(&mut self, view: EntityId, keys: Vec<MediaKey>, cx: &mut Context<Self>) {
         self.open_frame(cx);
+        // Groups and split panes draw against one frame budget.
+        let remaining = SYNC_DECODE.saturating_sub(self.decode_spent);
         let start = Instant::now();
         for key in &keys {
-            if start.elapsed() > SYNC_DECODE {
+            if start.elapsed() >= remaining {
                 break;
             }
             if !key.kind.is_picture() || self.decoded.contains(key) {
@@ -1873,6 +1890,7 @@ impl MediaStore {
                 self.decoded_in_frame = true;
             }
         }
+        self.decode_spent += start.elapsed();
         self.pins.want(view, false, keys);
     }
 
@@ -1901,6 +1919,7 @@ impl MediaStore {
     /// What the views asked for this frame takes effect: the loaders hear of it (only if it
     /// changed) and what no view holds anymore may be evicted.
     fn end_frame(&mut self, cx: &mut Context<Self>) {
+        self.decode_spent = Duration::ZERO;
         let changed = self.pins.end_frame();
         let resend = std::mem::take(&mut self.resend);
         let decoded = std::mem::take(&mut self.decoded_in_frame);

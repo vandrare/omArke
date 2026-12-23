@@ -167,6 +167,7 @@ impl Explorer {
             }
             C::Undo => self.undo_file_op(&crate::explorer::UndoFileOp, window, cx),
             C::Redo => self.redo_file_op(&crate::explorer::RedoFileOp, window, cx),
+            C::Performance => cx.emit(ExplorerEvent::Performance),
             C::Refresh => self.refresh(&Refresh, window, cx),
             C::ViewDetails => self.view_details(&ViewDetails, window, cx),
             C::ViewList => self.view_list(&crate::explorer::ViewList, window, cx),

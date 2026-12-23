@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.26 (2026-12-23)
+
+### Features
+
+- Add folder performance diagnostics, pace large directory updates and share the thumbnail decode budget
+
 ## 0.13.25 (2026-12-22)
 
 ### Features

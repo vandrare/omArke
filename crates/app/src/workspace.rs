@@ -44,6 +44,7 @@ mod pages;
 mod pairs;
 mod palette_overlay;
 mod panes;
+mod performance;
 pub(crate) mod pindrop;
 mod place_rename;
 mod properties_dialog;
@@ -146,6 +147,7 @@ pub(crate) fn bind_keys(cx: &mut App) {
     uninstall_page::bind_keys(cx);
     sync_preview::bind_keys(cx);
     pairs::bind_keys(cx);
+    performance::bind_keys(cx);
     tags::bind_keys(cx);
     duplicates::bind_keys(cx);
     crate::net_dialog::bind_keys(cx);
@@ -404,6 +406,7 @@ pub(crate) struct Workspace {
     properties_dialog: Option<properties_dialog::PropertiesDialog>,
     sync_preview: Option<sync_preview::Preview>,
     two_way: Option<sync_preview::two_way::Review>,
+    performance: Option<performance::Panel>,
     tags: Option<tags::Panel>,
     duplicates: Option<duplicates::Finder>,
     pair_editor: Option<pairs::Editor>,
@@ -604,6 +607,10 @@ impl Workspace {
         let focus_lost = cx.on_focus_lost(window, |this: &mut Self, window, cx| {
             // A transient control (for example Stop counting) can disappear
             // while focused. Keep subsequent shortcuts in the open modal.
+            if let Some(d) = &this.performance {
+                window.focus(&d.focus, cx);
+                return;
+            }
             if let Some(d) = &this.tags {
                 window.focus(&d.focus, cx);
                 return;
@@ -706,6 +713,7 @@ impl Workspace {
             properties_dialog: None,
             sync_preview: None,
             two_way: None,
+            performance: None,
             tags: None,
             duplicates: None,
             pair_editor: None,

@@ -753,6 +753,11 @@ impl Explorer {
                             C::FindDuplicates,
                         ));
                     }
+                    children.push(item(
+                        "Performance diagnostics…".to_owned(),
+                        None,
+                        C::Performance,
+                    ));
                     if self.pane.comparing && self.pane.peer.is_some() {
                         children.push(item(
                             "Preview two-way sync…".to_owned(),

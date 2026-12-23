@@ -113,3 +113,50 @@ media_loaded: {}",
         )
     }
 }
+
+impl Explorer {
+    /// Only expose results from this navigation, never those of the previous folder.
+    pub(crate) fn performance_listing(
+        &self,
+    ) -> Option<(usize, arke_core::ListTiming, Duration, bool)> {
+        let model = self.model.as_ref()?;
+        let (generation, first, cached) = self.first_snapshot?;
+        if self.pending.is_some()
+            || !model.complete
+            || self.listed_generation != Some(model.generation)
+            || generation != self.dir_service.current_gen()
+            || generation != model.generation
+        {
+            return None;
+        }
+        Some((model.entries.len(), self.last_timing?, first, cached))
+    }
+    pub(crate) fn performance_location(&self, cx: &mut gpui::Context<Self>) -> &'static str {
+        let Some(path) = self.display_path() else {
+            return "Unavailable";
+        };
+        if arke_core::remote::is_remote(path) {
+            return "Remote · thumbnails off";
+        }
+        self.media.update(cx, |store, _| {
+            let local = store.media_allowed(path);
+            if local {
+                return "Local storage";
+            }
+            match store.local_status(path) {
+                Some(false) if self.display.network_thumbnails => "Network mount · thumbnails on",
+                Some(false) => "Network mount · thumbnails off",
+                _ => "Storage type unknown",
+            }
+        })
+    }
+    pub(crate) fn listing_failed(&self) -> bool {
+        self.pending.is_none()
+            && self.error.is_some()
+            && self.listed_generation != Some(self.dir_service.current_gen())
+    }
+
+    pub(crate) fn measure_again(&mut self, cx: &mut gpui::Context<Self>) {
+        self.reload(cx);
+    }
+}
