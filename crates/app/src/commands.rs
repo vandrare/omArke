@@ -45,7 +45,10 @@ const TAB_STOPS: &[&str] = &[
 /// Command palette rows for recently run commands.
 const RECENT_MAX: usize = 8;
 
-/// The system the keys are spelled for (Arke runs on Windows only).
+/// Parse legacy Win aliases, but write native Linux Super chords.
+#[cfg(target_os = "linux")]
+const OS: OperatingSystem = OperatingSystem::Linux;
+#[cfg(not(target_os = "linux"))]
 const OS: OperatingSystem = OperatingSystem::Windows;
 
 pub(crate) struct Command {
@@ -69,6 +72,10 @@ pub(crate) struct Command {
 }
 
 impl Command {
+    pub(crate) fn shortcut_available(&self) -> bool {
+        !self.global || cfg!(windows)
+    }
+
     pub(crate) fn action(&self) -> Box<dyn Action> {
         (self.make)()
     }
@@ -129,6 +136,24 @@ pub(crate) static COMMANDS: &[Command] = &[
         crate::workspace::OpenPalette
     ),
     command!("new_tab", WORKSPACE, [], crate::workspace::NewTab),
+    command!(
+        "manage_tags",
+        WORKSPACE,
+        [],
+        crate::workspace::ManageFolderTags
+    ),
+    command!(
+        "find_duplicates",
+        EXPLORER,
+        [],
+        crate::workspace::FindFolderDuplicates
+    ),
+    command!(
+        "performance",
+        EXPLORER,
+        [],
+        crate::workspace::ShowPerformance
+    ),
     command!(
         "duplicate_tab",
         WORKSPACE,
@@ -507,6 +532,9 @@ const MOVES_FOCUS: &[&str] = &[
     "focus_search",
     "focus_computer_search",
     "global_search",
+    "manage_tags",
+    "performance",
+    "find_duplicates",
     "focus_other_pane",
 ];
 
@@ -558,7 +586,14 @@ fn display_with(chord: &str, map: impl FnOnce(Keystroke) -> KeybindingKeystroke)
     for (on, name) in [
         (m.control, "Ctrl+"),
         (m.alt, "Alt+"),
-        (m.platform, "Win+"),
+        (
+            m.platform,
+            if cfg!(target_os = "linux") {
+                "Super+"
+            } else {
+                "Win+"
+            },
+        ),
         (m.shift, "Shift+"),
     ] {
         if on {
@@ -635,7 +670,8 @@ pub(crate) fn assignable_to(command: &Command, key: &Keystroke) -> bool {
 /// The command whose keys include `chord`, other than `except`.
 pub(crate) fn holder(chord: &str, except: &str, overrides: &Overrides) -> Option<&'static Command> {
     COMMANDS.iter().find(|c| {
-        c.id != except
+        c.shortcut_available()
+            && c.id != except
             && keys_of(c, overrides)
                 .iter()
                 .any(|k| canonical(k).as_deref() == Some(chord))
@@ -649,6 +685,12 @@ pub(crate) fn assign(overrides: &mut Overrides, id: &str, chord: &str, swap: boo
         return;
     };
     let before = keys_of(command, overrides);
+    if before
+        .iter()
+        .any(|k| canonical(k).as_deref() == Some(chord))
+    {
+        return;
+    }
     if swap && let Some(other) = holder(chord, id, overrides) {
         let mut keys: Vec<String> = keys_of(other, overrides)
             .into_iter()
@@ -658,6 +700,29 @@ pub(crate) fn assign(overrides: &mut Overrides, id: &str, chord: &str, swap: boo
         set(overrides, other, keys);
     }
     set(overrides, command, vec![chord.to_owned()]);
+}
+
+/// Reclaim default shortcuts that have since been assigned to another command.
+/// Preserve unrelated keys, and undo a reciprocal swap when possible.
+pub(crate) fn reset(overrides: &mut Overrides, id: &str) {
+    let Some(command) = find(id) else { return };
+    let previous = keys_of(command, overrides);
+    for key in command.keys {
+        let Some(key) = canonical(key) else { continue };
+        if let Some(other) = holder(&key, id, overrides) {
+            let mut keep = keys_of(other, overrides);
+            keep.retain(|k| canonical(k).as_ref() != Some(&key));
+            for former in &previous {
+                if other.keys.iter().any(|k| canonical(k) == canonical(former))
+                    && !keep.contains(former)
+                {
+                    keep.push(former.clone());
+                }
+            }
+            set(overrides, other, keep);
+        }
+    }
+    overrides.remove(id);
 }
 
 /// Takes every key away from `id`: stored as an empty list, which is a change like any other
@@ -747,6 +812,9 @@ fn rebuild(overrides: &Overrides, cx: &mut App) {
             };
             let predicate = std::rc::Rc::new(predicate);
             for key in keys_of(command, overrides) {
+                if canonical(&key).as_deref() == Some("ctrl-q") {
+                    continue;
+                }
                 // `load` maps keys like Shift+2 the way the keyboard produces them.
                 if let Ok(binding) = KeyBinding::load(
                     &key,

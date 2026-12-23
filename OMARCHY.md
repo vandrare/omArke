@@ -2,6 +2,15 @@
 
 This guide covers the Linux build from the main branch of [vandrare/omArke](https://github.com/vandrare/omArke).
 
+## Keyboard shortcuts
+
+Open **Settings → Keyboard shortcuts** and search by command or key. Select a key label or **Not set**, then press the new combination. You can also focus a command with the arrow keys and press Enter. Press Esc to cancel. New bindings take effect immediately and are saved automatically.
+
+- If another command uses the key, choose **Swap** to exchange bindings or **Cancel** to keep them. Assigning a shortcut replaces the command's existing keys.
+- Select **Modified** to review your changes. Hover over a command to remove its keys with × or restore its defaults with ↺. Restoring a default reclaims that key from another command. **Reset all** restores all shortcuts.
+- **Manage folder tags**, **Find duplicate files in this folder** and **Performance diagnostics** start without shortcuts. The last two work in folder views.
+- Shortcuts apply inside omArke. Ctrl+Q remains available to quit. Omarchy can intercept Super combinations before they reach omArke. Choose a free combination if this happens.
+
 ## Custom icons and grid size
 
 Open **Properties → Change icon** on one file or folder. Pick a built-in or system icon, browse for a local image, drop it on the picker, or reuse a recent import. **Restore default** removes the assignment. These preferences are local to omArke. In-app moves and renames carry them along. Changes made outside omArke may leave an assignment at its old path.

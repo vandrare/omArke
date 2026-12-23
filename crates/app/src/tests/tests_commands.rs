@@ -1031,3 +1031,53 @@ fn the_duplicate_tab_command_opens_this_folder_beside_the_tab(cx: &mut TestAppCo
     );
     assert_eq!(current(&ws, cx), PathBuf::from(r"C:\a\sub"));
 }
+
+#[gpui::test]
+fn shortcut_recording_reserves_quit_and_cancels_when_search_regains_focus(cx: &mut TestAppContext) {
+    let (_ws, cx) = start(cx);
+    open_shortcuts(cx, "up one");
+    click(cx, "shortcut-key-go_up");
+    cx.simulate_keystrokes("ctrl-q");
+    cx.run_until_parked();
+    assert_eq!(recording(cx), Some(("go_up", false)));
+    assert!(shortcuts(cx).is_empty());
+    click(cx, "shortcuts-search");
+    assert_eq!(recording(cx), None);
+}
+
+#[gpui::test]
+fn shortcut_swap_and_reset_reclaim_both_defaults(cx: &mut TestAppContext) {
+    let (_ws, cx) = start(cx);
+    open_shortcuts(cx, "up one");
+    click(cx, "shortcut-key-go_up");
+    cx.simulate_keystrokes("ctrl-t");
+    cx.run_until_parked();
+    assert_eq!(recording(cx), Some(("go_up", true)));
+    click(cx, "shortcut-swap-go_up");
+    assert_eq!(shortcuts(cx)["go_up"], ["ctrl-t"]);
+    assert_eq!(shortcuts(cx)["go_to_folder"], ["alt-up"]);
+    click(cx, "shortcut-reset-go_up");
+    assert!(shortcuts(cx).is_empty());
+}
+
+#[cfg(target_os = "linux")]
+#[gpui::test]
+fn shortcut_super_alias_and_omarke_commands(cx: &mut TestAppContext) {
+    let (_ws, cx) = start(cx);
+    assert_eq!(
+        crate::commands::canonical("win-u").as_deref(),
+        Some("super-u")
+    );
+    assert_eq!(
+        cx.update(|_, cx| crate::commands::display("win-u", cx)),
+        "Super+U"
+    );
+    open_shortcuts(cx, "performance");
+    click(cx, "shortcut-key-performance");
+    cx.simulate_keystrokes("ctrl-alt-p");
+    cx.run_until_parked();
+    assert_eq!(shortcuts(cx)["performance"], ["ctrl-alt-p"]);
+    click(cx, "shortcut-filter");
+    click(cx, "shortcuts-reset-all");
+    assert!(shortcuts(cx).is_empty());
+}

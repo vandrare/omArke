@@ -148,6 +148,17 @@ impl Render for Workspace {
             .on_action(cx.listener(|this, _: &ToggleSyncBrowsing, _, cx| {
                 this.toggle_sync(this.active, cx);
             }))
+            .on_action(cx.listener(|this, _: &super::ManageFolderTags, window, cx| {
+                this.open_tags(Vec::new(),window,cx);
+            }))
+            .on_action(cx.listener(|this, _: &super::ShowPerformance, window, cx| {
+                this.open_performance(this.active_view().clone(),window,cx);
+            }))
+            .on_action(cx.listener(|this, _: &super::FindFolderDuplicates, window, cx| {
+                let source=this.active_view().clone();
+                let path=source.read(cx).current_path().map(std::path::PathBuf::from);
+                if let Some(path)=path {this.find_duplicates(source,vec![path],window,cx);}
+            }))
             .on_action(cx.listener(|this, _: &CompareFolders, window, cx| {
                 if this.tabs[this.active].is_split() {
                     this.toggle_compare(this.active, cx);

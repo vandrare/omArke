@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.29 (2026-12-23)
+
+### Features
+
+- Customize Omarchy keyboard shortcuts with Super key support, a modified filter and conflict-safe resets
+
 ## 0.13.28 (2026-12-23)
 
 ### Features

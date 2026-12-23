@@ -33,6 +33,7 @@ pub(super) struct Page {
     search: Entity<TextInput>,
     _search: Subscription,
     recording: Option<Recording>,
+    modified_only: bool,
     /// The keyboard's stop on each command's row, by command: the rows are a list the arrow keys
     /// move along (#881), so each keeps its focus from one frame to the next.
     rows: Rc<RefCell<HashMap<&'static str, FocusHandle>>>,
@@ -52,6 +53,8 @@ struct Recording {
     conflict: Option<(String, &'static str)>,
     /// Takes every key press while recording (it is dropped when recording ends).
     _keys: Subscription,
+    _blur: Subscription,
+    hint: Option<&'static str>,
 }
 
 impl Page {
@@ -66,6 +69,7 @@ impl Page {
             search,
             _search: subscription,
             recording: None,
+            modified_only: false,
             rows: Rc::default(),
         }
     }
@@ -84,9 +88,26 @@ pub(super) fn draw(p: &super::Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyE
 
 impl SettingsPanel {
     /// Starts recording a new key for `id`, instead of any recording before.
-    fn record_shortcut(&mut self, id: &'static str, cx: &mut Context<Self>) {
+    fn record_shortcut(&mut self, id: &'static str, window: &mut Window, cx: &mut Context<Self>) {
         let this = cx.entity().downgrade();
-        let keys = cx.intercept_keystrokes(move |event, _, cx| {
+        let Some(focus) = self.shortcuts.rows.borrow().get(id).cloned() else {
+            return;
+        };
+        let owner = window.window_handle().window_id();
+        let blur = cx.on_focus_out(&focus, window, move |this, _, _, cx| {
+            if this
+                .shortcuts
+                .recording
+                .as_ref()
+                .is_some_and(|r| r.id == id)
+            {
+                this.stop_recording(cx);
+            }
+        });
+        let keys = cx.intercept_keystrokes(move |event, window, cx| {
+            if window.window_handle().window_id() != owner || !focus.contains_focused(window, cx) {
+                return;
+            }
             cx.stop_propagation();
             let key = event.keystroke.clone();
             // The page may be closed by now; the key then goes nowhere.
@@ -96,6 +117,8 @@ impl SettingsPanel {
             id,
             conflict: None,
             _keys: keys,
+            _blur: blur,
+            hint: None,
         });
         cx.notify();
     }
@@ -116,12 +139,24 @@ impl SettingsPanel {
             self.stop_recording(cx);
             return;
         }
-        if !commands::find(recording.id).is_some_and(|c| commands::assignable_to(c, key)) {
+        if key.is_modifier_key() {
             return;
         }
         let Some(chord) = commands::chord_of(key) else {
             return;
         };
+        recording.conflict = None;
+        recording.hint = if chord == "ctrl-q" {
+            Some("Ctrl+Q is reserved for quitting omArke. Try another shortcut.")
+        } else if !commands::find(recording.id).is_some_and(|c| commands::assignable_to(c, key)) {
+            Some("Use Ctrl, Alt or Super with a key, a function key, Delete or Backspace.")
+        } else {
+            None
+        };
+        if recording.hint.is_some() {
+            cx.notify();
+            return;
+        }
         let id = recording.id;
         let overrides = SettingsStore::global(cx)
             .read(cx)
@@ -166,9 +201,19 @@ pub(super) fn section(
     window: &Window,
     cx: &mut Context<SettingsPanel>,
 ) -> Vec<AnyElement> {
+    let modified = COMMANDS
+        .iter()
+        .filter(|c| c.shortcut_available() && overrides.contains_key(c.id))
+        .count();
     let query = page.search.read(cx).committed_text();
     let shown: Vec<(usize, &'static Command)> = {
-        let all: Vec<(usize, &'static Command)> = COMMANDS.iter().enumerate().collect();
+        let all: Vec<(usize, &'static Command)> = COMMANDS
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| {
+                c.shortcut_available() && (!page.modified_only || overrides.contains_key(c.id))
+            })
+            .collect();
         let texts: Vec<String> = all
             .iter()
             .map(|(_, c)| {
@@ -188,6 +233,11 @@ pub(super) fn section(
 
     let field = crate::components::field(&page.search, window, cx)
         .debug_selector(|| "shortcuts-search".to_owned())
+        .capture_any_mouse_down(cx.listener(|this, _: &gpui::MouseDownEvent, _, cx| {
+            if this.shortcuts.recording.is_some() {
+                this.stop_recording(cx);
+            }
+        }))
         .flex_1()
         .min_w_0();
     let reset_all = (!overrides.is_empty()).then(|| {
@@ -203,11 +253,25 @@ pub(super) fn section(
             },
         )
     });
+    let changed = button(
+        "shortcut-filter",
+        "shortcut-filter".to_owned(),
+        if page.modified_only {
+            "Show all".to_owned()
+        } else {
+            format!("Modified ({modified})")
+        },
+        cx.listener(|this, _: &ClickEvent, _, cx| {
+            this.shortcuts.modified_only = !this.shortcuts.modified_only;
+            this.stop_recording(cx);
+        }),
+    );
     let bar = div()
         .flex()
         .items_center()
         .gap(theme::s_12())
         .child(field)
+        .child(changed)
         .children(reset_all)
         .into_any_element();
 
@@ -259,7 +323,10 @@ pub(super) fn section(
         })
         .children(rows)
         .into_any_element();
-    vec![bar, list]
+    let intro=div().text_size(theme::fs_12()).text_color(theme::text_muted())
+        .child("Select a shortcut and press new keys. Esc cancels. Ctrl+Q quits omArke. Omarchy may intercept Super shortcuts before they reach the app.")
+        .into_any_element();
+    vec![intro, bar, list]
 }
 
 #[expect(
@@ -294,22 +361,24 @@ fn command_row(
         });
 
     // A command that works in every program says so, and why its key didn't register.
-    let note = note.or_else(|| {
-        command.global.then(|| {
-            let failed = keys
-                .first()
-                .and_then(|k| crate::global_hotkey::failure(k, cx));
-            match (failed, keys.first()) {
-                (Some(HotkeyError::Taken), Some(key)) => {
-                    t!("shortcuts.global_taken", key = commands::display(key, cx)).into_owned()
+    let note = note
+        .or_else(|| mine.and_then(|r| r.hint).map(str::to_owned))
+        .or_else(|| {
+            command.global.then(|| {
+                let failed = keys
+                    .first()
+                    .and_then(|k| crate::global_hotkey::failure(k, cx));
+                match (failed, keys.first()) {
+                    (Some(HotkeyError::Taken), Some(key)) => {
+                        t!("shortcuts.global_taken", key = commands::display(key, cx)).into_owned()
+                    }
+                    (Some(_), Some(key)) => {
+                        t!("shortcuts.global_failed", key = commands::display(key, cx)).into_owned()
+                    }
+                    _ => t!("shortcuts.global").into_owned(),
                 }
-                (Some(_), Some(key)) => {
-                    t!("shortcuts.global_failed", key = commands::display(key, cx)).into_owned()
-                }
-                _ => t!("shortcuts.global").into_owned(),
-            }
-        })
-    });
+            })
+        });
 
     // The row's name for a screen reader: the command and its keys, or that new keys are being
     // waited for (#322, #881).
@@ -368,7 +437,7 @@ fn command_row(
             let row_focus = focus.this.clone();
             cx.listener(move |this, _: &ClickEvent, window, cx| {
                 window.focus(&row_focus, cx);
-                this.record_shortcut(id, cx);
+                this.record_shortcut(id, window, cx);
             })
         });
 
@@ -416,7 +485,7 @@ fn command_row(
                 SettingsStore::global(cx).update(cx, |store, cx| {
                     store.update(
                         |s| {
-                            s.shortcuts.remove(id);
+                            commands::reset(&mut s.shortcuts, id);
                         },
                         cx,
                     );
@@ -469,7 +538,7 @@ fn command_row(
                 return;
             }
             match key.key.as_str() {
-                "enter" => this.record_shortcut(id, cx),
+                "enter" => this.record_shortcut(id, window, cx),
                 "down" | "up" => {
                     let to = if key.key == "down" { &below } else { &above };
                     if let Some(to) = to {

@@ -104,6 +104,9 @@ actions!(
     workspace,
     [
         QuitApplication,
+        ManageFolderTags,
+        FindFolderDuplicates,
+        ShowPerformance,
         NewTab,
         /// Another tab on this tab's folder, next to it (the tab menu's "Duplicate", #632).
         DuplicateTab,
@@ -137,9 +140,15 @@ actions!(
 );
 
 pub(crate) fn bind_keys(cx: &mut App) {
-    cx.on_action(|_: &QuitApplication, cx| {
-        crate::update_quiet::quit(crate::update_quiet::QuitReason::User, cx);
-    });
+    // Rebuilding the keymap clears keys, but global action handlers survive.
+    struct QuitRegistered;
+    impl gpui::Global for QuitRegistered {}
+    if cx.try_global::<QuitRegistered>().is_none() {
+        cx.set_global(QuitRegistered);
+        cx.on_action(|_: &QuitApplication, cx| {
+            crate::update_quiet::quit(crate::update_quiet::QuitReason::User, cx);
+        });
+    }
     cx.bind_keys([KeyBinding::new("ctrl-q", QuitApplication, None)]);
     crate::components::dialog::bind_keys(cx);
     settings_panel::bind_keys(cx);

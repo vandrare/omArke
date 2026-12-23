@@ -1227,6 +1227,12 @@ cmd.duplicate_tab:
   fr: "Dupliquer l'onglet"
   ko: "탭 복제"
   th: "ทำซ้ำแท็บ"
+cmd.manage_tags:
+  en: Manage folder tags
+cmd.performance:
+  en: Performance diagnostics
+cmd.find_duplicates:
+  en: Find duplicate files in this folder
 cmd.open_terminal:
   en: Open in Terminal
   de: In Terminal öffnen
