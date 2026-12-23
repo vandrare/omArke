@@ -24,19 +24,21 @@ fn root() -> Option<PathBuf> {
         .map(|p| p.join("omarke/icons"))
 }
 pub(crate) fn accent() -> [u8; 3] {
-    let c = theme::signal();
+    rgb(theme::signal())
+}
+pub(crate) fn rgb(c: gpui::Rgba) -> [u8; 3] {
     [c.r, c.g, c.b].map(|x| (x * 255.).round() as u8)
 }
 type Images = BTreeMap<(String, Option<[u8; 3]>), Arc<RenderImage>>;
 thread_local! {static CACHE: RefCell<Images> = const {RefCell::new(BTreeMap::new())};}
 
 impl Assignment {
-    fn image(&self) -> Option<Arc<RenderImage>> {
+    pub(crate) fn image(&self, color: [u8; 3]) -> Option<Arc<RenderImage>> {
         let hash = self.file.strip_suffix(".png")?;
         if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
             return None;
         }
-        let key = (self.file.clone(), self.accent.then(accent));
+        let key = (self.file.clone(), self.accent.then_some(color));
         CACHE.with_borrow_mut(|cache| {
             if let Some(i) = cache.get(&key) {
                 return Some(i.clone());
@@ -74,7 +76,7 @@ pub(crate) fn visual(
 ) -> Option<AnyElement> {
     let store = SettingsStore::try_global(cx)?;
     let a = store.read(cx).settings.custom_icons.get(path)?;
-    let icon = img(a.image()?)
+    let icon = img(a.image(accent())?)
         .size(size)
         .flex_none()
         .object_fit(gpui::ObjectFit::Contain);
@@ -100,7 +102,13 @@ pub(crate) fn visual(
     Some(icon.into_any_element())
 }
 
-pub(crate) fn pick(folder: bool, [r, g, b]: [u8; 3]) -> Result<Option<Assignment>, String> {
+pub(crate) enum Target {
+    File,
+    Folder,
+    Tag,
+}
+
+pub(crate) fn pick(target: Target, [r, g, b]: [u8; 3]) -> Result<Option<Assignment>, String> {
     let dir = root().ok_or("Cannot locate icon directory")?;
     // Embed the picker and Cypher art so installed and development builds behave alike.
     macro_rules! folders { ($($name:literal),*) => { [$(include_str!(concat!("../../ui/assets/cypher/folder-", $name, ".svg"))),*] }; }
@@ -119,7 +127,11 @@ pub(crate) fn pick(folder: bool, [r, g, b]: [u8; 3]) -> Result<Option<Assignment
         .args(["-I", "-c", include_str!("icon_picker.py")])
         .arg(dir)
         .arg(format!("#{r:02x}{g:02x}{b:02x}"))
-        .arg(if folder { "folder" } else { "file" })
+        .arg(match target {
+            Target::Folder => "folder",
+            Target::File => "file",
+            Target::Tag => "tag",
+        })
         .args(art)
         .output()
         .map_err(|e| e.to_string())?;
@@ -199,6 +211,10 @@ mod tests {
         assert!(!saved.global_grid_size);
         assert_eq!(saved.grid_sizes, s.grid_sizes);
         assert_eq!(saved.custom_icons, s.custom_icons);
-        assert!(saved.custom_icons[Path::new("/photos")].image().is_none());
+        assert!(
+            saved.custom_icons[Path::new("/photos")]
+                .image([0; 3])
+                .is_none()
+        );
     }
 }

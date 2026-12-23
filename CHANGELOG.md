@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.30 (2026-12-23)
+
+### Features
+
+- Choose custom folder tag icons and match them to tag colors
+
 ## 0.13.29 (2026-12-23)
 
 ### Features

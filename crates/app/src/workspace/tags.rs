@@ -19,6 +19,8 @@ pub(super) fn bind_keys(cx: &mut App) {
 struct Editing {
     index: usize,
     icon: usize,
+    custom_icon: Option<crate::custom_icons::Assignment>,
+    picking: bool,
     color: usize,
     name: Entity<TextInput>,
     removing: bool,
@@ -104,12 +106,50 @@ impl Workspace {
         w.focus(&name.read(cx).focus_handle(cx), cx);
         d.editing = Some(Editing {
             index,
+            custom_icon: tag.and_then(|t| t.custom_icon.clone()),
+            picking: false,
             icon: tag.map_or(0, |t| t.icon % SYMBOLS.len()),
             color: tag.map_or(0, |t| t.color % COLORS.len()),
             name,
             removing: false,
         });
         d.error = None;
+        cx.notify();
+    }
+    fn pick_tag_icon(&mut self, cx: &mut Context<Self>) {
+        let Some(e) = self.tags.as_mut().and_then(|d| d.editing.as_mut()) else {
+            return;
+        };
+        if e.picking {
+            return;
+        }
+        e.picking = true;
+        // The name entity identifies this edit even if the same tag is reopened.
+        let edit = e.name.entity_id();
+        let color = crate::custom_icons::rgb(crate::folder_tags::color(e.color));
+        let task = cx.background_executor().spawn(async move {
+            crate::custom_icons::pick(crate::custom_icons::Target::Tag, color)
+        });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                let Some(d) = &mut this.tags else { return };
+                let Some(e) = d.editing.as_mut().filter(|e| e.name.entity_id() == edit) else {
+                    return;
+                };
+                e.picking = false;
+                match result {
+                    Ok(icon) => {
+                        e.custom_icon = icon;
+                        d.error = None;
+                    }
+                    Err(msg) if msg != "Cancelled" => d.error = Some(msg),
+                    _ => {}
+                }
+                cx.notify();
+            });
+        })
+        .detach();
         cx.notify();
     }
     fn apply_tag(&mut self, w: &mut Window, cx: &mut Context<Self>) {
@@ -133,11 +173,13 @@ impl Workspace {
         } else if let Some(tag) = d.tags.get_mut(e.index) {
             tag.name = name;
             tag.icon = e.icon;
+            tag.custom_icon = e.custom_icon.clone();
             tag.color = e.color;
         } else {
             d.tags.push(Tag {
                 name,
                 icon: e.icon,
+                custom_icon: e.custom_icon.clone(),
                 color: e.color,
                 paths: d.paths.iter().cloned().collect(),
             });
@@ -184,22 +226,66 @@ impl Workspace {
                 let t = &d.tags[e.index];
                 dialog=dialog.child(format!("Remove the tag “{}” from {} folders? The folders and their contents will stay in place.",t.name,t.paths.len()));
             } else {
-                dialog = dialog
-                    .child("Name")
-                    .child(field(&e.name, w, cx))
-                    .child("Icon");
+                dialog = dialog.child("Name").child(field(&e.name, w, cx)).child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(theme::s_8())
+                        .child(crate::folder_tags::glyph(
+                            e.icon,
+                            e.custom_icon.as_ref(),
+                            e.color,
+                            theme::s_32(),
+                        ))
+                        .child(
+                            Button::new("change-tag-icon", "Change icon…")
+                                .in_row()
+                                .key_stop()
+                                .disabled(e.picking)
+                                .on_click(
+                                    cx.listener(|s, _: &ClickEvent, _, cx| s.pick_tag_icon(cx)),
+                                ),
+                        )
+                        .when(e.custom_icon.is_some(), |row| {
+                            row.child(
+                                Button::new("reset-tag-icon", "Use preset")
+                                    .disabled(e.picking)
+                                    .in_row()
+                                    .key_stop()
+                                    .on_click(cx.listener(|s, _: &ClickEvent, _, cx| {
+                                        if let Some(e) =
+                                            s.tags.as_mut().and_then(|d| d.editing.as_mut())
+                                        {
+                                            e.custom_icon = None;
+                                            cx.notify();
+                                        }
+                                    })),
+                            )
+                        }),
+                );
                 let mut icons = div().flex().flex_wrap().gap(theme::s_4());
                 for (i, (icon, _)) in SYMBOLS.iter().enumerate() {
                     icons = icons.child(
-                        Button::new(("tag-icon", i), if i == e.icon { "✓" } else { "" })
-                            .icon(*icon)
-                            .key_stop()
-                            .on_click(cx.listener(move |s, _: &ClickEvent, _, cx| {
+                        Button::new(
+                            ("tag-icon", i),
+                            if e.custom_icon.is_none() && i == e.icon {
+                                "✓"
+                            } else {
+                                ""
+                            },
+                        )
+                        .icon(*icon)
+                        .disabled(e.picking)
+                        .key_stop()
+                        .on_click(cx.listener(
+                            move |s, _: &ClickEvent, _, cx| {
                                 if let Some(e) = s.tags.as_mut().and_then(|d| d.editing.as_mut()) {
                                     e.icon = i;
+                                    e.custom_icon = None;
                                     cx.notify();
                                 }
-                            })),
+                            },
+                        )),
                     );
                 }
                 dialog = dialog.child(icons).child("Color");
@@ -236,17 +322,19 @@ impl Workspace {
                 }
                 dialog = dialog.child(colors);
                 if e.index < d.tags.len() {
-                    dialog = dialog.child(Button::new("delete-tag", "Remove tag…").on_click(
-                        cx.listener(|s, _: &ClickEvent, _, cx| {
-                            if let Some(d) = &mut s.tags {
-                                if let Some(e) = &mut d.editing {
-                                    e.removing = true;
-                                    d.error = None;
-                                    cx.notify();
+                    dialog = dialog.child(
+                        Button::new("delete-tag", "Remove tag…")
+                            .disabled(e.picking)
+                            .on_click(cx.listener(|s, _: &ClickEvent, _, cx| {
+                                if let Some(d) = &mut s.tags {
+                                    if let Some(e) = &mut d.editing {
+                                        e.removing = true;
+                                        d.error = None;
+                                        cx.notify();
+                                    }
                                 }
-                            }
-                        }),
-                    ));
+                            })),
+                    );
                 }
             }
             return Some(
@@ -254,6 +342,7 @@ impl Workspace {
                     .buttons(DialogButtons::new(
                         cancel,
                         Button::new("apply-tag", if e.removing { "Remove tag" } else { "Apply" })
+                            .disabled(e.picking)
                             .on_click(cx.listener(|s, _: &ClickEvent, w, cx| s.apply_tag(w, cx))),
                     ))
                     .into_any_element(),

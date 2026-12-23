@@ -15,6 +15,8 @@ Open **Settings → Keyboard shortcuts** and search by command or key. Select a 
 
 Open **Properties → Change icon** on one file or folder. Pick a built-in or system icon, browse for a local image, drop it on the picker, or reuse a recent import. **Restore default** removes the assignment. These preferences are local to omArke. In-app moves and renames carry them along. Changes made outside omArke may leave an assignment at its old path.
 
+To change the badge shared by every folder with a tag, open **Folder tags… → Edit → Change icon…**. The same picker is available for new tags. Choose **Follow tag color** to use the selected swatch, including **Theme** for the current accent. Select **Use preset** or any built-in tag symbol to switch back. Choose **Apply** in the picker and editor, then **Save tags**. The folder icon set in Properties stays independent.
+
 For a transparent PNG, **Follow theme accent** keeps the alpha channel and replaces the colors. **Trace to SVG** outlines pixels with at least 50% opacity. Check the preview for lost shading and fine detail. Use **Original colors** for photographs or multicolor artwork. Folder previews can be overlaid when thumbnails are available. The source stays untouched. Cached PNGs and optional traced SVGs live under `$XDG_DATA_HOME/omarke/icons` (normally `~/.local/share/omarke/icons`). The app uses a raster copy up to 512 px for display.
 
 Under **Settings → Appearance → Grid icons**, choose **Global** (default) or **Per folder**. Use the presets or slider to set the default from 32 to 256 px. Ctrl+wheel and the view menu adjust the current scope. Switching to Global keeps individual overrides for later. Reset clears those overrides and restores 88 px without changing the layout or sort order.

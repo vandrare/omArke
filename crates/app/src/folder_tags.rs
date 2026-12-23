@@ -15,6 +15,8 @@ use std::{
 pub(crate) struct Tag {
     pub name: String,
     pub icon: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub custom_icon: Option<crate::custom_icons::Assignment>,
     pub color: usize,
     pub paths: BTreeSet<PathBuf>,
 }
@@ -56,23 +58,46 @@ pub(crate) fn defaults() -> Vec<Tag> {
     .enumerate()
     .map(|(icon, name)| Tag {
         name: name.into(),
+        custom_icon: None,
         icon,
         color: [1, 2, 3, 4, 5, 6, 7, 3, 8][icon],
         paths: BTreeSet::new(),
     })
     .collect()
 }
+pub(crate) fn color(index: usize) -> gpui::Rgba {
+    let c = index % COLORS.len();
+    if c == 0 {
+        theme::signal()
+    } else {
+        gpui::rgb(COLORS[c].1)
+    }
+}
+
+pub(crate) fn glyph(
+    icon: usize,
+    custom: Option<&crate::custom_icons::Assignment>,
+    index: usize,
+    size: gpui::Pixels,
+) -> AnyElement {
+    let tint = color(index);
+    if let Some(image) = custom.and_then(|a| a.image(crate::custom_icons::rgb(tint))) {
+        return gpui::img(image)
+            .size(size)
+            .flex_none()
+            .object_fit(gpui::ObjectFit::Contain)
+            .into_any_element();
+    }
+    tinted(SYMBOLS[icon % SYMBOLS.len()].0, size, tint)
+}
+
 impl Tag {
     pub(crate) fn glyph(&self) -> AnyElement {
-        let c = self.color % COLORS.len();
-        tinted(
-            SYMBOLS[self.icon % SYMBOLS.len()].0,
+        glyph(
+            self.icon,
+            self.custom_icon.as_ref(),
+            self.color,
             theme::icon(),
-            if c == 0 {
-                theme::signal()
-            } else {
-                gpui::rgb(COLORS[c].1)
-            },
         )
     }
     pub(crate) fn toggle(&mut self, paths: &[PathBuf]) {
@@ -185,6 +210,22 @@ pub(crate) fn follow(moves: &Moves, cx: &mut App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn folder_tags_legacy_and_custom_icons() {
+        let mut tag = defaults().remove(0);
+        let old = serde_json::to_value(&tag).unwrap();
+        assert!(old.get("custom_icon").is_none());
+        assert_eq!(serde_json::from_value::<Tag>(old).unwrap(), tag);
+        tag.custom_icon = Some(
+            serde_json::from_value(
+                serde_json::json!({"file":"a".repeat(64)+".png","accent":true,"preview":false}),
+            )
+            .unwrap(),
+        );
+        let saved = serde_json::to_vec(&tag).unwrap();
+        assert_eq!(serde_json::from_slice::<Tag>(&saved).unwrap(), tag);
+    }
+
     #[test]
     fn folder_tags_settings_persist() {
         let mut settings = crate::settings::Settings::default();

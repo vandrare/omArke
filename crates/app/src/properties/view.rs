@@ -85,12 +85,17 @@ fn action(
 impl Properties {
     fn pick_icon(&mut self, cx: &mut Context<Self>) {
         let Some(row) = self.single() else { return };
-        let folder = row.entry.is_dir_like();
+        use crate::custom_icons::Target;
+        let target = if row.entry.is_dir_like() {
+            Target::Folder
+        } else {
+            Target::File
+        };
         let path = row.path.clone();
         let color = crate::custom_icons::accent();
         let task = cx
             .background_executor()
-            .spawn(async move { crate::custom_icons::pick(folder, color) });
+            .spawn(async move { crate::custom_icons::pick(target, color) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {

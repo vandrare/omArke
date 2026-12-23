@@ -113,7 +113,7 @@ class Picker:
         self.directory = Path(directory)
         self.accent = bytes.fromhex(accent[1:])
         self.source = None
-        self.win = Gtk.ApplicationWindow(application=app, title="omArke · Change icon", resizable=False)
+        self.win = Gtk.ApplicationWindow(application=app, title="omArke · Change tag icon" if kind == "tag" else "omArke · Change icon", resizable=False)
         column = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12,
                          margin_top=18, margin_bottom=18, margin_start=20, margin_end=20)
         self.win.set_child(column)
@@ -168,7 +168,8 @@ class Picker:
             self.images.append(picture)
         options = Gtk.Box(spacing=8)
         column.append(options)
-        self.mode = Gtk.DropDown.new_from_strings(["Original colors", "Follow theme accent", "Custom color"])
+        follow = "Follow tag color" if kind == "tag" else "Follow theme accent"
+        self.mode = Gtk.DropDown.new_from_strings(["Original colors", follow, "Custom color"])
         self.mode.set_selected(1)
         options.append(self.mode)
         self.color = Gtk.ColorButton()
