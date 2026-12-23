@@ -481,6 +481,7 @@ impl Properties {
                     if let FileOp::Rename { path, new_name } = &op {
                         // Tabs showing the folder (or one under it) follow it (#690).
                         crate::workspace::follow_rename_everywhere(path, &to, cx);
+                        crate::folder_tags::follow(&vec![(path.clone(), to.clone())], cx);
                         self.renamed(to, new_name);
                     }
                     if let Some(undo) = undo {

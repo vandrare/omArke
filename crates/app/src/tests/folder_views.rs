@@ -217,6 +217,7 @@ fn the_default_icon_size_reaches_folders_without_a_remembered_view(cx: &mut Test
 
     change_settings(cx, |s| {
         s.default_view = ViewMode::Icons;
+        s.global_grid_size = false;
         s.default_icon_size = IconSize::SMALL;
     });
     assert_eq!(view_mode(&view, cx), ViewMode::Icons);
@@ -722,4 +723,25 @@ fn every_group_collapses_and_expands_at_once(cx: &mut TestAppContext) {
     cx.dispatch_action(crate::explorer::ExpandAllGroups);
     cx.run_until_parked();
     assert_eq!(collapsed(&view, cx), 0);
+}
+
+#[gpui::test]
+fn grid_scope_switch_preserves_folder_overrides(cx: &mut TestAppContext) {
+    use crate::explorer::IconSize;
+    let (view, cx) = setup(cx, two_folders(), Arc::default(), r"C:\a");
+    wait_until(cx, &view, "load a", loaded(r"C:\a"));
+    let size = |cx: &mut VisualTestContext| view.update(cx, |v, _| v.icons.size);
+    change_settings(cx, |s| s.default_view = ViewMode::Icons);
+    cx.simulate_keystrokes("ctrl-shift-1");
+    go(&view, cx, r"C:\b");
+    assert_eq!(size(cx), IconSize::EXTRA_LARGE);
+    change_settings(cx, |s| s.global_grid_size = false);
+    cx.simulate_keystrokes("ctrl-shift-4");
+    assert_eq!(size(cx), IconSize::SMALL);
+    change_settings(cx, |s| s.global_grid_size = true);
+    assert_eq!(size(cx), IconSize::EXTRA_LARGE);
+    change_settings(cx, |s| s.global_grid_size = false);
+    assert_eq!(size(cx), IconSize::SMALL);
+    go(&view, cx, r"C:\a");
+    assert_eq!(size(cx), IconSize::EXTRA_LARGE);
 }

@@ -2,6 +2,14 @@
 
 This guide covers the Linux build from the main branch of [vandrare/omArke](https://github.com/vandrare/omArke).
 
+## Custom icons and grid size
+
+Open **Properties → Change icon** on one file or folder. Pick a built-in or system icon, browse for a local image, drop it on the picker, or reuse a recent import. **Restore default** removes the assignment. These preferences are local to omArke. In-app moves and renames carry them along. Changes made outside omArke may leave an assignment at its old path.
+
+For a transparent PNG, **Follow theme accent** keeps the alpha channel and replaces the colors. **Trace to SVG** outlines pixels with at least 50% opacity. Check the preview for lost shading and fine detail. Use **Original colors** for photographs or multicolor artwork. Folder previews can be overlaid when thumbnails are available. The source stays untouched. Cached PNGs and optional traced SVGs live under `$XDG_DATA_HOME/omarke/icons` (normally `~/.local/share/omarke/icons`). The app uses a raster copy up to 512 px for display.
+
+Under **Settings → Appearance → Grid icons**, choose **Global** (default) or **Per folder**. Use the presets or slider to set the default from 32 to 256 px. Ctrl+wheel and the view menu adjust the current scope. Switching to Global keeps individual overrides for later. Reset clears those overrides and restores 88 px without changing the layout or sort order.
+
 ## Customize Home
 
 Drag a heading to reorder sections or click it to collapse or expand the section. omArke remembers the layout. Choose which sections appear under **Settings → Sidebar and Home**.

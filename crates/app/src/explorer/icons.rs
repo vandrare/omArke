@@ -1,10 +1,10 @@
-//! Icon size of the Icons view: any size from Explorer's small icons to 256 px, past its extra
+//! Icon size of the Icons view: any size from 32 px to 256 px, past its extra
 //! large, picked with the slider in the view options flyout (`explorer/viewopts.rs`).
 //!
 //! - Ctrl+Shift+1/2/3/4 jump to extra large, large, medium and small icons (Explorer's keys).
 //! - Ctrl+mouse wheel over the list steps through [`IconSize::LADDER`]; past small icons it goes on
 //!   to Details, and from Details it comes back to small icons, as in Explorer.
-//! - The size is remembered per folder together with the view (`folder_views.rs`). The four named
+//! - Grid zoom uses the global default or a per-folder override in settings. The four named
 //!   sizes are stored by name, as before sizes became continuous, so older builds still read them.
 //! - Thumbnails are decoded at a size matching the tile and the display scale
 //!   ([`arke_core::thumbs::source_size`]), so they stay sharp on high DPI without decoding more
@@ -22,7 +22,7 @@ use super::{Explorer, ViewIcons, ViewIconsExtraLarge, ViewIconsMedium, ViewIcons
 use crate::theme;
 
 /// Icon size of the Icons view: the edge of a tile's image area in logical pixels, a multiple of
-/// [`IconSize::GRAIN`] from [`IconSize::SMALL`] to [`IconSize::LARGEST`].
+/// [`IconSize::GRAIN`] from 32 px to [`IconSize::LARGEST`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct IconSize(u16);
 
@@ -83,8 +83,11 @@ impl Default for IconSize {
 }
 
 impl IconSize {
-    /// Explorer's small icons (Ctrl+Shift+4), the smallest size.
+    /// Small preset (Ctrl+Shift+4).
     pub(crate) const SMALL: Self = Self(48);
+    pub(crate) const fn pixels(self) -> u16 {
+        self.0
+    }
     /// Medium icons (Ctrl+Shift+3).
     pub(crate) const MEDIUM: Self = Self(64);
     /// Large icons (Ctrl+Shift+2), the default.
@@ -97,7 +100,9 @@ impl IconSize {
     /// The slider moves in steps of this many pixels.
     const GRAIN: u16 = 4;
     /// Ctrl+wheel stops, smallest to largest: roughly even ratios, through the four named sizes.
-    pub(crate) const LADDER: [Self; 12] = [
+    pub(crate) const LADDER: [Self; 14] = [
+        Self(32),
+        Self(40),
         Self(48),
         Self(56),
         Self(64),
@@ -114,23 +119,23 @@ impl IconSize {
 
     /// The size nearest to `px` image pixels, clamped to the range and snapped to the grain.
     pub(crate) fn from_px(px: f32) -> Self {
-        let (lo, hi) = (f32::from(Self::SMALL.0), f32::from(Self::LARGEST.0));
+        let (lo, hi) = (32.0_f32, f32::from(Self::LARGEST.0));
         let grain = f32::from(Self::GRAIN);
         let px = if px.is_finite() { px } else { hi };
         let snapped = (px.clamp(lo, hi) / grain).round() * grain;
-        // Clamped to 48..=256 above, so the cast is exact.
+        // Clamped to 32..=256 above, so the cast is exact.
         Self(snapped as u16)
     }
 
     /// Where the size sits on the slider, 0 (small) to 1 (extra large).
     pub(crate) fn fraction(self) -> f32 {
-        let (lo, hi) = (f32::from(Self::SMALL.0), f32::from(Self::LARGEST.0));
+        let (lo, hi) = (32.0_f32, f32::from(Self::LARGEST.0));
         ((f32::from(self.0) - lo) / (hi - lo)).clamp(0., 1.)
     }
 
     /// The size at slider position `fraction`.
     pub(crate) fn from_fraction(fraction: f32) -> Self {
-        let (lo, hi) = (f32::from(Self::SMALL.0), f32::from(Self::LARGEST.0));
+        let (lo, hi) = (32.0_f32, f32::from(Self::LARGEST.0));
         Self::from_px(lo + fraction.clamp(0., 1.) * (hi - lo))
     }
 
@@ -150,7 +155,7 @@ impl IconSize {
             w: mix(ta.w, tb.w) * k,
             h: mix(ta.h, tb.h) * k,
             image: px(f32::from(self.0)) * k,
-            icon: mix(ta.icon, tb.icon) * k,
+            icon: mix(ta.icon, tb.icon).min(px(f32::from(self.0))) * k,
         }
     }
 
@@ -266,7 +271,7 @@ pub(crate) fn zoom(view: ViewMode, size: IconSize, steps: i32) -> Option<ZoomTar
                 at = if steps > 0 {
                     at.larger().unwrap_or(at)
                 } else {
-                    at.smaller().unwrap_or(at)
+                    at.smaller().filter(|v| *v >= IconSize::SMALL).unwrap_or(at)
                 };
             }
             return (at != size).then_some(ZoomTarget::Photos(at));
@@ -309,6 +314,21 @@ impl Explorer {
         // manipulation and stays instant.
         if self.view_mode != ViewMode::Icons {
             self.view_cue.fire();
+        }
+        let path = self.display_path().map(std::path::Path::to_owned);
+        if let Some(store) = crate::settings::SettingsStore::try_global(cx) {
+            store.update(cx, |st, cx| {
+                st.update(
+                    |s| {
+                        if s.global_grid_size {
+                            s.default_icon_size = size;
+                        } else if let Some(path) = path {
+                            s.grid_sizes.insert(path, size);
+                        }
+                    },
+                    cx,
+                )
+            });
         }
         self.set_icon_size(size);
         self.set_view_mode(ViewMode::Icons, cx);
@@ -481,7 +501,7 @@ mod tests {
         assert_eq!(zoom(icons, S::LARGE, 1), Some(Z::Icons(S::from_px(104.))));
         assert_eq!(zoom(icons, S::LARGE, -1), Some(Z::Icons(S::from_px(76.))));
         assert_eq!(zoom(icons, S::MEDIUM, -2), Some(Z::Icons(S::SMALL)));
-        assert_eq!(zoom(icons, S::SMALL, -1), Some(Z::Details));
+        assert_eq!(zoom(icons, S::SMALL, -1), Some(Z::Icons(S(40))));
         assert_eq!(
             zoom(icons, S::EXTRA_LARGE, 1),
             Some(Z::Icons(S::from_px(224.)))
@@ -516,7 +536,7 @@ mod tests {
         let all: Vec<IconSize> = (0..=200)
             .map(|i| IconSize::from_fraction(i as f32 / 200.))
             .collect();
-        assert_eq!(all.first(), Some(&IconSize::SMALL));
+        assert_eq!(all.first(), Some(&IconSize(32)));
         assert_eq!(all.last(), Some(&IconSize::LARGEST));
         for pair in all.windows(2) {
             let (a, b) = (pair[0].tile(), pair[1].tile());
@@ -538,7 +558,7 @@ mod tests {
     fn slider_positions_snap_and_round_trip() {
         assert_eq!(IconSize::from_px(89.), IconSize::LARGE);
         assert_eq!(IconSize::from_px(91.), IconSize::from_px(92.));
-        assert_eq!(IconSize::from_px(10.), IconSize::SMALL);
+        assert_eq!(IconSize::from_px(10.), IconSize(32));
         assert_eq!(IconSize::from_px(1e6), IconSize::LARGEST);
         assert_eq!(IconSize::from_px(f32::NAN), IconSize::LARGEST);
         for size in IconSize::LADDER {

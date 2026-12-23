@@ -64,6 +64,20 @@ def drives(mounts):
 
 
 def rows(home, config, mounts, dirs=()):
+    icons = config.get("custom_icons", {})
+    directory = Path(os.getenv("XDG_DATA_HOME") or (Path(home) / ".local/share")) / "omarke/icons"
+    for item in place_rows(home, config, mounts, dirs):
+        assignment = icons.get(item.get("path")) if isinstance(icons, dict) else None
+        if isinstance(assignment, dict):
+            name = assignment.get("file")
+            if (isinstance(name, str) and re.fullmatch(r"[a-f0-9]{64}\.png", name)
+                    and directory.is_absolute() and (directory / name).is_file()):
+                item["customIcon"] = (directory / name).as_uri()
+                item["accentIcon"] = assignment.get("accent") is True
+        yield item
+
+
+def place_rows(home, config, mounts, dirs=()):
     home = str(home)
     yield {"section": "places"}
     yield {"key": "home", "path": home}

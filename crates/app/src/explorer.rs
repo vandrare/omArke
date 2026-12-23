@@ -1650,7 +1650,7 @@ impl Explorer {
             if sort != self.sort {
                 self.apply_sort(sort, cx);
             }
-            if follow_view {
+            if follow_view && old_view != defaults.1 {
                 self.set_icon_size(defaults.2);
                 if defaults.1 != self.view_mode {
                     self.set_view_mode(defaults.1, cx);

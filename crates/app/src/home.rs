@@ -953,7 +953,7 @@ impl HomePage {
                     d.bg(theme::selection())
                 })
                 .hover(|s| s.bg(theme::wash()))
-                .child(path_icon(&file.path, theme::icon()))
+                .child(crate::custom_icons::icon(&file.path,theme::icon(),cx).unwrap_or_else(||path_icon(&file.path, theme::icon())))
                 .child(
                     div()
                         .flex_1()
@@ -1179,15 +1179,19 @@ impl HomePage {
             .border_1()
             .border_color(theme::line())
             .when(!selected, |d| d.hover(|s| s.bg(theme::wash())))
-            .child(match self.favorite_images.get(path) {
-                // The folder's own icon from its desktop.ini, in its own colors.
-                Some(image) => gpui::img(Arc::clone(image))
-                    .size(card_icon())
-                    .flex_none()
-                    .object_fit(gpui::ObjectFit::Contain)
-                    .into_any_element(),
-                None => crate::assets::tinted(icon, card_icon(), theme::text_muted()),
-            })
+            .child(
+                crate::custom_icons::icon(path, card_icon(), cx).unwrap_or_else(|| {
+                    match self.favorite_images.get(path) {
+                        // The folder's own icon from its desktop.ini, in its own colors.
+                        Some(image) => gpui::img(Arc::clone(image))
+                            .size(card_icon())
+                            .flex_none()
+                            .object_fit(gpui::ObjectFit::Contain)
+                            .into_any_element(),
+                        None => crate::assets::tinted(icon, card_icon(), theme::text_muted()),
+                    }
+                }),
+            )
             .child(
                 div()
                     .max_w_full()

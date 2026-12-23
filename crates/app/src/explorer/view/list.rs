@@ -572,7 +572,7 @@ impl Explorer {
                             .child(self.tree_lead(
                                 ix,
                                 entry,
-                                with_app_badge(
+                                self.path_at(ix).and_then(|(path,_)|crate::custom_icons::icon(&path,theme::icon(),cx)).unwrap_or_else(||with_app_badge(
                                     listed_visual(
                                         self.om_folder_color(entry,cx),                                        shares,
                                         entry,
@@ -584,7 +584,7 @@ impl Explorer {
                                     ),
                                     badges.get(k).cloned().flatten(),
                                     theme::icon(),
-                                ),
+                                )),
                                 cx,
                             ))
                             .children(self.tag_badges(ix,entry,false,cx))
@@ -962,7 +962,7 @@ impl Explorer {
                                     .flex()
                                     .items_center()
                                     .justify_center()
-                                    .child(match image {
+                                    .child(self.path_at(ix).and_then(|(path,_)|crate::custom_icons::visual(&path,tile.image,if !shares && known.is_none() && MediaKey::shows_pictures(entry){image.clone()}else{None},cx)).unwrap_or_else(||match image {
                                         // A plain folder only gets an image for its pictures
                                         // (a custom icon makes it another kind of folder, and a
                                         // known folder shows its own icon, #915).
@@ -986,7 +986,7 @@ impl Explorer {
                                             app_badges.get(k).cloned().flatten(),
                                             tile.icon,
                                         ),
-                                    })
+                                    }))
                                     .children(self.tag_badges(ix,entry,true,cx))
                                     .children(play),
                             )
@@ -1510,13 +1510,13 @@ impl Explorer {
             // after the name.
             .child(
                 self.name_block()
-                    .child(entry_visual(
+                    .child(base.and_then(|dir|crate::custom_icons::icon(&dir.join(&*hit.rel),theme::icon(),cx)).unwrap_or_else(||entry_visual(
                         entry,
                         None,
                         theme::icon(),
                         theme::icon(),
                         self.measured.ui_scale,
-                    ))
+                    )))
                     .child(
                         div()
                             .flex_1()

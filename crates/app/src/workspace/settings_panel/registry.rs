@@ -698,6 +698,37 @@ pub(super) static ROWS: &[Row] = &[
         &appearance::density_options(),
         &s.density
     ))),
+    Row::new(
+        (P::Appearance, G::Type, 35),
+        "grid-icons",
+        "settings.grid_icons",
+        appearance::grid_icons,
+    )
+    .words(&["size", "global", "zoom", "folder"])
+    .holds(Holds::Value(Value {
+        differs: |s, d| {
+            s.global_grid_size != d.global_grid_size
+                || s.default_icon_size != d.default_icon_size
+                || s.grid_sizes != d.grid_sizes
+        },
+        copy: |to, from| {
+            to.global_grid_size = from.global_grid_size;
+            to.default_icon_size = from.default_icon_size;
+            to.grid_sizes.clone_from(&from.grid_sizes);
+        },
+        words: |s| {
+            Cow::Owned(format!(
+                "{} · {} px · {} overrides",
+                if s.global_grid_size {
+                    "Global"
+                } else {
+                    "Per folder"
+                },
+                s.default_icon_size.pixels(),
+                s.grid_sizes.len()
+            ))
+        },
+    })),
     // Where the layout editor and the way back to the built-in arrangement can always be found,
     // whatever was hidden; the arrangement itself isn't a setting of any row (`layout.rs`).
     Row::new(

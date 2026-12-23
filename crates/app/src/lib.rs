@@ -77,6 +77,7 @@ mod cli;
 mod cloud_places;
 mod commands;
 mod crashlog;
+mod custom_icons;
 mod disk_turns;
 mod explorer;
 mod external;

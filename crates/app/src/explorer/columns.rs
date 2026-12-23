@@ -441,7 +441,7 @@ impl Explorer {
                         theme::text()
                     })
                     .when(is_cut, |d| d.opacity(0.5))
-                    .child(listed_visual(
+                    .child(crate::custom_icons::icon(&path,theme::icon(),cx).unwrap_or_else(||listed_visual(
                         if is_dir {crate::assets::folder_color(&path,cx)} else {None},
                         shares,
                         entry,
@@ -450,7 +450,7 @@ impl Explorer {
                         theme::icon(),
                         theme::icon(),
                         self.measured.ui_scale,
-                    ))
+                    )))
                     .child(
                         div()
                             .flex_1()

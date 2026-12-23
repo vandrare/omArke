@@ -157,6 +157,20 @@ pub(crate) fn follow(moves: &Moves, cx: &mut App) {
     let Some(store) = SettingsStore::try_global(cx) else {
         return;
     };
+    let s = &store.read(cx).settings;
+    let icons = crate::custom_icons::moved(&s.custom_icons, moves);
+    let sizes = crate::custom_icons::moved(&s.grid_sizes, moves);
+    if icons != s.custom_icons || sizes != s.grid_sizes {
+        store.update(cx, |st, cx| {
+            st.update(
+                |s| {
+                    s.custom_icons = icons;
+                    s.grid_sizes = sizes;
+                },
+                cx,
+            )
+        });
+    }
     let old = &store.read(cx).settings.folder_tags;
     if !old.iter().any(|t| !t.paths.is_empty()) {
         return;

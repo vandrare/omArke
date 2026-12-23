@@ -1,4 +1,5 @@
 import QtQuick
+import Qt5Compat.GraphicalEffects
 import Quickshell
 import Quickshell.Io
 import qs.Commons
@@ -193,6 +194,8 @@ BarWidget {
 
   component Place: Rectangle {
     id: place
+    property string customIcon: ""
+    property bool accentIcon: false
     required property string icon
     required property string label
     property string trailing: ""
@@ -210,7 +213,18 @@ BarWidget {
       horizontalAlignment: Text.AlignHCenter
       font.pixelSize: Style.font.iconSmall
       color: Qt.alpha(Commons.Color.popups.text, 0.69)
-      text: place.icon
+      text: art.status === Image.Ready ? "" : place.icon
+      Image {
+        id: art
+        anchors.centerIn: parent
+        width: parent.width
+        height: width
+        source: place.customIcon
+        asynchronous: true
+        fillMode: Image.PreserveAspectFit
+        layer.enabled: place.accentIcon
+        layer.effect: ColorOverlay { color: Commons.Color.accent }
+      }
     }
     Label {
       anchors.left: symbol.right
@@ -339,6 +353,8 @@ BarWidget {
             }
             Place {
               visible: !line.heading
+              customIcon: line.modelData.customIcon || ""
+              accentIcon: !!line.modelData.accentIcon
               icon: root.icons[line.modelData.icon || line.modelData.key] || ""
               label: line.modelData.key ? words.t(line.modelData.key) : (line.modelData.name || "")
               onPicked: root.openPath(line.modelData.path)

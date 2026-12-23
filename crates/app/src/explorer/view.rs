@@ -289,6 +289,18 @@ impl Render for Explorer {
         let (window_id, view) = (window.window_handle().window_id(), cx.entity_id());
         self.media
             .update(cx, |m, cx| m.drawing(window_id, view, cx));
+        if self.view_mode == super::ViewMode::Icons
+            && let Some(store) = crate::settings::SettingsStore::try_global(cx)
+        {
+            let s = &store.read(cx).settings;
+            let size = self
+                .display_path()
+                .filter(|_| !s.global_grid_size)
+                .and_then(|path| s.grid_sizes.get(path))
+                .copied()
+                .unwrap_or(s.default_icon_size);
+            self.set_icon_size(size);
+        }
         self.before_render(window, cx);
         let searching = self.search_box_state(window, cx) == layout::SearchBox::Typing;
         div()

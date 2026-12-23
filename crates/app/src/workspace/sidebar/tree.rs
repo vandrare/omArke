@@ -442,7 +442,7 @@ impl Sidebar {
                     cue,
                     cx,
                 ))
-                .child(match icon {
+                .child(crate::custom_icons::icon(path,theme::icon(),cx).unwrap_or_else(||match icon {
                     TreeIcon::Folder|TreeIcon::Place(_) if crate::assets::folder_color(path,cx).is_some()=>crate::assets::colored_folder(crate::assets::folder_color(path,cx).unwrap_or_else(theme::signal),theme::icon()),
                     TreeIcon::Place(Icon::Drive) => crate::assets::drive_icon(
                         Icon::Drive,
@@ -460,7 +460,7 @@ impl Sidebar {
                         .flex_none()
                         .object_fit(gpui::ObjectFit::Contain)
                         .into_any_element(),
-                })
+                }))
                 .child(match renaming {
                     Some(input) => crate::place_names::rename_box(input),
                     None => tree_label(label, space).into_any_element(),

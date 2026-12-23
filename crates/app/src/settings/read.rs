@@ -126,7 +126,7 @@ settings! {
         sidebar_peek sidebar_follow
         layout_tip_seen font background_image transparency background_opacity ui_scale sidebar_width follow_rounding semantic_icons toolbar_pct preview_pct terminal_app codex_menu folder_colors scroll_positions
         sidebar_split show_hidden show_extensions show_thumbnails network_thumbnails
-        sort_descending default_icon_size remember_folder_views keep_running open_folders_in_arke
+        sort_descending global_grid_size grid_sizes custom_icons default_icon_size remember_folder_views keep_running open_folders_in_arke
         win_e_opens_arke single_window swipe_nav fast_recycle fast_copy confirm_recycle
         warn_extension_change queue_same_drive verify_copies external_copy double_click_up
         folder_sizes hide_dotfiles show_protected single_click point_to_select show_checkboxes

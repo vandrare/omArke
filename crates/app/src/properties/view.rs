@@ -83,6 +83,44 @@ fn action(
 }
 
 impl Properties {
+    fn pick_icon(&mut self, cx: &mut Context<Self>) {
+        let Some(row) = self.single() else { return };
+        let folder = row.entry.is_dir_like();
+        let path = row.path.clone();
+        let color = crate::custom_icons::accent();
+        let task = cx
+            .background_executor()
+            .spawn(async move { crate::custom_icons::pick(folder, color) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                if !this.single().is_some_and(|row| row.path == path) {
+                    return;
+                }
+                match result {
+                    Ok(value) => {
+                        crate::settings::SettingsStore::global(cx).update(cx, |st, cx| {
+                            st.update(
+                                |s| {
+                                    if let Some(a) = value {
+                                        s.custom_icons.insert(path, a);
+                                    } else {
+                                        s.custom_icons.remove(&path);
+                                    }
+                                },
+                                cx,
+                            )
+                        });
+                        cx.refresh_windows();
+                    }
+                    Err(msg) if msg != "Cancelled" => this.name_error = Some(msg),
+                    _ => {}
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
     /// The picture or icon, the name, what is worth knowing about the item and the quick actions.
     #[expect(
         clippy::too_many_lines,
@@ -118,6 +156,9 @@ impl Properties {
                 px(60.),
             ),
         };
+        let inner = single
+            .and_then(|r| crate::custom_icons::icon(&r.path, px(60.), cx))
+            .unwrap_or(inner);
         let thumb = div()
             .id("props-hero")
             .debug_selector(|| "props-hero".to_owned())
@@ -186,12 +227,29 @@ impl Properties {
         let height = (EST_NAME
             + lines.len() as f32 * EST_LINE
             + actions.as_ref().map_or(0., |(_, h)| h + 8.))
-        .max(HERO_H);
+        .max(HERO_H + 40.);
         let element = div()
             .flex()
             .items_start()
             .gap(theme::s_16())
-            .child(thumb)
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap(theme::s_4())
+                    .child(thumb.when(single.is_some() && !drive, |d| {
+                        d.cursor_pointer()
+                            .on_click(cx.listener(|this, _, _, cx| this.pick_icon(cx)))
+                    }))
+                    .when(single.is_some() && !drive, |d| {
+                        d.child(
+                            crate::components::Button::new("change-icon", "Change icon")
+                                .in_row()
+                                .key_stop()
+                                .on_click(cx.listener(|this, _, _, cx| this.pick_icon(cx))),
+                        )
+                    }),
+            )
             .child(
                 div()
                     .flex_1()

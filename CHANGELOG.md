@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.28 (2026-12-23)
+
+### Features
+
+- Customize file and folder icons with theme colors and SVG tracing, and set grid sizes globally or per folder
+
 ## 0.13.27 (2026-12-23)
 
 ### Features

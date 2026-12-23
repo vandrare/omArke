@@ -220,6 +220,7 @@ pub(crate) struct SettingsPanel {
     /// Thumbnail of the background image, decoded in the background when it changes.
     backdrop: Option<appearance::BackdropThumb>,
     /// Whether the opacity slider is being dragged.
+    grid_drag: Rc<Cell<bool>>,
     slider_drag: Rc<Cell<bool>>,
     glass_drag: [Rc<Cell<bool>>; 2],
     /// "Remove Arke from this PC" confirmation, when open.
@@ -918,6 +919,7 @@ impl SettingsPanel {
             dropdown_buttons: Rc::default(),
             dropdown_window,
             backdrop: None,
+            grid_drag: Rc::default(),
             slider_drag: Rc::default(),
             glass_drag: Default::default(),
             #[cfg(windows)]

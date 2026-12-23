@@ -1110,6 +1110,9 @@ pub(crate) struct Settings {
     pub(crate) default_view: ViewMode,
     /// Icon size of the Icons view for new tabs and folders with no view of their own (#477).
     /// Older files and older versions have none: it stays the size Icons always had.
+    pub(crate) global_grid_size: bool,
+    pub(crate) grid_sizes: std::collections::BTreeMap<PathBuf, IconSize>,
+    pub(crate) custom_icons: std::collections::BTreeMap<PathBuf, crate::custom_icons::Assignment>,
     pub(crate) default_icon_size: IconSize,
     /// Remember the view and sort for each folder (`folder_views.rs`), like Windows File Explorer.
     /// Off: every tab keeps its own view and sort, following the defaults until changed.
@@ -1413,6 +1416,9 @@ impl Default for Settings {
             sort_descending: false,
             folders: FolderOrder::default(),
             default_view: ViewMode::default(),
+            global_grid_size: true,
+            grid_sizes: Default::default(),
+            custom_icons: Default::default(),
             default_icon_size: IconSize::default(),
             remember_folder_views: true,
             keep_running: !cfg!(target_os = "linux"),

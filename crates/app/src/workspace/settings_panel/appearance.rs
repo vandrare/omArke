@@ -1128,3 +1128,85 @@ pub(super) fn transparency(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyE
     }
     body.into_any_element()
 }
+
+pub(super) fn grid_icons(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    use crate::explorer::IconSize;
+    let size = p.s.default_icon_size;
+    let slider = crate::slider::slider(
+        size.fraction(),
+        p.panel.grid_drag.clone(),
+        Rc::new(|f, _, cx| {
+            let next = IconSize::from_fraction(f);
+            if SettingsStore::global(cx)
+                .read(cx)
+                .settings
+                .default_icon_size
+                != next
+            {
+                set(cx, |s| s.default_icon_size = next);
+            }
+        }),
+    )
+    .w(slider_w());
+    let presets = div().flex().gap(theme::s_4()).children(
+        [
+            ("grid-sm", "Small", IconSize::SMALL),
+            ("grid-md", "Medium", IconSize::MEDIUM),
+            ("grid-lg", "Large", IconSize::LARGE),
+            ("grid-xl", "Extra large", IconSize::EXTRA_LARGE),
+        ]
+        .into_iter()
+        .map(|(id, label, v)| {
+            text_button(id, label, move |_, _, cx| {
+                set(cx, |s| s.default_icon_size = v)
+            })
+        }),
+    );
+    let scope = choice(
+        "grid-scope",
+        &[(true, "Global".into()), (false, "Per folder".into())],
+        p.s.global_grid_size,
+        |s, v| s.global_grid_size = v,
+        p.ui,
+    );
+    let reset = text_button("reset-grid", "Reset", |_, _, cx| {
+        set(cx, |s| {
+            s.grid_sizes.clear();
+            s.default_icon_size = IconSize::default();
+        })
+    });
+    let description =
+        "Ctrl+wheel changes all grids or just this folder. List and Details stay independent.";
+    let preview = crate::assets::cypher(Icon::Folder.path(), size.tile().icon);
+    div()
+        .flex()
+        .flex_col()
+        .gap(theme::s_8())
+        .child(card(
+            Icon::Folder,
+            "Grid icons",
+            Some(description.into()),
+            scope,
+        ))
+        .child(card(
+            Icon::Folder,
+            format!("Default size · {} px", size.pixels()),
+            Some("32–256 px".into()),
+            slider.into_any_element(),
+        ))
+        .child(div().flex().justify_center().child(presets))
+        .child(div().flex().justify_center().child(preview))
+        .child(card(
+            Icon::Folder,
+            "Reset grid sizes",
+            Some(
+                format!(
+                    "Clear {} folder overrides and restore 88 px.",
+                    p.s.grid_sizes.len()
+                )
+                .into(),
+            ),
+            reset,
+        ))
+        .into_any_element()
+}

@@ -7,6 +7,19 @@ from tempfile import TemporaryDirectory
 
 
 class Places(unittest.TestCase):
+    def test_custom_icon_only_from_cache(self):
+        with TemporaryDirectory() as d, patch.dict("os.environ", {"XDG_DATA_HOME": d}):
+            directory = Path(d) / "omarke/icons"
+            directory.mkdir(parents=True)
+            name = "a" * 64 + ".png"
+            (directory / name).touch()
+            data = {"custom_icons": {"/home/test": {"file": name, "accent": True}}}
+            item = list(rows("/home/test", data, []))[1]
+            self.assertEqual(item["customIcon"], (directory / name).as_uri())
+            self.assertTrue(item["accentIcon"])
+            data["custom_icons"]["/home/test"]["file"] = "../other.png"
+            self.assertNotIn("customIcon", list(rows("/home/test", data, []))[1])
+
     def test_names_are_data(self):
         path = '/example/<img src="test"> $(example)'
         items = list(rows('/home/test', {'folder_tags':[{'name':'<b>tag</b>', 'paths':[path,path,'--invalid']}]}, []))

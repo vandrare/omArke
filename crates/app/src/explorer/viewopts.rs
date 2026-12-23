@@ -370,7 +370,7 @@ impl Explorer {
             let size = IconSize::from_fraction(fraction);
             let _ = this.update(cx, |this, cx| {
                 if this.view_mode == ViewMode::Photos {
-                    this.pick_photo_size(size, cx);
+                    this.pick_photo_size(size.max(IconSize::SMALL), cx);
                 } else {
                     this.pick_icon_size(size, cx);
                 }

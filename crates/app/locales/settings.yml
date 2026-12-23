@@ -1266,6 +1266,8 @@ settings.ui_scale:
   fr: "Échelle de l'interface"
   ko: "인터페이스 배율"
   th: "ขนาดอินเทอร์เฟซ"
+settings.grid_icons:
+  en: Grid icons
 settings.list_density:
   en: Layout spacing
   de: Listendichte

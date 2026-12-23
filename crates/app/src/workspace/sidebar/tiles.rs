@@ -190,28 +190,31 @@ impl Sidebar {
     ) -> gpui::Stateful<gpui::Div> {
         let large = layout.large();
         // The folder's own icon from its desktop.ini (#274) in its own colors, else the place's.
-        let glyph = match custom {
-            Some(image) => gpui::img(image)
-                .size(tile_icon_size(large))
-                .flex_none()
-                .object_fit(gpui::ObjectFit::Contain)
-                .into_any_element(),
-            None if crate::assets::folder_color(path, cx).is_some() => {
-                crate::assets::colored_folder(
-                    crate::assets::folder_color(path, cx).unwrap_or_else(theme::signal),
-                    tile_icon_size(large),
-                )
-            }
-            None => crate::assets::tinted(
-                icon,
-                tile_icon_size(large),
-                if here {
-                    theme::signal()
-                } else {
-                    theme::text_muted()
-                },
-            ),
-        };
+        let glyph =
+            crate::custom_icons::icon(path, tile_icon_size(large), cx).unwrap_or_else(|| {
+                match custom {
+                    Some(image) => gpui::img(image)
+                        .size(tile_icon_size(large))
+                        .flex_none()
+                        .object_fit(gpui::ObjectFit::Contain)
+                        .into_any_element(),
+                    None if crate::assets::folder_color(path, cx).is_some() => {
+                        crate::assets::colored_folder(
+                            crate::assets::folder_color(path, cx).unwrap_or_else(theme::signal),
+                            tile_icon_size(large),
+                        )
+                    }
+                    None => crate::assets::tinted(
+                        icon,
+                        tile_icon_size(large),
+                        if here {
+                            theme::signal()
+                        } else {
+                            theme::text_muted()
+                        },
+                    ),
+                }
+            });
         let open = path.to_path_buf();
         let tab_path = path.to_path_buf();
         let menu_path = path.to_path_buf();
