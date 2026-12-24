@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.31 (2026-12-24)
+
+### Fixes
+
+- Keep folder tag backgrounds transparent in grid view
+
 ## 0.13.30 (2026-12-23)
 
 ### Features

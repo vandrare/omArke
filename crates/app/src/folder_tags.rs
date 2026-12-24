@@ -130,13 +130,8 @@ pub(crate) fn badges(path: &Path, tile: bool, cx: &App) -> Option<AnyElement> {
         .items_center()
         .gap(theme::scaled_px(2.));
     if tile {
-        row = row
-            .absolute()
-            .right_0()
-            .bottom_0()
-            .bg(theme::surface())
-            .rounded(theme::r_4())
-            .p(theme::scaled_px(2.));
+        // Keep the tile visible through transparent parts of each badge.
+        row = row.absolute().right_0().bottom_0().p(theme::scaled_px(2.));
     }
     let limit = if tile { 2 } else { 3 };
     for tag in matches.by_ref().take(limit) {
