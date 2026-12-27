@@ -260,7 +260,7 @@ impl Workspace {
             .rounded(theme::r_8())
             .cursor_pointer()
             .hover(|s| s.bg(theme::wash_strong()))
-            .child(icon(Icon::Sidebar, false))
+            .child(svg().path(Icon::Sidebar.path()).size(theme::toolbar_size(theme::scaled_px(22.)).min(theme::h_ctl())).text_color(theme::text_muted()))
             // Below the button like Back and Forward beside it, not at the mouse (#246).
             .tooltip_below(format!("{label} (Ctrl+B)"))
             // Where the layout editor finds it (`layout/marks.rs`).
@@ -452,8 +452,7 @@ impl Sidebar {
     }
 
     /// Vertical tabs: the sidebar top row has the Arke mark, then back, forward and refresh for the
-    /// active pane (like Arc); the rest is window drag area. The mark sits on the sidebar's icon
-    /// column; no name, since the taskbar and Alt+Tab already show it.
+    /// active pane (like Arc); the rest is window drag area. The name yields to navigation on narrow sidebars.
     pub(super) fn render_brand_row(&self, cx: &App) -> Option<gpui::Div> {
         use crate::explorer::{GoForward, Refresh, ghost_button, ghost_button_signal};
         let view = self.props.view.clone()?;
@@ -525,6 +524,8 @@ impl Sidebar {
         if buttons.is_empty() && toggle.is_none() {
             return None;
         }
+        let show_name = Self::brand_room()
+            >= (theme::h_ctl() + theme::s_2()) * buttons.len() as f32 + theme::scaled_px(96.);
         Some(
             marks::mark(div(), Mark::SidebarTop)
                 .w(theme::sidebar_full_width())
@@ -542,7 +543,7 @@ impl Sidebar {
                         .flex()
                         .items_center()
                         .pl(theme::s_12())
-                        .child(crate::brand::sidebar_mark()),
+                        .child(crate::brand::sidebar_mark(show_name)),
                 )
                 .children(buttons)
                 .child(
@@ -555,14 +556,18 @@ impl Sidebar {
         )
     }
 
+    fn brand_room() -> gpui::Pixels {
+        let mark = theme::scaled_px(26.) + theme::s_8() + theme::s_2();
+        let toggle = theme::s_2() + theme::h_ctl() + theme::s_8();
+        theme::sidebar_full_width() - theme::s_12() - mark - toggle
+    }
+
     /// The buttons of the sidebar's top row a narrow sidebar has room for, beside the mark and the
     /// sidebar's own button, which they pushed out over the tabs (#985). The layout editor's goes
     /// first (it is in the menus too), then Refresh (F5), then Forward.
     fn fitting(mut here: Vec<(crate::layout::Item, bool)>) -> Vec<(crate::layout::Item, bool)> {
         use crate::layout::Item;
-        let mark = theme::s_4() + theme::icon() + theme::s_8() + theme::s_2();
-        let toggle = theme::s_2() + theme::h_ctl() + theme::s_8();
-        let room = theme::sidebar_full_width() - theme::s_12() - mark - toggle;
+        let room = Self::brand_room();
         let button = theme::h_ctl() + theme::s_2();
         for item in [Item::EditLayout, Item::Refresh, Item::Forward] {
             if button * here.len() as f32 <= room {

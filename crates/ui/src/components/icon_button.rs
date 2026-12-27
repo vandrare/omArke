@@ -27,6 +27,8 @@ pub enum IconButtonSize {
     /// A full control's height with a 16 px icon: the top bar.
     #[default]
     Large,
+    /// Header controls keep their usual hit area.
+    Header,
 }
 
 impl IconButtonSize {
@@ -36,6 +38,7 @@ impl IconButtonSize {
             Self::Small => (theme::s_20(), theme::r_4(), theme::icon_sm()),
             Self::Compact => (theme::h_ctl_xs(), theme::r_4(), theme::icon()),
             Self::Medium => (theme::h_ctl_sm(), theme::r_8(), theme::icon()),
+            Self::Header => (theme::h_ctl(), theme::r_8(), theme::scaled_px(22.)),
             Self::Large => (theme::h_ctl(), theme::r_8(), theme::icon()),
         }
     }

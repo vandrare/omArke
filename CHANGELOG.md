@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.32 (2026-12-27)
+
+### Fixes
+
+- Match Stacks header icons and add a themed Omarke title and copyright and version footer
+
 ## 0.13.31 (2026-12-24)
 
 ### Fixes

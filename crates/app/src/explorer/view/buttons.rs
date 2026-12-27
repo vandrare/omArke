@@ -92,6 +92,10 @@ fn ghost_button_inked(
     let tip = SharedString::from(tip.to_string());
     crate::components::IconButton::new(id, icon, tip.clone())
         .disabled(!enabled)
+        .when(
+            matches!(id, "back" | "forward" | "refresh" | "edit-layout"),
+            |b| b.size(crate::components::IconButtonSize::Header),
+        )
         .turn(turn)
         .when_some(ink, crate::components::IconButton::icon_color)
         .into_div()
@@ -147,7 +151,7 @@ pub(in crate::explorer) fn caption_group(window: &Window) -> gpui::Div {
             .child(
                 svg()
                     .path(icon.path())
-                    .size(theme::icon())
+                    .size(theme::toolbar_size(theme::scaled_px(if close { 28. } else { 22. })).min(theme::h_ctl()))
                     .text_color(if close && crate::caption::close_edge_hovered() {
                         theme::on_danger()
                     } else if close {theme::text()} else {
