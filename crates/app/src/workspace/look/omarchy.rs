@@ -17,6 +17,7 @@ pub(super) struct Colors {
 
 thread_local! {
     pub(super) static GLASS: Cell<DesktopOpacity> = const { Cell::new(DesktopOpacity::SOLID) };
+    pub(super) static FONT: std::cell::RefCell<Option<(String,u32)>> = const { std::cell::RefCell::new(None) };
     static CURRENT: Cell<Option<Colors>> = const { Cell::new(None) };
 }
 
@@ -87,6 +88,27 @@ fn read(path: &std::path::Path) -> Option<Colors> {
     parse(&std::fs::read_to_string(path).ok()?)
 }
 
+fn shell_font(source: &str) -> Option<(String, u32)> {
+    let table = source.parse::<toml::Table>().ok()?;
+    let font = table.get("font")?;
+    let family = font
+        .get("family")
+        .and_then(toml::Value::as_str)
+        .unwrap_or("")
+        .trim()
+        .to_owned();
+    let size = font
+        .get("base-size")
+        .and_then(toml::Value::as_integer)
+        .unwrap_or(12)
+        .clamp(9, 20);
+    Some((family, size as u32))
+}
+
+fn read_font(prefs: &std::path::Path) -> Option<(String, u32)> {
+    shell_font(&std::fs::read_to_string(prefs.with_file_name("shell.toml")).ok()?)
+}
+
 pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspace>) {
     if std::env::var_os("ARKE_NO_OMARCHY").is_some() {
         return;
@@ -104,6 +126,8 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
         .map(PathBuf::from)
         .unwrap_or_else(|| home.join(".config"))
         .join("omarchy/omasettings.json");
+    let mut font = read_font(&settings);
+    FONT.replace(font.clone());
     let mut glass = read_opacity(&toggles, &settings);
     GLASS.set(glass);
     let mut modified = std::fs::metadata(&path).and_then(|m| m.modified()).ok();
@@ -132,7 +156,7 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
             let file = path.clone();
             let toggle = toggles.clone();
             let prefs = settings.clone();
-            let (stamp, next, rounded, next_glass) = cx
+            let (stamp, next, rounded, next_glass, next_font) = cx
                 .background_executor()
                 .spawn(async move {
                     let stamp = std::fs::metadata(&file).and_then(|m| m.modified()).ok();
@@ -146,19 +170,26 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
                         next,
                         refresh_rounding(),
                         read_opacity(&toggle, &prefs),
+                        read_font(&prefs),
                     )
                 })
                 .await;
             if next.is_some() {
                 modified = stamp;
             }
-            if glass == next_glass && !rounded && (previous == next || next.is_none()) {
+            if font == next_font
+                && glass == next_glass
+                && !rounded
+                && (previous == next || next.is_none())
+            {
                 continue;
             }
             // Hyprland can clear per-window properties when its configuration reloads.
             if glass != next_glass && BLUR.load(std::sync::atomic::Ordering::Relaxed) != 0 {
                 crate::explorer::spawn_thread("omarke-resync", sync_surfaces);
             }
+            font = next_font;
+            FONT.replace(font.clone());
             glass = next_glass;
             GLASS.set(glass);
             previous = next.or(previous);
@@ -180,6 +211,19 @@ pub(in crate::workspace) fn follow(window: &mut Window, cx: &mut Context<Workspa
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typography_reads_shell_and_bounds_sizes() {
+        assert_eq!(
+            shell_font("[font]\nfamily='JetBrainsMono Nerd Font'\nbase-size=18"),
+            Some(("JetBrainsMono Nerd Font".into(), 18))
+        );
+        assert_eq!(
+            shell_font("[font]\nbase-size=99"),
+            Some((String::new(), 20))
+        );
+        assert_eq!(shell_font("broken"), None);
+    }
 
     #[test]
     fn omarchy_colors() {

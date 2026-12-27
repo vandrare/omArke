@@ -237,6 +237,7 @@ pub(super) fn name_cell(
                     })
                     .min_w_0()
                     .truncate()
+                    .text_size(theme::filename_font())
                     .child(shown)
                     .when_some(on_press, |d, press| {
                         d.on_mouse_down(MouseButton::Left, press)

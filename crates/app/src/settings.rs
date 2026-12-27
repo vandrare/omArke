@@ -1072,6 +1072,13 @@ pub(crate) struct Settings {
     pub(crate) material: Material,
     /// UI font name; empty means default.
     pub(crate) font: String,
+    pub(crate) follow_shell_font: bool,
+    pub(crate) global_size: u32,
+    pub(crate) header_size: u32,
+    pub(crate) sidebar_size: u32,
+    pub(crate) filename_size: u32,
+    pub(crate) footer_size: u32,
+
     /// Image drawn under the file list.
     pub(crate) background_image: Option<PathBuf>,
     pub(crate) transparency: Transparency,
@@ -1392,6 +1399,13 @@ impl Default for Settings {
             nav_pane_bar: Vec::new(),
             layout_tip_seen: false,
             font: String::new(),
+            follow_shell_font: false,
+            global_size: 14,
+            header_size: 0,
+            sidebar_size: 0,
+            filename_size: 0,
+            footer_size: 0,
+
             background_image: None,
             transparency: Transparency::default(),
             background_opacity: 20,

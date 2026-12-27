@@ -803,7 +803,7 @@ impl Explorer {
                 // Two lines can't fit (long name with no break points): ellipsize the second line
                 // rather than clipping the sides.
                 .text_ellipsis()
-                .text_size(theme::fs_12())
+                .text_size(theme::grid_font())
                 .child(self.shown_name_of(entry))
                 .on_mouse_down(
                     MouseButton::Left,

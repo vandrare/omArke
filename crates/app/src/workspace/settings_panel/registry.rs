@@ -669,16 +669,77 @@ pub(super) static ROWS: &[Row] = &[
         },
     })),
     Row::new(
+        (P::Appearance, G::Type, 5),
+        "follow-shell-font",
+        "settings.follow_shell_font",
+        appearance::follow_shell_font,
+    )
+    .when(|_| cfg!(target_os = "linux"))
+    .holds(on_off!(follow_shell_font)),
+    Row::new(
         (P::Appearance, G::Type, 10),
         "font",
         "settings.font",
         appearance::font,
     )
+    .when(|p| !p.s.follow_shell_font)
     .holds(plain!(font, |s| if s.font.is_empty() {
         t!("settings.font_default")
     } else {
         Cow::Owned(s.font.clone())
     })),
+    Row::new(
+        (P::Appearance, G::Type, 11),
+        "global-size",
+        "settings.global_size",
+        appearance::global_size,
+    )
+    .when(|p| !p.s.follow_shell_font)
+    .holds(plain!(global_size, |s| appearance::size_label(
+        s.global_size
+    ))),
+    Row::new(
+        (P::Appearance, G::Type, 12),
+        "header-size",
+        "settings.header_size",
+        appearance::header_size,
+    )
+    .holds(plain!(header_size, |s| appearance::size_label(
+        s.header_size
+    ))),
+    Row::new(
+        (P::Appearance, G::Type, 13),
+        "sidebar-size",
+        "settings.sidebar_size",
+        appearance::sidebar_size,
+    )
+    .holds(plain!(sidebar_size, |s| appearance::size_label(
+        s.sidebar_size
+    ))),
+    Row::new(
+        (P::Appearance, G::Type, 14),
+        "filename-size",
+        "settings.filename_size",
+        appearance::filename_size,
+    )
+    .holds(plain!(filename_size, |s| appearance::size_label(
+        s.filename_size
+    ))),
+    Row::new(
+        (P::Appearance, G::Type, 15),
+        "footer-size",
+        "settings.footer_size",
+        appearance::footer_size,
+    )
+    .holds(plain!(footer_size, |s| appearance::size_label(
+        s.footer_size
+    ))),
+    Row::new(
+        (P::Appearance, G::Type, 16),
+        "type-preview",
+        "settings.type_preview",
+        appearance::type_preview,
+    ),
     Row::new(
         (P::Appearance, G::Type, 20),
         "ui-scale",
@@ -763,7 +824,8 @@ pub(super) static ROWS: &[Row] = &[
         "om-font",
         "om.font",
         super::desktop::font,
-    ),
+    )
+    .when(|p| !p.s.follow_shell_font),
     Row::new(
         (P::Omarchy, G::Desktop, 40),
         "om-follow_rounding",

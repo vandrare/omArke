@@ -424,6 +424,20 @@ accent.graphite:
   fr: "Graphite"
   ko: "흑연색"
   th: "เทากราไฟต์"
+settings.follow_shell_font:
+  en: Follow Omarchy font and size
+settings.global_size:
+  en: Global font size
+settings.header_size:
+  en: Header font size
+settings.sidebar_size:
+  en: Sidebar font size
+settings.filename_size:
+  en: File and folder name font size
+settings.footer_size:
+  en: Footer font size
+settings.type_preview:
+  en: Typography preview
 settings.font:
   en: Font
   de: Schriftart

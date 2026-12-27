@@ -279,7 +279,7 @@ pub(super) fn section_label(
         // headings rather than captions; the weight alone sets them apart from the items. The
         // icon is plain and muted, so it marks the group without competing with the colored
         // place icons of the rows.
-        .text_size(theme::fs_14())
+        .text_size(theme::sidebar_font())
         .font_weight(theme::FW_STRONG)
         .text_color(theme::text())
         .child(

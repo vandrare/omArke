@@ -294,7 +294,8 @@ impl Explorer {
     /// closer together, like File Explorer's compact view (#438): the tile loses the room left
     /// under its two name lines (they still fit).
     pub(crate) fn tile(&self) -> theme::Tile {
-        let tile = self.icons.size.tile();
+        let mut tile = self.icons.size.tile();
+        tile.h += (theme::grid_font() - theme::scaled_px(12.)).max(px(0.)) * 3.;
         if self.display.density == crate::settings::Density::Compact {
             theme::Tile {
                 h: tile.h - theme::s_4(),

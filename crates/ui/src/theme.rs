@@ -188,22 +188,73 @@ macro_rules! scaled {
     };
 }
 
+// Font sizes are logical pixels, independent of icon and spacing metrics.
+static BODY: AtomicU32 = AtomicU32::new(14);
+static HEADER: AtomicU32 = AtomicU32::new(19);
+static SIDEBAR: AtomicU32 = AtomicU32::new(14);
+static FILE_NAME: AtomicU32 = AtomicU32::new(14);
+static GRID_NAME: AtomicU32 = AtomicU32::new(12);
+static FOOTER: AtomicU32 = AtomicU32::new(15);
+
+/// Zero overrides follow the base size, preserving the default visual hierarchy.
+pub fn set_typography(base: u32, header: u32, sidebar: u32, filename: u32, footer: u32) {
+    let base = base.clamp(9, 20);
+    let mut changed = false;
+    for (slot, value, auto, min, max) in [
+        (&BODY, base, base, 9, 20),
+        (&HEADER, header, base + 5, 14, 24),
+        (&SIDEBAR, sidebar, base, 11, 20),
+        (&FILE_NAME, filename, base, 11, 20),
+        (&GRID_NAME, filename, base - 2, 11, 20),
+        (&FOOTER, footer, base + 1, 11, 20),
+    ] {
+        let size = if value == 0 { auto } else { value }.clamp(min, max);
+        changed |= slot.swap(size, Ordering::Relaxed) != size;
+    }
+    if changed {
+        touch();
+    }
+}
+
+macro_rules! role_size {
+    ($name:ident,$slot:ident) => {
+        #[doc = "Scaled text size for this part of the window."]
+        pub fn $name() -> Pixels {
+            scaled_px($slot.load(Ordering::Relaxed) as f32)
+        }
+    };
+}
+role_size!(header_font, HEADER);
+role_size!(sidebar_font, SIDEBAR);
+role_size!(filename_font, FILE_NAME);
+role_size!(grid_font, GRID_NAME);
+role_size!(footer_font, FOOTER);
+
+macro_rules! text_size {
+    ($name:ident,$base:expr) => {
+        #[doc = "Text size relative to the global font size."]
+        pub fn $name() -> Pixels {
+            scaled_px(($base + BODY.load(Ordering::Relaxed) as f32 - 14.).max(10.))
+        }
+    };
+}
+
 // Tiny marks beside other text only (a menu button's access key, counts and sort numbers);
 // everything else reads at 12 px or more, key labels too (`components::Keycap`).
-scaled!(fs_11, 11.);
+text_size!(fs_11, 11.);
 // Secondary text: dates, types, sizes, captions, hints; a panel's labels.
-scaled!(fs_12, 12.);
+text_size!(fs_12, 12.);
 // Dense body: card headings, Properties' labels, the corner cards' text.
-scaled!(fs_13, 13.);
+text_size!(fs_13, 13.);
 // Body: list names, menu items, sidebar items, a nav group's heading, settings rows, dialog text
 // (WinUI's body size).
-scaled!(fs_14, 14.);
+text_size!(fs_14, 14.);
 // A dialog's title and a page's section headings, semibold.
-scaled!(fs_15, 15.);
+text_size!(fs_15, 15.);
 // A window's or a hero's title (Properties, About), semibold.
-scaled!(fs_20, 20.);
+text_size!(fs_20, 20.);
 // Page titles (Home, Settings), semibold.
-scaled!(fs_24, 24.);
+text_size!(fs_24, 24.);
 
 // --- Spacing and heights (multiples of 4) ---
 

@@ -192,6 +192,112 @@ pub(super) fn background(p: &Page<'_>, cx: &mut Context<SettingsPanel>) -> AnyEl
     )
 }
 
+pub(super) fn follow_shell_font(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    card(
+        Icon::Font,
+        t!("settings.follow_shell_font"),
+        Some("Use the Omarchy shell font and size. Individual size overrides still apply.".into()),
+        super::rows::switch("follow-shell-font", p.s.follow_shell_font, |s| {
+            s.follow_shell_font = !s.follow_shell_font;
+        }),
+    )
+}
+
+pub(super) fn size_label(value: u32) -> Cow<'static, str> {
+    if value == 0 {
+        "Auto".into()
+    } else {
+        format!("{value} px").into()
+    }
+}
+
+macro_rules! font_size_row {
+    ($field:ident, $id:literal, $title:literal, $sizes:expr) => {
+        pub(super) fn $field(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+            let options: Vec<_> = ($sizes).map(|n| (n, size_label(n))).collect();
+            card(
+                Icon::Font,
+                t!($title),
+                None,
+                choice($id, &options, p.s.$field, |s, v| s.$field = v, p.ui),
+            )
+        }
+    };
+}
+
+font_size_row!(global_size, "global-size", "settings.global_size", 12..=18);
+font_size_row!(
+    header_size,
+    "header-size",
+    "settings.header_size",
+    std::iter::once(0).chain(14..=24)
+);
+font_size_row!(
+    sidebar_size,
+    "sidebar-size",
+    "settings.sidebar_size",
+    std::iter::once(0).chain(11..=20)
+);
+font_size_row!(
+    filename_size,
+    "filename-size",
+    "settings.filename_size",
+    std::iter::once(0).chain(11..=20)
+);
+font_size_row!(
+    footer_size,
+    "footer-size",
+    "settings.footer_size",
+    std::iter::once(0).chain(11..=20)
+);
+
+pub(super) fn type_preview(_: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
+    let sample = div()
+        .flex()
+        .flex_col()
+        .gap(theme::s_4())
+        .child(
+            div()
+                .text_size(theme::header_font())
+                .font_weight(gpui::FontWeight::BOLD)
+                .child("Omarke"),
+        )
+        .child(div().text_size(theme::sidebar_font()).child("Documents"))
+        .child(
+            div()
+                .text_size(theme::filename_font())
+                .child("Project notes.txt"),
+        )
+        .child(
+            div()
+                .text_size(theme::footer_font())
+                .text_color(theme::text_muted())
+                .child("© Scott Fors 2026"),
+        );
+    div()
+        .flex()
+        .flex_col()
+        .child(card(
+            Icon::Font,
+            t!("settings.type_preview"),
+            Some("Auto sizes follow the global font size.".into()),
+            text_button("reset-typography", "Reset fonts", |_, _, cx| {
+                set(cx, |s| {
+                    let defaults = Settings::default();
+                    s.font.clear();
+                    s.follow_shell_font = false;
+                    s.global_size = defaults.global_size;
+                    s.header_size = defaults.header_size;
+                    s.sidebar_size = defaults.sidebar_size;
+                    s.filename_size = defaults.filename_size;
+                    s.footer_size = defaults.footer_size;
+                })
+            }),
+        ))
+        .child(sample.px(theme::s_16()).py(theme::s_8()))
+        .into_any_element()
+}
+
 pub(super) fn font(p: &Page<'_>, _: &mut Context<SettingsPanel>) -> AnyElement {
     font_card(p.s, &p.panel.fonts, p.ui)
 }

@@ -525,7 +525,9 @@ impl Sidebar {
             return None;
         }
         let show_name = Self::brand_room()
-            >= (theme::h_ctl() + theme::s_2()) * buttons.len() as f32 + theme::scaled_px(96.);
+            >= (theme::h_ctl() + theme::s_2()) * buttons.len() as f32
+                + theme::header_font() * 3.95
+                + theme::s_8();
         Some(
             marks::mark(div(), Mark::SidebarTop)
                 .w(theme::sidebar_full_width())

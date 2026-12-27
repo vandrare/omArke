@@ -17,7 +17,7 @@ pub(crate) fn sidebar_mark(show_name: bool) -> impl IntoElement {
         .when(show_name, |d| {
             d.child(
                 div()
-                    .text_size(theme::scaled_px(19.))
+                    .text_size(theme::header_font())
                     .font_weight(FontWeight::BOLD)
                     .text_color(theme::text())
                     .child("Omarke"),
@@ -27,6 +27,7 @@ pub(crate) fn sidebar_mark(show_name: bool) -> impl IntoElement {
 
 pub(crate) fn footer() -> impl IntoElement {
     div()
+        .debug_selector(|| "workspace-footer".to_owned())
         .flex()
         .flex_none()
         .items_center()
@@ -36,7 +37,7 @@ pub(crate) fn footer() -> impl IntoElement {
         .border_t_1()
         .border_color(theme::line())
         .text_color(theme::text_muted())
-        .text_size(theme::scaled_px(15.))
+        .text_size(theme::footer_font())
         .child("© Scott Fors 2026")
         .child(format!("ver. {}", crate::build_info::DISPLAY_VERSION))
 }

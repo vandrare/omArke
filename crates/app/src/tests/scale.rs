@@ -203,7 +203,7 @@ fn the_sidebar_edge_collapses_and_expands_the_sidebar(cx: &mut TestAppContext) {
     assert!((saved(cx) - 300.).abs() < 1e-3);
 }
 
-/// The paper's gap to the window's right and bottom edges and its corner radius follow the
+/// The paper's gap to the window's right edge and footer and its corner radius follow the
 /// density (#429): about Edge's by default, thinner when compact, the old roomy look when
 /// comfortable.
 #[gpui::test]
@@ -222,13 +222,24 @@ fn density_sets_the_gaps_around_the_paper(cx: &mut TestAppContext) {
         (Density::Comfortable, 8., 12.),
     ] {
         cx.update(|_, cx| {
-            SettingsStore::global(cx).update(cx, |s, cx| s.update(|st| st.density = density, cx));
+            SettingsStore::global(cx).update(cx, |s, cx| {
+                s.update(
+                    |st| {
+                        st.follow_rounding = false;
+                        st.density = density;
+                    },
+                    cx,
+                )
+            });
         });
         cx.run_until_parked();
         let paper = cx.debug_bounds("paper").expect("paper drawn");
         let window = cx.update(|window, _| window.viewport_size());
         let right = window.width - paper.right();
-        let bottom = window.height - paper.bottom();
+        let footer = cx.debug_bounds("workspace-footer").expect("footer drawn");
+        assert_eq!(footer.size.height, theme::scaled_px(32.));
+        assert_eq!(footer.bottom(), window.height);
+        let bottom = footer.top() - paper.bottom();
         assert!(
             (right - px(gap)).abs() < px(0.5),
             "{density:?}: right {right:?}"
@@ -240,4 +251,55 @@ fn density_sets_the_gaps_around_the_paper(cx: &mut TestAppContext) {
         assert_eq!(theme::paper_gap(), px(gap), "{density:?}");
         assert_eq!(theme::r_paper(), px(radius), "{density:?}");
     }
+}
+
+#[test]
+fn typography_round_trip_and_defaults() {
+    let old: Settings = serde_json::from_str("{}").unwrap();
+    assert!(!old.follow_shell_font);
+    assert_eq!(old.global_size, 14);
+    let custom = Settings {
+        follow_shell_font: true,
+        global_size: 16,
+        header_size: 21,
+        sidebar_size: 17,
+        filename_size: 15,
+        footer_size: 12,
+        ..old
+    };
+    let back: Settings = serde_json::from_str(&serde_json::to_string(&custom).unwrap()).unwrap();
+    assert_eq!(back, custom);
+}
+
+#[gpui::test]
+fn typography_changes_live_without_scaling_icons(cx: &mut TestAppContext) {
+    let fs = FakeFs::new();
+    fs.insert_dir(r"C:\s", vec![file("a.txt", 1)]);
+    let (ws, cx) = setup_workspace_with(cx, fs, Arc::default(), r"C:\s");
+    let view = ws.update(cx, |ws, _| ws.active_view().clone());
+    wait_until(cx, &view, "load", loaded(r"C:\s"));
+    let icon = theme::icon();
+    let scale = theme::scale_pct();
+    cx.update(|_, cx| {
+        SettingsStore::global(cx).update(cx, |s, cx| {
+            s.update(
+                |st| {
+                    st.global_size = 16;
+                    st.sidebar_size = 18;
+                    st.filename_size = 17;
+                    st.footer_size = 12;
+                },
+                cx,
+            )
+        });
+    });
+    cx.run_until_parked();
+    assert_eq!(theme::scale_pct(), scale);
+    assert_eq!(theme::icon(), icon);
+    assert_eq!(theme::fs_14(), theme::scaled_px(16.));
+    assert_eq!(theme::sidebar_font(), theme::scaled_px(18.));
+    assert_eq!(theme::filename_font(), theme::scaled_px(17.));
+    assert_eq!(theme::grid_font(), theme::scaled_px(17.));
+    assert_eq!(theme::footer_font(), theme::scaled_px(12.));
+    assert_eq!(theme::header_font(), theme::scaled_px(21.));
 }

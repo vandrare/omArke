@@ -399,6 +399,7 @@ impl Workspace {
         // collapses to. The sidebar draws itself, as a view of its own.
         let left = div()
             .id("sidebar-column")
+            .text_size(theme::sidebar_font())
             .debug_selector(|| "sidebar-column".to_owned())
             .w(theme::sidebar_width())
             .flex_none()

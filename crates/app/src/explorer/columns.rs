@@ -456,7 +456,7 @@ impl Explorer {
                             .flex_1()
                             .min_w_0()
                             .truncate()
-                            .child(shown),
+                            .text_size(theme::filename_font()).child(shown),
                     )
                     .when(is_dir, |d| d.child(chevron()))
                     // A folder here takes drops like a folder row in the list.
@@ -930,7 +930,12 @@ fn parent_row_chrome(chevron: bool) -> Pixels {
 
 /// Width of a row's name as drawn.
 fn name_width(window: &Window, name: &str) -> Pixels {
-    super::details::text_width(window, name, theme::fs_14(), gpui::FontWeight::NORMAL)
+    super::details::text_width(
+        window,
+        name,
+        theme::filename_font(),
+        gpui::FontWeight::NORMAL,
+    )
 }
 
 fn chevron() -> impl IntoElement {

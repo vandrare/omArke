@@ -124,7 +124,7 @@ settings! {
         search_skipped_drives search_excluded net_places net_places_removed remote_places
         insecure_http dav_redirects server_names collapsed_servers place_names favorite_names favorite_files hidden_places sidebar_collapsed
         sidebar_peek sidebar_follow
-        layout_tip_seen font background_image transparency background_opacity ui_scale sidebar_width follow_rounding semantic_icons toolbar_pct preview_pct terminal_app codex_menu folder_colors scroll_positions
+        layout_tip_seen font follow_shell_font global_size header_size sidebar_size filename_size footer_size background_image transparency background_opacity ui_scale sidebar_width follow_rounding semantic_icons toolbar_pct preview_pct terminal_app codex_menu folder_colors scroll_positions
         sidebar_split show_hidden show_extensions show_thumbnails network_thumbnails
         sort_descending global_grid_size grid_sizes custom_icons default_icon_size remember_folder_views keep_running open_folders_in_arke
         win_e_opens_arke single_window swipe_nav fast_recycle fast_copy confirm_recycle

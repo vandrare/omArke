@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.33 (2026-12-27)
+
+### Fixes
+
+- Add independent font sizes, live typography preview and optional Omarchy font tracking
+
 ## 0.13.32 (2026-12-27)
 
 ### Fixes

@@ -99,7 +99,7 @@ impl Render for PinPreview {
             };
             window
                 .text_system()
-                .shape_line(pin.label.clone(), theme::fs_14(), &[run], None)
+                .shape_line(pin.label.clone(), theme::sidebar_font(), &[run], None)
                 .width
         };
         let row_w = (theme::s_8() * 2. + theme::icon() + theme::s_8() + label_w).min(px(280.));
@@ -175,7 +175,7 @@ impl Render for PinPreview {
             .flex()
             .items_center()
             .gap(theme::s_8())
-            .text_size(theme::fs_14())
+            .text_size(theme::sidebar_font())
             .debug_selector(|| "pin-chip".to_owned())
             .child(crate::assets::tinted(pin.icon, theme::icon(), icon_color))
             .child(div().min_w_0().truncate().child(pin.label.clone()));

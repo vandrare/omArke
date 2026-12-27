@@ -75,7 +75,25 @@ pub(crate) fn apply_theme(window: &mut Window, cx: &mut App) {
     );
     #[cfg(target_os = "linux")]
     arke_platform::linux::terminal::set_preference(look.terminal_app);
-    theme::set_font(&look.font);
+    #[cfg(target_os = "linux")]
+    let shell = look
+        .follow_shell_font
+        .then(|| omarchy::FONT.with_borrow(Clone::clone))
+        .flatten();
+    #[cfg(not(target_os = "linux"))]
+    let shell: Option<(String, u32)> = None;
+    let (family, base) = shell.as_ref().map_or(
+        (look.font.as_str(), look.global_size.clamp(12, 18)),
+        |(family, size)| (family.as_str(), *size),
+    );
+    theme::set_font(family);
+    theme::set_typography(
+        base,
+        look.header_size,
+        look.sidebar_size,
+        look.filename_size,
+        look.footer_size,
+    );
     theme::set_scale(look.ui_scale);
     theme::set_sidebar_base(look.sidebar_width);
     theme::set_density(look.density);
