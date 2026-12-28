@@ -5,6 +5,7 @@ import Quickshell.Io
 import qs.Commons
 import qs.Commons as Commons
 import qs.Ui
+import "Sizing.js" as Sizing
 
 BarWidget {
   id: root
@@ -13,6 +14,26 @@ BarWidget {
   implicitHeight: button.implicitHeight
   property bool popupOpen: false
   property var places: []
+  property var preferences: ({})
+  readonly property var sizes: Sizing.resolve(preferences, Style.font.baseSize)
+  readonly property int actionSize: Math.max(Style.space(22), sizes.toolbar + 6)
+  readonly property int rowHeight: Math.max(Style.space(24), sizes.icon + 8,
+                                           Math.ceil(Math.max(sizes.sidebar, sizes.footer) * 1.5))
+  onSizesChanged: restingHeight = 0
+
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/omarke/settings.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        const data = JSON.parse(text())
+        root.preferences = data || {}
+      } catch (e) { root.preferences = {} }
+    }
+    onLoadFailed: root.preferences = {}
+  }
   readonly property string app: Quickshell.env("HOME") + "/.local/bin/omarke"
   readonly property var bridge: bar && bar.shell && bar.shell.serviceFor ? bar.shell.serviceFor("vandrare.omarke") : null
   readonly property string progress: bridge ? bridge.progress : ""
@@ -142,6 +163,7 @@ BarWidget {
     id: button
     anchors.fill: parent
     bar: root.bar
+    fontSize: Math.min(barSize - 2, root.progress ? root.sizes.sidebar : root.sizes.toolbar)
     text: !root.progress ? "" : root.progress === "busy" ? "󰔟" : (root.progress.startsWith("paused") ? " " : " ") + Commons.I18n.formatNumber(Number(root.progress.split(" ")[1])) + "%"
     tooltipText: root.statusText || words.t("tip")
     onPressed: function(b) {
@@ -158,7 +180,7 @@ BarWidget {
   component Label: Text {
     textFormat: Text.PlainText
     font.family: Style.font.family
-    font.pixelSize: Style.font.bodySmall
+    font.pixelSize: root.sizes.sidebar
     color: Commons.Color.popups.text
     verticalAlignment: Text.AlignVCenter
     elide: Text.ElideMiddle
@@ -171,7 +193,7 @@ BarWidget {
     required property string title
     property bool selected: false
     signal triggered()
-    width: Style.space(22)
+    width: root.actionSize
     height: width
     radius: Style.space(4)
     color: hit.containsMouse || selected ? Qt.alpha(Commons.Color.accent, 0.18) : "transparent"
@@ -181,7 +203,7 @@ BarWidget {
       anchors.centerIn: parent
       color: action.selected ? Commons.Color.accent : Qt.alpha(Commons.Color.popups.text, 0.65)
       text: action.glyph
-      font.pixelSize: Style.font.iconSmall
+      font.pixelSize: root.sizes.toolbar
     }
     MouseArea {
       id: hit
@@ -201,7 +223,7 @@ BarWidget {
     property string trailing: ""
     signal picked()
     width: parent.width
-    height: Style.space(24)
+    height: root.rowHeight
     radius: Style.space(4)
     color: pointer.containsMouse ? Qt.alpha(Commons.Color.accent, 0.14) : "transparent"
     Label {
@@ -209,9 +231,9 @@ BarWidget {
       anchors.left: parent.left
       anchors.leftMargin: Style.space(8)
       height: parent.height
-      width: Style.space(14)
+      width: root.sizes.icon
       horizontalAlignment: Text.AlignHCenter
-      font.pixelSize: Style.font.iconSmall
+      font.pixelSize: root.sizes.icon
       color: Qt.alpha(Commons.Color.popups.text, 0.69)
       text: art.status === Image.Ready ? "" : place.icon
       Image {
@@ -239,7 +261,7 @@ BarWidget {
       anchors.right: parent.right
       anchors.rightMargin: Style.space(8)
       height: parent.height
-      font.pixelSize: Style.font.caption
+      font.pixelSize: root.sizes.footer
       color: Qt.alpha(Commons.Color.popups.text, 0.55)
       text: place.trailing
     }
@@ -258,7 +280,7 @@ BarWidget {
     bar: root.bar
     owner: root
     open: root.popupOpen && root.places.length > 0
-    contentWidth: popup.fittedContentWidth(Style.space(300))
+    contentWidth: popup.fittedContentWidth(Math.max(Style.space(300), root.sizes.sidebar * 20, root.sizes.header * 7 + root.actionSize * 4))
     contentHeight: root.restingHeight || popup.fittedContentHeight(column.implicitHeight)
     Flickable {
       id: scroll
@@ -273,11 +295,11 @@ BarWidget {
         spacing: Style.space(6)
         Item {
           width: parent.width
-          height: Style.space(22)
+          height: Math.max(root.actionSize, Math.ceil(root.sizes.header * 1.5))
           Label {
             id: brand
             text: ""
-            font.pixelSize: Style.font.icon
+            font.pixelSize: root.sizes.toolbar
             color: Commons.Color.accent
             height: parent.height
           }
@@ -286,9 +308,10 @@ BarWidget {
             anchors.leftMargin: Style.space(6)
             height: parent.height
             text: "omArke"
-            font.pixelSize: Style.font.subtitle
+            font.pixelSize: root.sizes.header
           }
           Row {
+            anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             Action {
               visible: root.places.some(r => r.section === "favorites")
@@ -334,7 +357,8 @@ BarWidget {
               height: sectionLabel.implicitHeight
               PanelSectionHeader {
                 id: sectionLabel
-                width: parent.width - Style.space(20)
+                fontSize: root.sizes.sidebar
+                width: parent.width - Math.max(Style.space(20), root.sizes.sidebar + 4)
                 text: line.heading ? (line.modelData.tag || words.t(line.modelData.section)) : ""
                 elide: Text.ElideRight
               }
@@ -382,7 +406,7 @@ BarWidget {
                 id: freeLabel
                 anchors.right: parent.right
                 text: line.usageData ? words.t("free").arg(root.sizeText(line.usageData.free)) : "—"
-                font.pixelSize: Style.font.caption
+                font.pixelSize: root.sizes.footer
                 color: Qt.alpha(Commons.Color.popups.text, 0.55)
               }
             }
@@ -391,7 +415,7 @@ BarWidget {
         PanelSeparator { width: parent.width }
         Item {
           width: parent.width
-          height: Style.space(24)
+          height: Math.max(root.rowHeight, root.actionSize)
           Place {
             width: parent.width - emptyAction.width
             label: words.t("trash")
@@ -401,6 +425,7 @@ BarWidget {
           }
           Action {
             id: emptyAction
+            anchors.verticalCenter: parent.verticalCenter
             anchors.right: parent.right
             glyph: ""
             title: words.t("empty")
@@ -415,7 +440,7 @@ BarWidget {
           readonly property var disk: root.capacities["/"]
           text: root.icons.drive + "  " + (disk ? words.t("summary").arg(root.sizeText(disk.free)).arg(root.sizeText(disk.total)) : words.t("root"))
           color: Qt.alpha(Commons.Color.popups.text, 0.55)
-          font.pixelSize: Style.font.caption
+          font.pixelSize: root.sizes.footer
           MouseArea {
             anchors.fill: parent
             cursorShape: Qt.PointingHandCursor

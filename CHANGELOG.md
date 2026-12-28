@@ -1,5 +1,11 @@
 # omArke
 
+## 0.13.34 (2026-12-28)
+
+### Fixes
+
+- Match Omarchy plugin icons and text to omArke appearance settings
+
 ## 0.13.33 (2026-12-27)
 
 ### Fixes

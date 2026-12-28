@@ -159,6 +159,8 @@ omarchy bar put vandrare.omarke --section right
 
 Left-click to launch, focus or hide omArke. A hidden window waits on a special workspace until you click again. Middle-click or use **+** for a new window.
 
+The popup follows the app’s interface scale and header, sidebar and footer text sizes. Folder icons use the sidebar icon size. Toolbar icon scaling applies to the action buttons and the launcher, which is capped at the bar height. Changes apply automatically.
+
 Right-click for Places, Recent, Drives and Trash. The star and tag buttons reveal favorites and tagged folders when available. Click **Recent** to expand the five most recent paths to ten. A tilde represents your home directory. Click the disk summary at the bottom to open the file system.
 
 Drive bars show the proportion of space in use. Opening the popup requests free space from local disks and mounted shares separately from the folder list. An unavailable capacity shows a dash. The Trash count comes from GIO when available. Click **Trash** to browse it. The adjacent **…** opens a separate confirmation before permanently emptying Trash across drives.
